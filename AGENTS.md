@@ -15,7 +15,7 @@
 
 - Vue、React 模板与生成器仅交付纯净版。演示代码、专用 API、部署及演示数据由本仓库管理。清理模板源码时先保留可重建的已验证线上版本，再独立验证新的演示构建来源。
 - 请求库控制台源码、专用 API、状态 Worker 与站点测试在 `request/website/`。Vue 公开展示清理任务在 `vue/cleanup/`。
-- 在线后台 API Worker 与 D1 migrations 只维护在 `api/cloudflare/`；React API 候选必须从这里复制源码，不再从模板 checkout 读取后端。模板仓库的 MySQL SQL 与此处的 D1 migrations 不可互相替代或执行。
+- 在线后台 API Worker 与 D1 migrations 只维护在 `api/cloudflare/`；Vue 和 React 演示共用同一个 API Worker 与 D1，React 前端通过服务绑定调用现有 API。模板仓库的 MySQL SQL 与此处的 D1 migrations 不可互相替代或执行。
 - Go 和 Node MySQL 示例以 Vue 模板 `docs/api.md`、`authentication.md`、`rbac.md`、`dictionaries.md` 及 `database/mysql/` 为接口和结构基准。任一契约变更须同步核对两个示例、在线 Cloudflare API 和 `shared/api-guide/`。示例覆盖范围须在各自 README 如实列明；完整接口、服务端会话和权限校验通过本地验收前，不得称为完整可直接使用。
 - `scripts/build-site.sh vue|react` 将 `shared/api-guide/` 注入各自候选的 `public/api-guide/`。对应 URL 为 `admin.npora.live/api-guide/` 与 `react.npora.live/api-guide/`；修改页面后核对两份产物均含 `index.html`、CSS、JS，再检查官网演示卡片入口。页面的复制命令、启动方式、源码链接必须与示例 README 一致，不展示未实现能力。
 - 站点分别构建、预览、部署和回滚。通过固定 Git 提交或正式产物引用源仓库，记录实际部署版本；演示所需的密钥使用平台绑定。

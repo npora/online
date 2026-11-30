@@ -1,8 +1,16 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import worker from './worker.mjs'
 
 const site = 'https://react.example.com'
+const config = JSON.parse(readFileSync(new URL('./wrangler.jsonc', import.meta.url), 'utf8'))
+
+test('binds the React site to the shared Vue and React demo API', () => {
+  assert.deepEqual(config.services, [
+    { binding: 'API', service: 'npora-online-vue-api' }
+  ])
+})
 
 test('keeps the API destination fixed while forwarding method, query and body', async () => {
   const request = new Request(`${site}/api//different.example/users?active=1`, {

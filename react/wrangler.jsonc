@@ -13,7 +13,7 @@
     "run_worker_first": ["/api", "/api/*"]
   },
   "services": [
-    { "binding": "API", "service": "npora-online-react-api" }
+    { "binding": "API", "service": "npora-online-vue-api" }
   ],
   "observability": {
     "enabled": true,

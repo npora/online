@@ -16,11 +16,11 @@ bash scripts/build-site.sh vue
 
 `wrangler.jsonc` 和 `worker.mjs` 是前端部署入口。Worker 将 `/api` 和 `/api/*` 转发到 `API` 服务绑定，其他请求由静态资产处理并支持 SPA 深链接。Vue 使用独立的 `npora-online-vue-api` Worker 和 `npora-online-vue-data` D1；不再依赖 `npora-admin-api-test`。前端仍由 `admin-demo` Worker 绑定 `admin.npora.live`，以便保持现有访问域名。
 
-Vue/React 演示 API 的 Cloudflare Worker 实现及 D1 编号迁移统一维护在 [`../api/cloudflare/`](../api/cloudflare/)。两套演示分别部署 API Worker、使用独立 D1。D1 迁移与 Vue/React 模板的 MySQL SQL 是不同数据库版本，不能互相执行。
+Vue/React 演示 API 的 Cloudflare Worker 实现及 D1 编号迁移统一维护在 [`../api/cloudflare/`](../api/cloudflare/)。两个前端共用 `npora-online-vue-api` Worker 和 `npora-online-vue-data` D1；React 前端通过服务绑定调用同一个 API。D1 迁移与 Vue/React 模板的 MySQL SQL 是不同数据库版本，不能互相执行。
 
-### 部署独立 API
+### 部署共用 API
 
-首次部署前，在 Cloudflare 创建空数据库 `npora-online-vue-data`，并准备 32 字节随机 `AUTH_PEPPER`。不要把 pepper 写入仓库或 shell 历史。准备候选时通过环境变量传入数据库 UUID 和 pepper；不设置 `VUE_DEMO_PASSWORD` 时，种子账户为 `admin` / `123456`。
+首次部署前，在 Cloudflare 创建空数据库 `npora-online-vue-data`，并准备 32 字节随机 `AUTH_PEPPER`。不要把 pepper 写入仓库或 shell 历史。准备候选时通过环境变量传入数据库 UUID 和 pepper；不设置 `VUE_DEMO_PASSWORD` 时，种子账户为 `admin` / `123456`。Vue 和 React 演示共用此 API 与数据库。
 
 ```sh
 VUE_D1_ID="<Vue D1 UUID>" AUTH_PEPPER="<32-byte hex secret>" \
@@ -55,7 +55,7 @@ bash vue/deploy.sh "<Candidate checkout>"
 bash vue/deploy.sh "<Candidate checkout>" --deploy
 ```
 
-部署目标为前端 Worker `admin-demo` 和自定义域 `admin.npora.live`。Cloudflare Dashboard 的 Git 集成若仍直接构建 `npora/admin-template`，应将构建来源切换到 `npora/online` 的 Vue 部署流程，或停用旧集成；模板仓库不再包含 `build:cloudflare`。不要让旧 Git 集成和本部署脚本同时发布同一 Worker。
+部署目标为前端 Worker `admin-demo` 和自定义域 `admin.npora.live`。React 前端也绑定这里部署的同一 API Worker 和 D1；只有 Vue API Worker 持有演示数据库及清理 Cron。Cloudflare Dashboard 的 Git 集成若仍直接构建 `npora/admin-template`，应将构建来源切换到 `npora/online` 的 Vue 部署流程，或停用旧集成；模板仓库不再包含 `build:cloudflare`。不要让旧 Git 集成和本部署脚本同时发布同一 Worker。
 
 ## 验收与回滚
 

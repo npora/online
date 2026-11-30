@@ -40,7 +40,7 @@ npm run build
   ```
 
   生成目录下的 Wrangler 配置默认使用本地占位数据库 ID。线上 API 部署前，需在隔离环境中提供 `REACT_D1_ID`；数据库迁移、密钥配置、演示种子和 API 部署须分别核对目标与授权。
-- React 的公开演示账号使用只读角色。`react/demo-api.mjs` 会拒绝业务写入；登录和退出会话所需请求除外。API 仍须独立校验会话与权限。
+- React 的公开演示账号使用超级管理员权限；所有访问者共用同一 React 专用 D1，可写入和删除演示数据。`react/demo-api.mjs` 不做方法级写入拦截，API 仍独立校验会话与权限。不要存放真实业务或个人数据。
 
 模板的共同 HTTP 契约以 Vue [`docs/api.md`](https://github.com/npora/admin-template/blob/main/docs/api.md)、[安全说明](https://github.com/npora/admin-template/blob/main/docs/authentication.md)、[RBAC 说明](https://github.com/npora/admin-template/blob/main/docs/rbac.md)和两模板 `database/mysql/` 为准。D1 migration 单独维护，不应用到 MySQL。
 

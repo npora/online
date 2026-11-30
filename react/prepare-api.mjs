@@ -49,6 +49,8 @@ const dictionaryCompatible = dictionarySql.replace(dictionaryButtons, (_original
 await writeFile(dictionaryPath, dictionaryCompatible)
 
 await cp(new URL('./demo-api.mjs', import.meta.url), join(output, 'demo-api.mjs'))
+await cp(new URL('./promote-demo-admin.sql', import.meta.url), join(output, 'promote-demo-admin.sql'))
+await cp(new URL('./rollback-demo-admin.sql', import.meta.url), join(output, 'rollback-demo-admin.sql'))
 await writeFile(join(output, 'worker.mjs'), `import api from './src/index.mjs'
 import { createDemoApi } from './demo-api.mjs'
 
@@ -80,11 +82,11 @@ WHERE r.code = 'react-demo-reader' AND m.deleted_at IS NULL
   AND (m.type IN (1, 2) OR m.permission LIKE '%:list' OR m.permission = 'system:download:download');
 
 INSERT INTO sys_user(department_id, username, password_hash, display_name, is_super_admin)
-VALUES (2, 'admin', '${passwordHash}', '演示访客', 0);
+VALUES (2, 'admin', '${passwordHash}', '示例管理员', 1);
 
 INSERT INTO sys_user_role(user_id, role_id)
 SELECT u.id, r.id FROM sys_user u CROSS JOIN sys_role r
-WHERE u.username = 'admin' AND r.code = 'react-demo-reader';
+WHERE u.username = 'admin' AND r.code = 'admin';
 `, { mode: 0o600, flag: 'wx' })
 }
 

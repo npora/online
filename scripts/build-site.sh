@@ -39,7 +39,7 @@ cd "$checkout"
 case "$site" in
   vue)
     npm ci
-    VITE_AUTHENTICATOR_ENABLED=false VITE_API_PREFIX=/api npm run build
+    VITE_DEMO_ENABLED=true VITE_AUTHENTICATOR_ENABLED=false VITE_API_PREFIX=/api npm run build
     node --test "$root/vue/cleanup/test/worker.test.mjs"
     ;;
   react)

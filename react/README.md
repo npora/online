@@ -1,7 +1,7 @@
 # React 后台演示
 
 React 后台在线演示入口为 [react.npora.live](https://react.npora.live/)，也可从[官网演示导航](https://www.npora.live/)进入。Go / Node 后端接入指南在 [react.npora.live/api-guide/](https://react.npora.live/api-guide/)。`source.env` 固定演示使用的 [React 模板源码](https://github.com/npora/admin-template-react)完整提交。
-模板仓库维护应用、业务接口契约、MySQL 脚本和依赖锁；本目录维护线上演示版本引用、独立只读演示配置、预览验收和 Cloudflare 部署。
+模板仓库维护应用、业务接口契约、MySQL 脚本和依赖锁；本目录维护线上演示版本引用、独立演示配置、预览验收和 Cloudflare 部署。
 
 ## 构建和预览
 
@@ -39,7 +39,7 @@ Worker 去掉同源请求的 `/api` 前缀，保留请求方法、查询和请�
 
 API 实现和 D1 迁移由线上仓库统一维护在 [`api/cloudflare/`](../api/cloudflare/)，
 不再从 Vue 模板仓库复制。该目录的实现覆盖两套前端共用的接口契约；React
-API 候选在此基础上使用独立服务名、React 专用 D1 和只读演示限制。
+API 候选在此基础上使用独立服务名和 React 专用 D1。
 候选目录中的字典种子会转换为等价 `VALUES`，以适配 D1 对 `UNION ALL` 项数的限制。
 
 准备 React API 候选不需要先构建 Vue，也不需要 Vue 模板 checkout：
@@ -61,10 +61,13 @@ npx --yes wrangler@4.154.0 d1 migrations apply npora-online-react-data \
 - 编号迁移应用后，再用 `wrangler d1 execute npora-online-react-data --config
   "<API 候选目录>/wrangler.jsonc" --local --file "<API 候选目录>/demo-seed.sql"`
   初始化本地演示用户。指定了 Wrangler 本地持久化目录时，迁移和初始化须使用同一目录。
-- 公开演示用户 `admin` 实际使用只读角色，非超级管理员。API 另有方法限制，
-  除登录和退出所需的会话写入外，拒绝业务及账户写入。后端仍独立完成会话、鉴权
-  和逐接口权限判断。
-- 线上数据库创建、远程迁移、导入种子、绑定 Secret、后端及前端部署分别按授权执行。
-  先确认独立数据库和后端候选，再部署前端并验证同源登录、菜单、读取及写入拒绝。
+- React 演示账号 `admin` 为超级管理员。所有访问者共用该账号和数据，可以执行会改变
+  演示状态的管理操作；凭据保护仍由 API 执行。不要在该实例存放真实业务或个人数据。
+- 新建数据库时，种子会创建超级管理员。现有数据库须先核对 D1 绑定并备份，再执行
+  候选目录中的 `promote-demo-admin.sql`；`rollback-demo-admin.sql` 可恢复到只读角色。
+  执行前确认 `admin` 账号恰好存在一条且 React 专用 D1 绑定正确；执行后查询
+  `is_super_admin` 和 `admin` 角色关联。脚本不会重建数据库或重置密码。
+- API Worker 与前端 Worker 分别部署。先在隔离数据上验证登录、菜单和读写操作，再部署
+  API 与前端，并确认公开演示能共享读写状态。
 
 [Cloudflare D1 迁移](https://developers.cloudflare.com/d1/reference/migrations/)

@@ -16,8 +16,8 @@ Vue 和 React 演示站各自提供 Go / Node API 指南：[`admin.npora.live/ap
 
 ```sh
 node --test worker.test.mjs
-npx --yes wrangler@4.154.0 dev --ip 127.0.0.1 --port 8790
-npx --yes wrangler@4.154.0 deploy --dry-run
+npx --yes wrangler@4.172.1 dev --ip 127.0.0.1 --port 8790
+npx --yes wrangler@4.172.1 deploy --dry-run
 ```
 
 预览检查首页、手机布局、项目入口、快速开始和 404。正式切换需要部署授权和 Cloudflare 域名配置。

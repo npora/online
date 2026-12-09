@@ -21,8 +21,12 @@ if (name !== '@npora/request' || typeof version !== 'string') {
 await rm(output, { recursive: true, force: true })
 await mkdir(output, { recursive: true })
 // Explicit allowlist: never upload functions, tooling, credentials or source maps.
-for (const name of ['index.html', 'style.css', 'favicon.svg', 'robots.txt', 'sitemap.xml', '_headers', '_routes.json', '404.html']) {
+for (const name of ['index.html', 'style.css', 'docs.css', 'docs.js', 'favicon.svg', 'robots.txt', 'sitemap.xml', '_headers', '_routes.json', '404.html']) {
   await copyFile(new URL(name, root), new URL(name, output))
+}
+for (const route of ['docs', 'api', 'features']) {
+  await mkdir(new URL(`${route}/`, output), { recursive: true })
+  await copyFile(new URL(`${route}/index.html`, root), new URL(`${route}/index.html`, output))
 }
 await build({ entryPoints: {
     app: fileURLToPath(new URL('app.js', root)),

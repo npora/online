@@ -34,4 +34,4 @@ fi
 
 cd "$root"
 export WRANGLER_SEND_METRICS=false
-npm exec --yes --package=wrangler@4.154.0 -- wrangler deploy "${args[@]}"
+npm exec --yes --package=wrangler@4.172.1 -- wrangler deploy "${args[@]}"

@@ -9,6 +9,6 @@
     "preview:vue": "wrangler preview --config vue/wrangler.jsonc"
   },
   "devDependencies": {
-    "wrangler": "4.154.0"
+    "wrangler": "4.172.1"
   }
 }

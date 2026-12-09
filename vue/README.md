@@ -30,9 +30,9 @@ VUE_D1_ID="<Vue D1 UUID>" AUTH_PEPPER="<32-byte hex secret>" \
 对输出目录执行编号迁移和演示管理员种子；确认 Worker 配置中的数据库 UUID 与目标数据库一致。之后向 `npora-online-vue-api` 设置同一个 `AUTH_PEPPER` Secret，再部署该 API Worker。部署候选默认只做 dry-run，确认后再显式部署：
 
 ```sh
-npx --yes wrangler@4.154.0 d1 migrations apply npora-online-vue-data \
+npx --yes wrangler@4.172.1 d1 migrations apply npora-online-vue-data \
   --remote --config "<API 候选目录>/wrangler.jsonc"
-npx --yes wrangler@4.154.0 d1 execute npora-online-vue-data \
+npx --yes wrangler@4.172.1 d1 execute npora-online-vue-data \
   --remote --config "<API 候选目录>/wrangler.jsonc" --file "<API 候选目录>/demo-seed.sql"
 bash vue/deploy-api.sh "<API 候选目录>"
 bash vue/deploy-api.sh "<API 候选目录>" --deploy

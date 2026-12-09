@@ -40,5 +40,5 @@ fi
 
 cd "$site"
 export WRANGLER_SEND_METRICS=false
-exec npm exec --yes --package=wrangler@4.154.0 -- wrangler deploy \
+exec npm exec --yes --package=wrangler@4.172.1 -- wrangler deploy \
   --config "$site/wrangler.jsonc" --assets "$checkout/dist" --no-autoconfig "$@"

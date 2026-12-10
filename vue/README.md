@@ -14,7 +14,7 @@ bash scripts/build-site.sh vue
 
 ## Cloudflare 预览与部署
 
-`wrangler.jsonc` 和 `worker.mjs` 是前端部署入口。Worker 将 `/api` 和 `/api/*` 转发到 `API` 服务绑定，其他请求由静态资产处理并支持 SPA 深链接。Vue 与 React 共用 `npora-online-vue-api` Worker 和 `npora-online-vue-data` D1；这套演示数据独立于 request 等其他演示服务，不再依赖 `npora-admin-api-test`。`admin-demo` 前端 Worker 同时绑定新域名 `vue.npora.live` 和旧域名 `admin.npora.live`；新域名作为公开主入口，旧域名在验证完成前保留为兼容入口。
+`wrangler.jsonc` 和 `worker.mjs` 是前端部署入口。Worker 将 `/api` 和 `/api/*` 转发到 `API` 服务绑定，其他请求由静态资产处理并支持 SPA 深链接。Vue 与 React 共用 `npora-online-vue-api` Worker 和 `npora-online-vue-data` D1；这套演示数据独立于 request 等其他演示服务，不再依赖 `npora-admin-api-test`。`admin-demo` 前端 Worker 绑定公开自定义域 `vue.npora.live`。
 
 Vue/React 演示 API 的 Cloudflare Worker 实现及 D1 编号迁移统一维护在 [`../api/cloudflare/`](../api/cloudflare/)。两个前端共用 `npora-online-vue-api` Worker 和 `npora-online-vue-data` D1；React 前端通过服务绑定调用同一个 API。D1 迁移与 Vue/React 模板的 MySQL SQL 是不同数据库版本，不能互相执行。
 
@@ -60,7 +60,7 @@ bash vue/deploy.sh "<Candidate checkout>" --deploy
 ## 验收与回滚
 
 - 用同一视口检查登录、权限、SPA 深链接及刷新、静态资源、PWA 更新和 `/api/health`。
-- 核对前端 Worker 的 API 服务绑定、`vue.npora.live` 主入口与 `admin.npora.live` 兼容入口，以及 API Worker 的 `npora-online-vue-data` D1 绑定。
+- 核对前端 Worker 的 API 服务绑定、`vue.npora.live` 自定义域，以及 API Worker 的 `npora-online-vue-data` D1 绑定。
 - 清理 Cron 与 API 使用同一 Vue D1；确认只有新 API Worker 启用清理任务。
 - 上线前记录当前 Worker 版本和构建提交。冒烟失败时恢复之前的 Worker 版本，再检查域名、深链接和 API。
 

@@ -25,7 +25,7 @@ bash scripts/build-site.sh react
 bash scripts/build-site.sh request
 ```
 
-Vue、React 候选构建会将 `shared/api-guide/` 复制到构建产物 `public/api-guide/`，分别通过 `https://vue.npora.live/api-guide/` 和 `https://react.npora.live/api-guide/` 提供指南。现有站点仍由原部署负责。迁移先验证预览和回滚路径，再按授权切换域名、API 绑定与定时清理所有权。
+Vue、React 候选构建会将 `shared/api-guide/` 复制到构建产物 `public/api-guide/`，分别通过 `https://vue.npora.live/api-guide/` 和 `https://react.npora.live/api-guide/` 提供指南。两个演示站由本仓库的固定版本候选构建并部署，共用 `npora-online-vue-api` 与 `npora-online-vue-data`。后续发布先验证候选产物和回滚版本，再部署到对应域名。
 
 ## Vue Worker 的 Cloudflare Builds 配置
 

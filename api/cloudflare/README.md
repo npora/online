@@ -25,7 +25,7 @@ npm run build
 
 ## 与演示站的关系
 
-- Vue 展示站 `admin.npora.live` 和 React 展示站 `react.npora.live` 共用 `npora-online-vue-api` Worker 与 `npora-online-vue-data` D1。两个前端 Worker 均通过 `API` 服务绑定调用该 Worker。候选构建从本目录复制 API 源码和迁移，并组合演示数据每日清理任务：
+- Vue 展示站 `vue.npora.live` 和 React 展示站 `react.npora.live` 共用 `npora-online-vue-api` Worker 与 `npora-online-vue-data` D1。两个前端 Worker 均通过 `API` 服务绑定调用该 Worker。候选构建从本目录复制 API 源码和迁移，并组合演示数据每日清理任务：
 
   ```sh
   VUE_D1_ID="<Vue D1 UUID>" AUTH_PEPPER="<32-byte hex secret>" \

@@ -5,7 +5,7 @@
 | 目录 | 职责与线上入口 | 对应源码 |
 | --- | --- | --- |
 | [`www/`](www/README.md) | 总官网、项目介绍与演示导航：[www.npora.live](https://www.npora.live/) | [官网部署源码](https://github.com/npora/online/tree/main/www)；[生成器](https://github.com/npora/create-admin) |
-| [`vue/`](vue/README.md) | Vue 后台在线演示：[admin.npora.live](https://admin.npora.live/) | [Vue 后台模板](https://github.com/npora/admin-template) |
+| [`vue/`](vue/README.md) | Vue 后台在线演示：[vue.npora.live](https://vue.npora.live/) | [Vue 后台模板](https://github.com/npora/admin-template) |
 | [`react/`](react/README.md) | React 后台在线演示：[react.npora.live](https://react.npora.live/) | [React 后台模板](https://github.com/npora/admin-template-react) |
 | [`request/`](request/README.md) | 请求库在线介绍与控制台：[request.npora.live](https://request.npora.live/) | [请求库与 API 文档](https://github.com/npora/request) |
 | [`api/cloudflare/`](api/cloudflare/README.md) | Vue/React 在线演示共用的 Cloudflare Worker API 与 D1 迁移 | Vue 模板接口契约；仅供 D1，不是 MySQL SQL |
@@ -25,7 +25,7 @@ bash scripts/build-site.sh react
 bash scripts/build-site.sh request
 ```
 
-Vue、React 候选构建会将 `shared/api-guide/` 复制到构建产物 `public/api-guide/`，分别通过 `https://admin.npora.live/api-guide/` 和 `https://react.npora.live/api-guide/` 提供指南。现有站点仍由原部署负责。迁移先验证预览和回滚路径，再按授权切换域名、API 绑定与定时清理所有权。
+Vue、React 候选构建会将 `shared/api-guide/` 复制到构建产物 `public/api-guide/`，分别通过 `https://vue.npora.live/api-guide/` 和 `https://react.npora.live/api-guide/` 提供指南。现有站点仍由原部署负责。迁移先验证预览和回滚路径，再按授权切换域名、API 绑定与定时清理所有权。
 
 ## Vue Worker 的 Cloudflare Builds 配置
 
@@ -40,4 +40,4 @@ Vue、React 候选构建会将 `shared/api-guide/` 复制到构建产物 `public
 | Deploy command | `npm run deploy:vue` |
 | Preview command | `npm run preview:vue` |
 
-根目录的 `package.json` 只提供 Cloudflare Builds 入口。构建脚本会按 `vue/source.env` 获取固定的 Vue 模板提交、构建静态资源并运行清理回归；部署脚本随后将该候选版本发到 `admin-demo`。预览 URL 已关闭，生产站点保持公网可访问，不配置 IP 白名单或 Cloudflare Access。构建脚本按 `vue/source.env` 生成候选版本并发布到绑定 `admin.npora.live` 的 `admin-demo` Worker；同源 API 转发到独立的 `npora-online-vue-api`。旧 `npora-admin-api-test` 与独立清理 Worker 在新站验证成功后退役，旧 D1 暂作回滚保留。
+根目录的 `package.json` 只提供 Cloudflare Builds 入口。构建脚本会按 `vue/source.env` 获取固定的 Vue 模板提交、构建静态资源并运行清理回归；部署脚本随后将该候选版本发到 `admin-demo`。预览 URL 已关闭，生产站点保持公网可访问，不配置 IP 白名单或 Cloudflare Access。构建脚本按 `vue/source.env` 生成候选版本并发布到绑定 `vue.npora.live` 的 `admin-demo` Worker；同源 API 转发到 Vue 与 React 共用的 `npora-online-vue-api`，两套前端共用 `npora-online-vue-data` D1；清理 Cron 仅由该 API Worker 持有。旧 `npora-admin-api-test` 与独立清理 Worker 在新站验证成功后退役，旧 D1 暂作回滚保留。

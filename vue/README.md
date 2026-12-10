@@ -1,6 +1,6 @@
 # Vue 后台演示
 
-线上演示入口为 [admin.npora.live](https://admin.npora.live)，也可从[官网](https://www.npora.live/)的“演示”菜单进入。Go / Node 后端接入指南在 [admin.npora.live/api-guide/](https://admin.npora.live/api-guide/)。`source.env` 固定演示所用的 [Vue 模板源码](https://github.com/npora/admin-template)提交。模板仓库保留纯净后台模板；本目录负责候选构建、Cloudflare Worker、同源 API 绑定和演示数据清理。
+线上演示入口为 [vue.npora.live](https://vue.npora.live)，也可从[官网](https://www.npora.live/)的“演示”菜单进入。Go / Node 后端接入指南在 [vue.npora.live/api-guide/](https://vue.npora.live/api-guide/)。`source.env` 固定演示所用的 [Vue 模板源码](https://github.com/npora/admin-template)提交。模板仓库保留纯净后台模板；本目录负责候选构建、Cloudflare Worker、同源 API 绑定和演示数据清理。
 
 ## 构建候选版本
 
@@ -14,7 +14,7 @@ bash scripts/build-site.sh vue
 
 ## Cloudflare 预览与部署
 
-`wrangler.jsonc` 和 `worker.mjs` 是前端部署入口。Worker 将 `/api` 和 `/api/*` 转发到 `API` 服务绑定，其他请求由静态资产处理并支持 SPA 深链接。Vue 使用独立的 `npora-online-vue-api` Worker 和 `npora-online-vue-data` D1；不再依赖 `npora-admin-api-test`。前端仍由 `admin-demo` Worker 绑定 `admin.npora.live`，以便保持现有访问域名。
+`wrangler.jsonc` 和 `worker.mjs` 是前端部署入口。Worker 将 `/api` 和 `/api/*` 转发到 `API` 服务绑定，其他请求由静态资产处理并支持 SPA 深链接。Vue 与 React 共用 `npora-online-vue-api` Worker 和 `npora-online-vue-data` D1；这套演示数据独立于 request 等其他演示服务，不再依赖 `npora-admin-api-test`。`admin-demo` 前端 Worker 同时绑定新域名 `vue.npora.live` 和旧域名 `admin.npora.live`；新域名作为公开主入口，旧域名在验证完成前保留为兼容入口。
 
 Vue/React 演示 API 的 Cloudflare Worker 实现及 D1 编号迁移统一维护在 [`../api/cloudflare/`](../api/cloudflare/)。两个前端共用 `npora-online-vue-api` Worker 和 `npora-online-vue-data` D1；React 前端通过服务绑定调用同一个 API。D1 迁移与 Vue/React 模板的 MySQL SQL 是不同数据库版本，不能互相执行。
 
@@ -55,12 +55,12 @@ bash vue/deploy.sh "<Candidate checkout>"
 bash vue/deploy.sh "<Candidate checkout>" --deploy
 ```
 
-部署目标为前端 Worker `admin-demo` 和自定义域 `admin.npora.live`。React 前端也绑定这里部署的同一 API Worker 和 D1；只有 Vue API Worker 持有演示数据库及清理 Cron。Cloudflare Dashboard 的 Git 集成若仍直接构建 `npora/admin-template`，应将构建来源切换到 `npora/online` 的 Vue 部署流程，或停用旧集成；模板仓库不再包含 `build:cloudflare`。不要让旧 Git 集成和本部署脚本同时发布同一 Worker。
+部署目标为前端 Worker `admin-demo` 和自定义域 `vue.npora.live`。React 前端也绑定这里部署的同一 API Worker 和 D1；只有 Vue API Worker 持有演示数据库及清理 Cron。Cloudflare Dashboard 的 Git 集成若仍直接构建 `npora/admin-template`，应将构建来源切换到 `npora/online` 的 Vue 部署流程，或停用旧集成；模板仓库不再包含 `build:cloudflare`。不要让旧 Git 集成和本部署脚本同时发布同一 Worker。
 
 ## 验收与回滚
 
 - 用同一视口检查登录、权限、SPA 深链接及刷新、静态资源、PWA 更新和 `/api/health`。
-- 核对前端 Worker 的 API 服务绑定、`admin.npora.live` 自定义域，以及 API Worker 的 `npora-online-vue-data` D1 绑定。
+- 核对前端 Worker 的 API 服务绑定、`vue.npora.live` 主入口与 `admin.npora.live` 兼容入口，以及 API Worker 的 `npora-online-vue-data` D1 绑定。
 - 清理 Cron 与 API 使用同一 Vue D1；确认只有新 API Worker 启用清理任务。
 - 上线前记录当前 Worker 版本和构建提交。冒烟失败时恢复之前的 Worker 版本，再检查域名、深链接和 API。
 

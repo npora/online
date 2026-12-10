@@ -145,24 +145,22 @@ console.log(user.name)</code></pre>
         <div class="card generator-card">
           <h3>在终端创建项目</h3>
           <pre><code>npx @npora/create-admin@latest my-admin</code></pre>
-          <p>交互式选择 Vue 或 React，也可用参数一次性指定框架、后端地址和安装方式。</p>
+          <p>交互式选择 Vue 或 React，默认生成纯净版。项目创建后，请自行安装依赖，并按模板接口文档配置后端。</p>
         </div>
       </div>
       <div class="wrap generator-options">
-        <div class="options-heading"><div><span class="section-kicker">CLI REFERENCE</span><h3>参数一览</h3></div><p>无交互脚本可组合使用；参数省略时按各自默认行为执行。</p></div>
+        <div class="options-heading"><div><span class="section-kicker">CLI REFERENCE</span><h3>参数一览</h3></div><p>默认生成纯净版；仅保留项目名称与框架选择，其他配置在生成后按项目文档完成。</p></div>
         <div class="options-table-wrap"><table class="options-table"><thead><tr><th scope="col">参数</th><th scope="col">作用</th><th scope="col">默认 / 可选值</th></tr></thead><tbody>
           <tr><td><code>[project-name]</code></td><td>设置新项目目录名。仅接受小写字母、数字、点、连字符和下划线。</td><td>交互模式询问；配合 <code>--yes</code> 省略时使用 <code>nova-admin-app</code>；非交互模式需提供名称或 <code>--yes</code></td></tr>
-          <tr><td><code>-y, --yes</code></td><td>跳过交互提示；配合 <code>--framework</code> 和 <code>--install</code> 用于自动化创建。</td><td>关闭；指定后不询问</td></tr>
+          <tr><td><code>-y, --yes</code></td><td>跳过交互提示；配合项目名称和 <code>--framework</code> 用于自动化创建。</td><td>关闭；指定后不询问</td></tr>
           <tr><td><code>--framework &lt;framework&gt;</code></td><td>选择要生成的前端模板。</td><td><code>vue</code>（默认）或 <code>react</code></td></tr>
           <tr><td><code>--preset &lt;preset&gt;</code></td><td>兼容旧命令的预设参数；当前纯净模板使用 starter。</td><td>省略；兼容值 <code>starter</code></td></tr>
-          <tr><td><code>--api-url &lt;url&gt;</code></td><td>写入自有后端 API 地址到生成项目的 <code>.env.development</code>。</td><td>省略时使用模板默认开发配置；仅接受完整 HTTP/HTTPS URL，不含账号密码、查询参数或片段</td></tr>
-          <tr><td><code>--ref &lt;ref&gt;</code></td><td>指定下载模板的分支或标签。</td><td>Vue 使用与生成器版本对应的标签；React 使用 <code>main</code></td></tr>
-          <tr><td><code>--install &lt;manager&gt;</code></td><td>生成后选择依赖安装方式。</td><td>交互选择 npm、pnpm、Yarn 或 skip；无交互默认 skip</td></tr>
+          <tr><td><code>--ref &lt;ref&gt;</code></td><td>指定下载模板的分支或标签。</td><td>默认使用与生成器版本对应的 Vue / React 标签</td></tr>
           <tr><td><code>--template-dir &lt;directory&gt;</code></td><td>从本机模板目录创建项目，适用于离线开发和模板验证。</td><td>省略时从 GitHub 下载模板</td></tr>
           <tr><td><code>-V, --version</code></td><td>显示当前生成器版本。</td><td>Commander 通用参数</td></tr>
           <tr><td><code>-h, --help</code></td><td>显示帮助、参数说明和在线资源地址。</td><td>Commander 通用参数</td></tr>
         </tbody></table></div>
-        <p class="options-note">示例：<code>npx @npora/create-admin@latest ops-console --yes --framework react --install pnpm --api-url https://api.example.com</code>。<code>--demo</code> 已移除，当前版本传入会报错；线上演示请通过官网演示入口访问。</p>
+        <p class="options-note">示例：<code>npx @npora/create-admin@latest ops-console --yes --framework react</code>。生成器不安装依赖，也不指定后端地址；请在项目中自行安装依赖，并参考模板的接口文档和环境配置接入自有后端。<code>--demo</code> 已移除，线上演示请通过官网演示入口访问。</p>
       </div>
     </section>
     <section class="projects" id="projects" aria-labelledby="projects-title">

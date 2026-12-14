@@ -291,3 +291,16 @@ test('a failed GET can be rerun and cleared without leaking the failed response'
   await expect(page.locator('#outcome')).toHaveAttribute('data-outcome', 'idle')
   await expect(page.locator('#request-count')).toHaveText('0')
 })
+
+test('transfer allows slow downloads beyond the normal demo deadline', async ({ page }) => {
+  await page.goto('/playground/?scenario=transfer')
+  await page.route('**/api/download', async route => {
+    const response = await route.fetch()
+    await new Promise(resolve => setTimeout(resolve, 21000))
+    await route.fulfill({ response })
+  })
+  await page.locator('#run').click()
+  await expect(page.locator('#outcome')).toHaveAttribute('data-outcome', /^(passed|failed)$/, { timeout: 45000 })
+  await expect(page.locator('#outcome')).toHaveAttribute('data-outcome', 'passed')
+  await expect(page.locator('#download-progress')).toHaveAttribute('value', '1')
+})

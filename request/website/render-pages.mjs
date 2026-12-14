@@ -16,9 +16,9 @@ const routes = {
 
 const brand = '<a class="brand" href="/" aria-label="Npora Request home" data-i18n-aria-label="copy3"><img src="/favicon.svg" alt="" width="36" height="36">Npora <span>Request</span></a>'
 const label = key => '<span data-i18n="' + key + '">' + messages[key].en + '</span>'
-const footer = `<footer class="wrap">${brand}<a href="https://www.npora.live/">${label('nav.site')}<!--icon:external--></a>
-  <a href="https://www.npmjs.com/package/@npora/request">npm<!--icon:external--></a>
-  <a href="https://github.com/npora/request/blob/main/LICENSE">MIT License<!--icon:external--></a></footer>`
+const footer = `<footer class="wrap">${brand}<a href="https://www.npora.live/">${label('nav.site')}<!--icon:globe--></a>
+  <a href="https://www.npmjs.com/package/@npora/request">npm<!--icon:package--></a>
+  <a href="https://github.com/npora/request/blob/main/LICENSE">MIT License<!--icon:license--></a></footer>`
 
 function header(route, interactive) {
   const links = [['/', 'nav.home'], ['/features/', 'nav.features'], ['/docs/', 'nav.docs'], ['/api/', 'nav.api']]
@@ -39,8 +39,27 @@ function header(route, interactive) {
 
 const paths = {
   download: 'M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5',
-  arrow: 'M4 12h16m-7-7 7 7-7 7',
-  external: 'M6 18 18 6M7 6h11v11',
+  home: 'M3 10 12 3l9 7v10H15v-7H9v7H3Z',
+  globe: 'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM3 12h18M12 3c-5 4-5 14 0 18 5-4 5-14 0-18Z',
+  package: 'M12 2.5 21 7v10l-9 4.5L3 17V7ZM3 7l9 4.5L21 7M12 11.5v10M7.5 4.75l9 4.5v4',
+  license: 'M5 3h14v10H5ZM8 7h8M8 10h4M9 13v8l3-2 3 2v-8',
+  record: 'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0Z',
+  shield: 'M12 2 20 5v6q0 7-8 11-8-4-8-11V5ZM8.5 11.5l2.5 2.5 5-5',
+  bridge: 'M2 16h20M5 20V5m14 15V5M5 6c4 8 10 8 14 0M9 11v5m6-5v5',
+  wave: 'M2 12h4l3-9 5 18 3-12 2 3h3',
+  retry: 'M4 10a8 8 0 1 1 1 6M4 5v5h5',
+  lock: 'M5 10h14v11H5ZM8 10V7a4 4 0 0 1 8 0v3M12 14v3',
+  grid: 'M4 4h6v6H4ZM14 4h6v6h-6ZM4 14h6v6H4ZM14 14h6v6h-6Z',
+  chart: 'M3 3v18h18M8 16v-5m5 5V5m5 11V9',
+  api: 'M7 7 2 12l5 5M17 7l5 5-5 5M14 4l-4 16',
+  book: 'M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1Zm0 0v14',
+  tune: 'M3 6h5m4 0h9M3 18h9m4 0h5M8 4h4v4H8ZM12 16h4v4h-4ZM3 12h12m4 0h2M15 10h4v4h-4Z',
+  plugins: 'M8 3v5m8-5v5M5 8h14v3a7 7 0 0 1-14 0ZM12 18v3',
+  bolt: 'M14 2 4 14h7l-1 8 10-12h-7Z',
+  flask: 'M8 3h8m-6 0v7L4 20h16L14 10V3M8 14h8',
+  archive: 'M3 4h18v5H3ZM5 9v11h14V9m-9 4h4',
+  rows: 'M3 6h2m4 0h12M3 12h2m4 0h12M3 18h2m4 0h12',
+  timer: 'M20 14a8 8 0 1 1-16 0 8 8 0 1 1 16 0ZM9 2h6m-3 0v4m6 2 2-2m-8 8 3-4',
   play: 'M6 4v16l13-8Z',
   stop: 'M5 5h14v14H5Z',
   all: 'M3 5v14l9-7ZM13 5v14l9-7Z'
@@ -49,7 +68,7 @@ const paths = {
 export function renderIcons(html) {
   return html.replace(/<!--icon:(\w+)-->/g, (_, name) => {
     if (!Object.hasOwn(paths, name)) throw new Error('Unknown icon ' + name)
-    return `<svg class="ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[name]}"/></svg>`
+    return `<svg class="ui-icon" data-icon="${name}" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[name]}"/></svg>`
   })
 }
 

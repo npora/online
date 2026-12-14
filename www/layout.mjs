@@ -24,7 +24,7 @@ const pages = [
 const path = key => key ? '/' + key + '/' : '/'
 const logo = '<a class="brand" href="/"><img src="/favicon.svg" width="36" height="36" alt="">Npora</a>'
 const repo = 'https://github.com/npora'
-const demos = '<a href="https://vue.npora.live/">Vue 后台 <svg class="arrow" aria-hidden="true" focusable="false"><use href="/assets/arrows.svg#external"></use></svg></a><a href="https://react.npora.live/">React 后台 <svg class="arrow" aria-hidden="true" focusable="false"><use href="/assets/arrows.svg#external"></use></svg></a><a href="https://request.npora.live/zh-cn/playground/">请求控制台 <svg class="arrow" aria-hidden="true" focusable="false"><use href="/assets/arrows.svg#external"></use></svg></a>'
+const demos = '<a href="https://vue.npora.live/"><svg class="action-icon" aria-hidden="true" focusable="false"><use href="/assets/actions.svg#demo"></use></svg>Vue 后台</a><a href="https://react.npora.live/"><svg class="action-icon" aria-hidden="true" focusable="false"><use href="/assets/actions.svg#demo"></use></svg>React 后台</a><a href="https://request.npora.live/zh-cn/playground/"><svg class="action-icon" aria-hidden="true" focusable="false"><use href="/assets/actions.svg#console"></use></svg>请求控制台</a>'
 const github = '<a class="github" href="' + repo + '"><svg viewBox="0 0 24 24" aria-hidden="true" width="19" height="19" fill="currentColor"><path d="M12 1.5a10.7 10.7 0 0 0-3.38 20.85c.53.1.73-.23.73-.52v-2c-2.98.65-3.61-1.28-3.61-1.28-.49-1.24-1.19-1.57-1.19-1.57-.97-.67.08-.65.08-.65 1.08.08 1.65 1.1 1.65 1.1.95 1.64 2.5 1.17 3.12.9.1-.69.37-1.16.68-1.43-2.38-.27-4.88-1.19-4.88-5.29 0-1.17.42-2.13 1.1-2.88-.11-.27-.47-1.36.1-2.84 0 0 .9-.28 2.95 1.1a10.2 10.2 0 0 1 5.36 0c2.04-1.38 2.94-1.1 2.94-1.1.59 1.48.22 2.57.11 2.84a4.14 4.14 0 0 1 1.1 2.88c0 4.11-2.51 5.02-4.9 5.29.39.33.73.99.73 2v2.93c0 .29.2.63.74.52A10.7 10.7 0 0 0 12 1.5Z"/></svg>GitHub</a>'
 const groups = [['开发工具', 'request', 'vue', 'react', 'compare', 'create-admin'], ['开发指南', 'getting-started', 'architecture', 'api-guide', 'database', 'deployment'], ['资源', 'blog', 'faq', 'changelog', 'about']]
 const routeLinks = (keys, current) => keys.map(key => '<a href="' + path(key) + '"' + (key === current ? ' aria-current="page"' : '') + '>' + pages.find(p => p[0] === key)[1] + '</a>').join('\n')
@@ -89,7 +89,7 @@ ${!key ? '<script src="/playground-link.js" defer></script>' : key === 'api-guid
       ${dropdown('演示',demos)}
       ${dropdown('资源',routeLinks(groups[2].slice(1),key))}
     </div>
-    <div class="tools">${github}<a class="btn" href="/getting-started/">快速开始 <svg class="arrow" aria-hidden="true" focusable="false"><use href="/assets/arrows.svg#right"></use></svg></a></div>
+    <div class="tools">${github}<a class="btn" href="/getting-started/"><svg class="action-icon" aria-hidden="true" focusable="false"><use href="/assets/actions.svg#start"></use></svg>快速开始</a></div>
   </nav></header>
   <main id="main">
 ${heading}

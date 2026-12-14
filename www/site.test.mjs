@@ -44,3 +44,20 @@ test('links, assets, fragment identifiers and the three demo entries resolve', (
     }
   }
 })
+
+test('link icons use named, accessible symbols across all pages', () => {
+  const sprite = read('assets/actions.svg')
+  const icons = new Set([...sprite.matchAll(/<symbol id="([^"]+)"/g)].map(match => match[1]))
+  const used = new Set()
+  for (const name of [...documents, '404.html']) {
+    const page = read(name)
+    assert.doesNotMatch(page, /arrows\.svg|class="arrow"|[→↗]/)
+    assert.match(page, /actions\.svg#start/)
+    for (const [, attrs, id] of page.matchAll(/<svg ([^>]+)><use href="\/assets\/actions\.svg#([^"]+)"/g)) {
+      assert.match(attrs, /aria-hidden="true"/)
+      assert(icons.has(id), name + ' missing symbol ' + id)
+      used.add(id)
+    }
+  }
+  assert.deepEqual(used, icons)
+})

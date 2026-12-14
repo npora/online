@@ -51,7 +51,7 @@ export const messages = {
   "features.title": {"en": "Less glue code. More building.", "zh-CN": "少写衔接代码，多做业务。"},
   "features.description": {"en": "The essentials fit together, from a single call to your whole application.", "zh-CN": "从一次调用到整个应用，让每项能力自然配合。"},
   "features.docs": {"en": "Explore the API", "zh-CN": "查看 API"},
-  "recording.eyebrow": {"en": "REAL TRAFFIC → TEST FIXTURES", "zh-CN": "真实请求 → 测试数据"},
+  "recording.eyebrow": {"en": "TEST FIXTURES FROM REAL TRAFFIC", "zh-CN": "用真实请求生成测试数据"},
   "recording.title": {"en": "A real response. Your next test.", "zh-CN": "让真实响应，成为下一个测试。"},
   "recording.description": {"en": "Capture a demo response and turn it into a reusable MockAdapter fixture. Less time writing sample JSON, more time testing what matters.", "zh-CN": "录制演示接口的真实响应，生成可复用的 MockAdapter 测试脚本。减少手写 JSON，把时间留给真正需要验证的行为。"},
   "recording.step1": {"en": "Record", "zh-CN": "录制"},

@@ -88,3 +88,37 @@ test('both homepages show all measured medians and link the same downloadable sn
     })
   }
 })
+
+test('navigation icons match their destinations in both languages', () => {
+  const icons = path => {
+    const html = read(path)
+    assert.doesNotMatch(html, /<!--icon:|[→↗]/)
+    const names = []
+    function visit(node) {
+      const attr = key => node.attrs?.find(entry => entry.name === key)?.value
+      if (node.tagName === 'svg' && attr('class') === 'ui-icon') {
+        assert.equal(attr('aria-hidden'), 'true')
+        assert.equal(attr('stroke'), 'currentColor')
+        assert.equal(attr('stroke-width'), '1.8')
+        assert.equal(attr('width'), '17')
+        assert.equal(attr('height'), '17')
+        assert.ok(node.childNodes.some(child => child.tagName === 'path' && child.attrs.some(a => a.name === 'd' && a.value)))
+        names.push(attr('data-icon'))
+      }
+      node.childNodes?.forEach(visit)
+    }
+    visit(parse(html))
+    return names
+  }
+  for (const url of urls.filter(url => !url.startsWith(origin + '/zh-cn/'))) {
+    const path = new URL(url).pathname + 'index.html'
+    const names = icons(path)
+    assert.deepEqual(names.slice(-3), ['globe', 'package', 'license'], url)
+    assert.deepEqual(icons('/zh-cn' + path), names, url)
+  }
+  assert.deepEqual(icons('/404.html'), ['home'])
+  const home = icons('/index.html')
+  for (const name of ['record', 'shield', 'bridge', 'wave', 'retry', 'lock', 'grid', 'chart', 'api', 'book']) {
+    assert.ok(home.includes(name), name)
+  }
+})

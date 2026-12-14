@@ -37,13 +37,13 @@
 <a href="/api-guide/" aria-current="page">API 接入</a>
 <a href="/database/">数据库</a>
 <a href="/deployment/">部署指南</a></div></details>
-      <details><summary>演示</summary><div><a href="https://vue.npora.live/">Vue 后台 <svg class="arrow" aria-hidden="true" focusable="false"><use href="/assets/arrows.svg#external"></use></svg></a><a href="https://react.npora.live/">React 后台 <svg class="arrow" aria-hidden="true" focusable="false"><use href="/assets/arrows.svg#external"></use></svg></a><a href="https://request.npora.live/zh-cn/playground/">请求控制台 <svg class="arrow" aria-hidden="true" focusable="false"><use href="/assets/arrows.svg#external"></use></svg></a></div></details>
+      <details><summary>演示</summary><div><a href="https://vue.npora.live/"><svg class="action-icon" aria-hidden="true" focusable="false"><use href="/assets/actions.svg#demo"></use></svg>Vue 后台</a><a href="https://react.npora.live/"><svg class="action-icon" aria-hidden="true" focusable="false"><use href="/assets/actions.svg#demo"></use></svg>React 后台</a><a href="https://request.npora.live/zh-cn/playground/"><svg class="action-icon" aria-hidden="true" focusable="false"><use href="/assets/actions.svg#console"></use></svg>请求控制台</a></div></details>
       <details><summary>资源</summary><div><a href="/blog/">技术文章</a>
 <a href="/faq/">常见问题</a>
 <a href="/changelog/">更新记录</a>
 <a href="/about/">关于 Npora</a></div></details>
     </div>
-    <div class="tools"><a class="github" href="https://github.com/npora"><svg viewBox="0 0 24 24" aria-hidden="true" width="19" height="19" fill="currentColor"><path d="M12 1.5a10.7 10.7 0 0 0-3.38 20.85c.53.1.73-.23.73-.52v-2c-2.98.65-3.61-1.28-3.61-1.28-.49-1.24-1.19-1.57-1.19-1.57-.97-.67.08-.65.08-.65 1.08.08 1.65 1.1 1.65 1.1.95 1.64 2.5 1.17 3.12.9.1-.69.37-1.16.68-1.43-2.38-.27-4.88-1.19-4.88-5.29 0-1.17.42-2.13 1.1-2.88-.11-.27-.47-1.36.1-2.84 0 0 .9-.28 2.95 1.1a10.2 10.2 0 0 1 5.36 0c2.04-1.38 2.94-1.1 2.94-1.1.59 1.48.22 2.57.11 2.84a4.14 4.14 0 0 1 1.1 2.88c0 4.11-2.51 5.02-4.9 5.29.39.33.73.99.73 2v2.93c0 .29.2.63.74.52A10.7 10.7 0 0 0 12 1.5Z"/></svg>GitHub</a><a class="btn" href="/getting-started/">快速开始 <svg class="arrow" aria-hidden="true" focusable="false"><use href="/assets/arrows.svg#right"></use></svg></a></div>
+    <div class="tools"><a class="github" href="https://github.com/npora"><svg viewBox="0 0 24 24" aria-hidden="true" width="19" height="19" fill="currentColor"><path d="M12 1.5a10.7 10.7 0 0 0-3.38 20.85c.53.1.73-.23.73-.52v-2c-2.98.65-3.61-1.28-3.61-1.28-.49-1.24-1.19-1.57-1.19-1.57-.97-.67.08-.65.08-.65 1.08.08 1.65 1.1 1.65 1.1.95 1.64 2.5 1.17 3.12.9.1-.69.37-1.16.68-1.43-2.38-.27-4.88-1.19-4.88-5.29 0-1.17.42-2.13 1.1-2.88-.11-.27-.47-1.36.1-2.84 0 0 .9-.28 2.95 1.1a10.2 10.2 0 0 1 5.36 0c2.04-1.38 2.94-1.1 2.94-1.1.59 1.48.22 2.57.11 2.84a4.14 4.14 0 0 1 1.1 2.88c0 4.11-2.51 5.02-4.9 5.29.39.33.73.99.73 2v2.93c0 .29.2.63.74.52A10.7 10.7 0 0 0 12 1.5Z"/></svg>GitHub</a><a class="btn" href="/getting-started/"><svg class="action-icon" aria-hidden="true" focusable="false"><use href="/assets/actions.svg#start"></use></svg>快速开始</a></div>
   </nav></header>
   <main id="main">
 <div class="intro"><div class="wrap"><div class="crumb"><a href="/">Npora</a> / API 接入</div>
@@ -65,7 +65,7 @@ npm install</code></pre>
 <p>准备 MySQL 8.0.16 或更新版本的空库，按<a href="/database/">模板初始化指南</a>执行基础脚本。依次补齐模板迁移 05、08、09 和 10，再从 online 仓库应用一次后端运行时迁移。</p>
 <p>在后端 <code>.env</code> 填写数据库连接配置和两份独立生成的密钥 <code>AUTH_PEPPER</code> 与 <code>TOTP_ENCRYPTION_KEY</code>。准备完成后，在当前示例目录执行以下启动命令。</p>
 <pre><code>npm run dev</code></pre>
-<a href="https://github.com/npora/online/tree/main/api-examples/node">阅读 Node.js 示例的配置与覆盖范围 <svg class="arrow" aria-hidden="true" focusable="false"><use href="/assets/arrows.svg#external"></use></svg></a>
+<a href="https://github.com/npora/online/tree/main/api-examples/node"><svg class="action-icon" aria-hidden="true" focusable="false"><use href="/assets/actions.svg#code"></use></svg>阅读 Node.js 示例的配置与覆盖范围</a>
 </section>
 <section role="tabpanel" id="panel-go" aria-labelledby="tab-go">
 <h3>Go 1.26+ · 端口 8080</h3>
@@ -76,7 +76,7 @@ go mod download</code></pre>
 <p>准备 MySQL 8.0.16 或更新版本的空库，按<a href="/database/">模板初始化指南</a>执行基础脚本。补齐模板迁移 05，再从 online 仓库应用一次后端运行时迁移。使用授权与撤销会话审计前，按顺序补齐 08 和 09。10 是可选查询索引。</p>
 <p>在后端 <code>.env</code> 填写数据库连接配置和两份独立生成的密钥 <code>TOKEN_PEPPER</code> 与 <code>TOTP_ENCRYPTION_KEY</code>。准备完成后，在当前示例目录执行以下启动命令。</p>
 <pre><code>go run ./cmd/server</code></pre>
-<a href="https://github.com/npora/online/tree/main/api-examples/go">阅读 Go 示例的配置与覆盖范围 <svg class="arrow" aria-hidden="true" focusable="false"><use href="/assets/arrows.svg#external"></use></svg></a>
+<a href="https://github.com/npora/online/tree/main/api-examples/go"><svg class="action-icon" aria-hidden="true" focusable="false"><use href="/assets/actions.svg#code"></use></svg>阅读 Go 示例的配置与覆盖范围</a>
 </section>
 <h2 id="runtime">数据库与首个管理员</h2>
 <p>示例的 <a href="https://github.com/npora/online/blob/main/api-examples/mysql/0001_auth_runtime.sql">运行时迁移</a> 包含会话与登录限流表。请按上方所选示例的顺序执行。仅在开发环境且用户表没有任何记录时，示例启动流程才会创建演示管理员。首次登录后立即修改密码。生产环境需通过独立流程创建账号。</p>
@@ -85,7 +85,7 @@ go mod download</code></pre>
 <pre><code id="env-command">VITE_API_URL=http://localhost:3000</code></pre>
 <h2 id="contract">核对接口契约</h2>
 <ol><li>检查登录、退出、当前会话、改密和身份验证器的覆盖情况。</li><li>用不同角色验证用户、部门、角色、菜单、权限预览和按钮授权。</li><li>核对字典、审计日志、工作台统计和分页，所有绝对时间使用 Unix 毫秒数字。</li></ol>
-<p><a href="https://github.com/npora/admin-template/blob/main/docs/api.md">完整 API 契约 <svg class="arrow" aria-hidden="true" focusable="false"><use href="/assets/arrows.svg#external"></use></svg></a>　<a href="/architecture/">权限与架构</a></p>
+<p><a href="https://github.com/npora/admin-template/blob/main/docs/api.md"><svg class="action-icon" aria-hidden="true" focusable="false"><use href="/assets/actions.svg#api"></use></svg>完整 API 契约</a>　<a href="/architecture/">权限与架构</a></p>
 <!-- /content -->
 </article></div>
   </main>
@@ -105,7 +105,7 @@ go mod download</code></pre>
 <a href="/faq/">常见问题</a>
 <a href="/changelog/">更新记录</a>
 <a href="/about/">关于 Npora</a></div>
-    <div><strong>在线演示</strong><a href="https://vue.npora.live/">Vue 后台 <svg class="arrow" aria-hidden="true" focusable="false"><use href="/assets/arrows.svg#external"></use></svg></a><a href="https://react.npora.live/">React 后台 <svg class="arrow" aria-hidden="true" focusable="false"><use href="/assets/arrows.svg#external"></use></svg></a><a href="https://request.npora.live/zh-cn/playground/">请求控制台 <svg class="arrow" aria-hidden="true" focusable="false"><use href="/assets/arrows.svg#external"></use></svg></a></div>
+    <div><strong>在线演示</strong><a href="https://vue.npora.live/"><svg class="action-icon" aria-hidden="true" focusable="false"><use href="/assets/actions.svg#demo"></use></svg>Vue 后台</a><a href="https://react.npora.live/"><svg class="action-icon" aria-hidden="true" focusable="false"><use href="/assets/actions.svg#demo"></use></svg>React 后台</a><a href="https://request.npora.live/zh-cn/playground/"><svg class="action-icon" aria-hidden="true" focusable="false"><use href="/assets/actions.svg#console"></use></svg>请求控制台</a></div>
   </div></footer>
 </body>
 </html>

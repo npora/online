@@ -13,7 +13,7 @@
 
 ## SVG 与导航
 
-[arrows.svg](public/assets/arrows.svg) 提供 `right` 和 `external` 两个 SVG 符号，用于站内跳转和打开外链。正文复用 `/assets/arrows.svg#right` 或 `#external`，图标跟随链接文字颜色。保留可读的链接文字，装饰图标使用 `aria-hidden="true"`。通过本地 HTTP 预览核对首页、内页和 404 的图标，避免直接打开文件时浏览器限制外部 SVG 引用。
+[actions.svg](public/assets/actions.svg) 按用途提供自绘 SVG。快速开始使用 start，调试台用 console，框架对比用 compare，查看详情用 details。正文通过 action-icon 和对应的符号 ID 引用，颜色跟随链接文字。保留可读的链接文字，装饰图标使用 `aria-hidden="true"`。通过本地 HTTP 预览核对首页、内页和 404 的图标，避免直接打开文件时浏览器限制外部 SVG 引用。
 
 ## 兼容与部署
 
@@ -24,7 +24,7 @@
 ```sh
 node layout.mjs --check
 node --test worker.test.mjs site.test.mjs
-npx --yes wrangler@4.172.1 dev --ip 127.0.0.1 --port 8790
+npx --yes wrangler@4.172.1 dev --ip 127.0.0.1 --port 8790 --infer-origin-from-routes=false
 npx --yes wrangler@4.172.1 deploy --dry-run
 ```
 

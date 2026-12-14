@@ -22,7 +22,7 @@ bash request/pages.sh preview .build/request.EXAMPLE
 
 ## SVG icons
 
-[render-pages.mjs](render-pages.mjs) replaces `<!--icon:arrow-->`, `<!--icon:external-->`, `<!--icon:play-->`, `<!--icon:stop-->` and `<!--icon:all-->` with inline SVG during the build. Keep translated text in a separate span so changing the language preserves the icon. [build.mjs](build.mjs) applies the same renderer to the shared 404 page.
+[render-pages.mjs](render-pages.mjs) renders named inline SVGs at build time. Pick a symbol that describes the destination or action, such as `<!--icon:wave-->` for streams, `<!--icon:shield-->` for validation and `<!--icon:record-->` for recording. Add new paths on a 24 × 24 grid. The renderer applies the shared 17px size, 1.8 stroke, rounded ends and current text color. Keep translated text in a separate span so changing the language preserves the icon. [build.mjs](build.mjs) applies the same renderer to the shared 404 page.
 
 [app.js](app.js) draws scenario status icons at runtime. Check the text labels and icons in both languages, run and stop a scenario, then test again with reduced motion enabled.
 

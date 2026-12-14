@@ -23,3 +23,15 @@ for (const route of ['/docs/', '/api/', '/features/']) {
     expect(documentNavigations).toBe(3)
   })
 }
+
+test('filter configuration sections in Chinese and reset', async ({ page }) => {
+  await page.goto('/zh-cn/docs/')
+  const field = page.getByRole('searchbox')
+  await field.fill('maxFormDataDepth')
+  await expect(page.locator('#body')).toBeVisible()
+  await field.fill('nonexistent_option_123')
+  await expect(page.locator('.docs-empty')).toBeVisible()
+  await field.clear()
+  await expect(page.locator('#core')).toBeVisible()
+  await expect(page.locator('.docs-empty')).toBeHidden()
+})

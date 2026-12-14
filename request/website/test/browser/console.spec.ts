@@ -21,8 +21,8 @@ test('all ten real scenarios complete and report actual network activity', async
   const retryUrls: string[] = []
   page.on('pageerror', error => errors.push(error.message))
   page.on('request', request => { if (new URL(request.url()).pathname === '/api/retry') retryUrls.push(request.url()) })
-  await page.goto('/')
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('under control')
+  await page.goto('/playground/')
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Request playground')
   await expect(page.locator('[data-version]')).toHaveText(version)
   const scenarios = ['get', 'schema', 'query', 'sse', 'ndjson', 'retry', 'timeout', 'transfer', 'auth', 'traffic']
   for (const id of scenarios) {
@@ -69,7 +69,7 @@ test('all ten real scenarios complete and report actual network activity', async
 })
 
 test('SSE renders before EOF, stops cleanly, and another scenario can run', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/playground/')
   await page.locator('[data-scenario="sse"]').click()
   await page.locator('#run').click()
   await expect(page.locator('#output')).toContainText('Hello,')
@@ -87,7 +87,7 @@ test('waiting for a response updates elapsed time without rebuilding unchanged c
   let release!: () => void
   const pending = new Promise<void>(resolve => { release = resolve })
   await page.route('**/api/user', async route => { await pending; await route.continue() })
-  await page.goto('/')
+  await page.goto('/playground/')
   await page.locator('#run').click()
   await expect(page.locator('#outcome')).toHaveAttribute('data-outcome', 'running')
   await page.evaluate(() => {
@@ -109,7 +109,7 @@ test('waiting for a response updates elapsed time without rebuilding unchanged c
 test('leaving the page cancels the batch before the next scenario starts', async ({ page }) => {
   const later: string[] = []
   page.on('request', request => { if (request.url().includes('/api/ndjson')) later.push(request.url()) })
-  await page.goto('/')
+  await page.goto('/playground/')
   await page.locator('#run-all').click()
   await expect(page.locator('[data-scenario="sse"]')).toHaveAttribute('aria-pressed', 'true')
   await expect(page.locator('#stream-state')).toHaveText('OPEN')
@@ -122,7 +122,7 @@ test('leaving the page cancels the batch before the next scenario starts', async
 test('stopping the full sequence prevents later scenarios from starting', async ({ page }) => {
   const later: string[] = []
   page.on('request', request => { if (request.url().includes('/api/ndjson')) later.push(request.url()) })
-  await page.goto('/')
+  await page.goto('/playground/')
   await page.locator('#run-all').click()
   await expect(page.locator('[data-scenario="sse"]')).toHaveAttribute('aria-pressed', 'true')
   await expect(page.locator('#outcome')).toHaveAttribute('data-outcome', 'running')
@@ -134,7 +134,7 @@ test('stopping the full sequence prevents later scenarios from starting', async 
 })
 
 test('responsive layout, keyboard access and source isolation', async ({ page }, testInfo) => {
-  await page.goto('/')
+  await page.goto('/playground/')
   await expect(page.locator('[data-scenario]')).toHaveCount(10)
   await expect(page.locator('.workspace')).toHaveCSS('display', 'grid')
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
@@ -155,9 +155,9 @@ test('responsive layout, keyboard access and source isolation', async ({ page },
 })
 
 test('language defaults to English and persists manual selection without losing results', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/playground/')
   await expect(page.locator('html')).toHaveAttribute('lang', 'en')
-  await expect(page).toHaveTitle('Npora Request · Every request, under control')
+  await expect(page).toHaveTitle('HTTP playground · Npora Request')
   await expect(page.locator('#demo-title')).toHaveText('Fetch typed data')
   await expect(page.locator('#demo-code')).not.toContainText('支持')
   await page.locator('#run').click()
@@ -190,7 +190,7 @@ test('language switching still works when storage is unavailable', async ({ page
     Object.defineProperty(Storage.prototype, 'getItem', { value() { throw new Error('Storage blocked') } })
     Object.defineProperty(Storage.prototype, 'setItem', { value() { throw new Error('Storage blocked') } })
   })
-  await page.goto('/')
+  await page.goto('/playground/')
   await expect(page.locator('html')).toHaveAttribute('lang', 'en')
   await page.locator('#language').selectOption('zh-CN')
   await expect(page.locator('#demo-title')).toHaveText('标准数据获取')
@@ -235,6 +235,21 @@ test('the branded 404 defaults to English and retains language on return home', 
   await expect(page.locator('#not-found-home')).toHaveAttribute('href', '/zh-cn/')
   await page.locator('#not-found-home').click()
   await expect(page).toHaveURL('/zh-cn/')
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('每一次请求')
+  await page.locator('header a[href="/zh-cn/playground/"]').click()
   await expect(page.locator('#language')).toHaveValue('zh-CN')
   await expect(page.locator('#demo-title')).toHaveText('标准数据获取')
+})
+
+test('legacy console links and scenario selection preserve locale and canonical route', async ({ page }) => {
+  await page.goto('/zh-cn/?scenario=sse#playground')
+  await expect(page).toHaveURL('/zh-cn/playground/?scenario=sse')
+  await expect(page.locator('[data-scenario="sse"]')).toHaveAttribute('aria-pressed', 'true')
+  await page.locator('[data-scenario="auth"]').click()
+  await page.locator('#language').selectOption('en')
+  await expect(page).toHaveURL('/playground/?scenario=auth')
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://request.npora.live/playground/')
+  await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', 'HTTP playground · Npora Request')
+  await page.goto('/#playground')
+  await expect(page).toHaveURL('/playground/')
 })

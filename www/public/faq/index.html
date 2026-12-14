@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>模板与请求库常见问题 | Npora</title>
+  <meta name="description" content="排查安装、开发代理、登录、缺少菜单、界面语言和请求重试等常见问题。">
+  <meta name="theme-color" content="#3455ff">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="canonical" href="https://www.npora.live/faq/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Npora">
+  <meta property="og:title" content="模板与请求库常见问题">
+  <meta property="og:description" content="排查安装、开发代理、登录、缺少菜单、界面语言和请求重试等常见问题。">
+  <meta property="og:url" content="https://www.npora.live/faq/">
+  <meta property="og:image" content="https://www.npora.live/assets/npora-card.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://www.npora.live/assets/npora-card.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"模板与请求库常见问题","url":"https://www.npora.live/faq/","description":"排查安装、开发代理、登录、缺少菜单、界面语言和请求重试等常见问题。","inLanguage":"zh-CN","publisher":{"@type":"Organization","name":"Npora","url":"https://www.npora.live/","logo":"https://www.npora.live/favicon.svg","sameAs":["https://github.com/npora"]}}</script>
+
+  <script src="/site.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">跳到正文</a>
+  <header class="bar"><nav class="wrap" aria-label="主导航">
+    <a class="brand" href="/"><img src="/favicon.svg" width="36" height="36" alt="">Npora</a>
+    <button class="toggle" aria-label="导航菜单" aria-controls="nav" aria-expanded="false" hidden><svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h18"/></svg></button>
+    <div class="nav" id="nav">
+      <a href="/request/">Npora Request</a>
+      <details><summary>后台模板</summary><div><a href="/vue/">Vue 模板</a>
+<a href="/react/">React 模板</a>
+<a href="/compare/">框架对比</a>
+<a href="/create-admin/">生成器</a></div></details>
+      <details><summary>文档</summary><div><a href="/getting-started/">快速开始</a>
+<a href="/architecture/">权限与架构</a>
+<a href="/api-guide/">API 接入</a>
+<a href="/database/">数据库</a>
+<a href="/deployment/">部署指南</a></div></details>
+      <details><summary>演示</summary><div><a href="https://vue.npora.live/">Vue 后台 ↗</a><a href="https://react.npora.live/">React 后台 ↗</a><a href="https://request.npora.live/zh-cn/playground/">请求控制台 ↗</a></div></details>
+      <details><summary>资源</summary><div><a href="/blog/">技术文章</a>
+<a href="/faq/" aria-current="page">常见问题</a>
+<a href="/changelog/">更新记录</a>
+<a href="/about/">关于 Npora</a></div></details>
+    </div>
+    <div class="tools"><a class="github" href="https://github.com/npora"><svg viewBox="0 0 24 24" aria-hidden="true" width="19" height="19" fill="currentColor"><path d="M12 1.5a10.7 10.7 0 0 0-3.38 20.85c.53.1.73-.23.73-.52v-2c-2.98.65-3.61-1.28-3.61-1.28-.49-1.24-1.19-1.57-1.19-1.57-.97-.67.08-.65.08-.65 1.08.08 1.65 1.1 1.65 1.1.95 1.64 2.5 1.17 3.12.9.1-.69.37-1.16.68-1.43-2.38-.27-4.88-1.19-4.88-5.29 0-1.17.42-2.13 1.1-2.88-.11-.27-.47-1.36.1-2.84 0 0 .9-.28 2.95 1.1a10.2 10.2 0 0 1 5.36 0c2.04-1.38 2.94-1.1 2.94-1.1.59 1.48.22 2.57.11 2.84a4.14 4.14 0 0 1 1.1 2.88c0 4.11-2.51 5.02-4.9 5.29.39.33.73.99.73 2v2.93c0 .29.2.63.74.52A10.7 10.7 0 0 0 12 1.5Z"/></svg>GitHub</a><a class="btn" href="/getting-started/">快速开始 <span aria-hidden="true">→</span></a></div>
+  </nav></header>
+  <main id="main">
+<div class="intro"><div class="wrap"><div class="crumb"><a href="/">Npora</a> / 常见问题</div>
+    <h1>模板与请求库常见问题</h1><p>排查安装、开发代理、登录、缺少菜单、界面语言和请求重试等常见问题。</p></div></div>
+<div class="wrap guide"><aside class="toc"><strong>本页目录</strong><a href="#create">安装与生成</a>
+<a href="#login">登录与权限</a>
+<a href="#requests">请求与部署</a></aside><article>
+<!-- content -->
+<h2 id="create">安装与生成</h2>
+<details open><summary>生成结束后为什么没有 node_modules？</summary><p>生成器只创建纯净模板。进入生成目录后按本机环境安装依赖，例如执行 <code>npm install</code>。运行开发服务前先核对 Node.js 版本和 <a href="/getting-started/">后端配置</a>。</p></details>
+<details><summary>怎样跳过交互，直接创建 React 项目？</summary><p>执行 <code>npx @npora/create-admin@latest my-admin --yes --framework react</code>。目录名应以小写字母或数字开头，且目标目录应可用。<a href="/create-admin/#options">查看可选参数</a></p></details>
+<details><summary>可以生成线上演示环境吗？</summary><p>生成器仅提供两种纯净模板。公开演示、数据清理和服务配置由线上仓库负责。新项目自行管理后端、账号和数据库。</p></details>
+<h2 id="login">登录与权限</h2>
+<details open><summary>导入 SQL 之后，为什么演示账号不能登录？</summary><p>模板的初始化脚本只写入基础结构和种子数据。首个用户及密码哈希由后端建立。请查看 <a href="/database/#connect">创建管理员的说明</a>，并使用自己的账号。</p></details>
+<details><summary>登录接口返回 200 后仍停留在登录页？</summary><p>先检查业务响应中 code 和 data 是否符合契约，再单独查看当前会话和菜单请求。若状态为 429，请等待服务端提示的时间后再试。若返回 HTML，检查反向代理是否把 API 请求回退到了首页。</p></details>
+<details><summary>登录成功但缺少菜单，如何定位？</summary><p>检查会话中是否包含目标路由、角色是否允许访问、页面标识是否已注册。<a href="/blog/#menus">查看菜单排查步骤</a></p></details>
+<details><summary>两个演示后台为什么数据相同，主题却不同？</summary><p>两个演示共用一套 API 和数据库。主题、语言和时区存于浏览器，每个域名独立维护。</p></details>
+<h2 id="requests">请求与部署</h2>
+<details><summary>需要在每个请求后读取 data 吗？</summary><p>模板客户端已校验并提取业务数据，通常直接读取结果。若需要 HTTP 元信息，可使用单独配置的响应方法。<a href="/request/">查看示例</a></p></details>
+<details><summary>为什么写入操作没有自动重试？</summary><p>网络中断时，服务端可能已经完成写入。重复提交可能创建两条记录。默认保持单次提交，确需重试时先实现业务幂等。</p></details>
+<details><summary>本地正常，部署后刷新用户管理出现 404？</summary><p>为 History 路由配置入口回退，并让 API 和静态资源优先匹配各自规则。<a href="/deployment/#routes">查看部署片段</a></p></details>
+<!-- /content -->
+</article></div>
+  </main>
+  <footer><div class="wrap">
+    <div><a class="brand" href="/"><img src="/favicon.svg" width="36" height="36" alt="">Npora</a><p>TypeScript 开源开发工具</p><a class="github" href="https://github.com/npora"><svg viewBox="0 0 24 24" aria-hidden="true" width="19" height="19" fill="currentColor"><path d="M12 1.5a10.7 10.7 0 0 0-3.38 20.85c.53.1.73-.23.73-.52v-2c-2.98.65-3.61-1.28-3.61-1.28-.49-1.24-1.19-1.57-1.19-1.57-.97-.67.08-.65.08-.65 1.08.08 1.65 1.1 1.65 1.1.95 1.64 2.5 1.17 3.12.9.1-.69.37-1.16.68-1.43-2.38-.27-4.88-1.19-4.88-5.29 0-1.17.42-2.13 1.1-2.88-.11-.27-.47-1.36.1-2.84 0 0 .9-.28 2.95 1.1a10.2 10.2 0 0 1 5.36 0c2.04-1.38 2.94-1.1 2.94-1.1.59 1.48.22 2.57.11 2.84a4.14 4.14 0 0 1 1.1 2.88c0 4.11-2.51 5.02-4.9 5.29.39.33.73.99.73 2v2.93c0 .29.2.63.74.52A10.7 10.7 0 0 0 12 1.5Z"/></svg>GitHub</a></div>
+    <div><strong>开发工具</strong><a href="/request/">Npora Request</a>
+<a href="/vue/">Vue 模板</a>
+<a href="/react/">React 模板</a>
+<a href="/compare/">框架对比</a>
+<a href="/create-admin/">生成器</a></div>
+    <div><strong>开发指南</strong><a href="/getting-started/">快速开始</a>
+<a href="/architecture/">权限与架构</a>
+<a href="/api-guide/">API 接入</a>
+<a href="/database/">数据库</a>
+<a href="/deployment/">部署指南</a></div>
+    <div><strong>资源</strong><a href="/blog/">技术文章</a>
+<a href="/faq/" aria-current="page">常见问题</a>
+<a href="/changelog/">更新记录</a>
+<a href="/about/">关于 Npora</a></div>
+    <div><strong>在线演示</strong><a href="https://vue.npora.live/">Vue 后台 ↗</a><a href="https://react.npora.live/">React 后台 ↗</a><a href="https://request.npora.live/zh-cn/playground/">请求控制台 ↗</a></div>
+  </div></footer>
+</body>
+</html>

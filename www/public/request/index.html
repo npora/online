@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Npora Request · TypeScript HTTP 请求库 | Npora</title>
+  <meta name="description" content="从 Fetch 到可取消的请求、插件与流式响应，了解浏览器、Node.js 和 Workers 中的请求用法。">
+  <meta name="theme-color" content="#3455ff">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="canonical" href="https://www.npora.live/request/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Npora">
+  <meta property="og:title" content="Npora Request · TypeScript HTTP 请求库">
+  <meta property="og:description" content="从 Fetch 到可取消的请求、插件与流式响应，了解浏览器、Node.js 和 Workers 中的请求用法。">
+  <meta property="og:url" content="https://www.npora.live/request/">
+  <meta property="og:image" content="https://www.npora.live/assets/npora-card.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://www.npora.live/assets/npora-card.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Npora Request · TypeScript HTTP 请求库","url":"https://www.npora.live/request/","description":"从 Fetch 到可取消的请求、插件与流式响应，了解浏览器、Node.js 和 Workers 中的请求用法。","inLanguage":"zh-CN","publisher":{"@type":"Organization","name":"Npora","url":"https://www.npora.live/","logo":"https://www.npora.live/favicon.svg","sameAs":["https://github.com/npora"]}}</script>
+
+  <script src="/site.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">跳到正文</a>
+  <header class="bar"><nav class="wrap" aria-label="主导航">
+    <a class="brand" href="/"><img src="/favicon.svg" width="36" height="36" alt="">Npora</a>
+    <button class="toggle" aria-label="导航菜单" aria-controls="nav" aria-expanded="false" hidden><svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h18"/></svg></button>
+    <div class="nav" id="nav">
+      <a href="/request/" aria-current="page">Npora Request</a>
+      <details><summary>后台模板</summary><div><a href="/vue/">Vue 模板</a>
+<a href="/react/">React 模板</a>
+<a href="/compare/">框架对比</a>
+<a href="/create-admin/">生成器</a></div></details>
+      <details><summary>文档</summary><div><a href="/getting-started/">快速开始</a>
+<a href="/architecture/">权限与架构</a>
+<a href="/api-guide/">API 接入</a>
+<a href="/database/">数据库</a>
+<a href="/deployment/">部署指南</a></div></details>
+      <details><summary>演示</summary><div><a href="https://vue.npora.live/">Vue 后台 ↗</a><a href="https://react.npora.live/">React 后台 ↗</a><a href="https://request.npora.live/zh-cn/playground/">请求控制台 ↗</a></div></details>
+      <details><summary>资源</summary><div><a href="/blog/">技术文章</a>
+<a href="/faq/">常见问题</a>
+<a href="/changelog/">更新记录</a>
+<a href="/about/">关于 Npora</a></div></details>
+    </div>
+    <div class="tools"><a class="github" href="https://github.com/npora"><svg viewBox="0 0 24 24" aria-hidden="true" width="19" height="19" fill="currentColor"><path d="M12 1.5a10.7 10.7 0 0 0-3.38 20.85c.53.1.73-.23.73-.52v-2c-2.98.65-3.61-1.28-3.61-1.28-.49-1.24-1.19-1.57-1.19-1.57-.97-.67.08-.65.08-.65 1.08.08 1.65 1.1 1.65 1.1.95 1.64 2.5 1.17 3.12.9.1-.69.37-1.16.68-1.43-2.38-.27-4.88-1.19-4.88-5.29 0-1.17.42-2.13 1.1-2.88-.11-.27-.47-1.36.1-2.84 0 0 .9-.28 2.95 1.1a10.2 10.2 0 0 1 5.36 0c2.04-1.38 2.94-1.1 2.94-1.1.59 1.48.22 2.57.11 2.84a4.14 4.14 0 0 1 1.1 2.88c0 4.11-2.51 5.02-4.9 5.29.39.33.73.99.73 2v2.93c0 .29.2.63.74.52A10.7 10.7 0 0 0 12 1.5Z"/></svg>GitHub</a><a class="btn" href="/getting-started/">快速开始 <span aria-hidden="true">→</span></a></div>
+  </nav></header>
+  <main id="main">
+<div class="intro"><div class="wrap"><div class="crumb"><a href="/">Npora</a> / Npora Request</div>
+    <h1>Npora Request</h1><p>从 Fetch 到可取消的请求、插件与流式响应，了解浏览器、Node.js 和 Workers 中的请求用法。</p></div></div>
+<div class="wrap guide"><aside class="toc"><strong>本页目录</strong><a href="#install">安装与调用</a>
+<a href="#tasks">按场景选择能力</a>
+<a href="#connect">接入两套后台</a></aside><article>
+<!-- content -->
+<div class="actions"><a class="btn" href="https://request.npora.live/zh-cn/playground/">在线调试 ↗</a><a class="btn outline" href="https://request.npora.live/zh-cn/docs/">阅读请求库文档</a></div>
+<h2 id="install">安装与调用</h2>
+<p><code>@npora/request</code> 在原生 Fetch 之上提供类型提示和一致的错误对象，无运行时依赖。在已有的 TypeScript 项目中安装包，用核心入口创建一个客户端。</p>
+<pre><code>npm install @npora/request</code></pre>
+<p>以下示例适用于浏览器，假设你的同源服务在 <code>/api/user</code> 返回含有 name 的用户对象。</p>
+<pre><code>import { createClient } from '@npora/request/core'
+
+const api = createClient({ baseURL: '/api', timeout: 10_000 })
+const user = await api.get&lt;{ name: string }&gt;('/user')
+console.log(user.name)</code></pre>
+<p>普通调用直接得到响应数据。需要 HTTP 状态或响应头时，改用 <code>getResponse()</code>，从 <code>raw</code> 读取原始响应。泛型约束编译时类型，接口字段来自外部时可配合运行时校验。</p>
+<h2 id="tasks">按场景选择能力</h2>
+<dl>
+<dt>列表筛选</dt><dd>使用 <code>query</code> 传入搜索条件，切换关键词时传入新的 AbortSignal，取消旧请求。<a href="/blog/#cancel">查看取消示例</a></dd>
+<dt>提交表单</dt><dd>使用 <code>json</code> 提交对象，为写入操作保留单次请求语义。需要重试时先与服务端约定幂等机制。</dd>
+<dt>逐步输出</dt><dd>对事件流使用 <code>sse()</code>，用异步迭代逐条读取。切换页面时取消订阅，释放连接。</dd>
+<dt>共享策略</dt><dd>在客户端注册认证、重试、并发控制或缓存插件。将需要登录的业务请求与公开请求分开配置。</dd>
+</dl>
+<h2 id="connect">接入两套后台</h2>
+<p>Vue 和 React 的 <code>src/api/client.ts</code> 在响应钩子中判断业务状态并提取 data。新增接口时把泛型写成 data 的形状，避免再访问一次 <code>.data</code>。文件、流和第三方服务可使用单独的客户端。</p>
+<p><a href="https://request.npora.live/zh-cn/features/">功能与插件 ↗</a>　<a href="https://request.npora.live/zh-cn/api/">完整 API ↗</a>　<a href="https://github.com/npora/request">项目源码 ↗</a></p>
+<!-- /content -->
+</article></div>
+  </main>
+  <footer><div class="wrap">
+    <div><a class="brand" href="/"><img src="/favicon.svg" width="36" height="36" alt="">Npora</a><p>TypeScript 开源开发工具</p><a class="github" href="https://github.com/npora"><svg viewBox="0 0 24 24" aria-hidden="true" width="19" height="19" fill="currentColor"><path d="M12 1.5a10.7 10.7 0 0 0-3.38 20.85c.53.1.73-.23.73-.52v-2c-2.98.65-3.61-1.28-3.61-1.28-.49-1.24-1.19-1.57-1.19-1.57-.97-.67.08-.65.08-.65 1.08.08 1.65 1.1 1.65 1.1.95 1.64 2.5 1.17 3.12.9.1-.69.37-1.16.68-1.43-2.38-.27-4.88-1.19-4.88-5.29 0-1.17.42-2.13 1.1-2.88-.11-.27-.47-1.36.1-2.84 0 0 .9-.28 2.95 1.1a10.2 10.2 0 0 1 5.36 0c2.04-1.38 2.94-1.1 2.94-1.1.59 1.48.22 2.57.11 2.84a4.14 4.14 0 0 1 1.1 2.88c0 4.11-2.51 5.02-4.9 5.29.39.33.73.99.73 2v2.93c0 .29.2.63.74.52A10.7 10.7 0 0 0 12 1.5Z"/></svg>GitHub</a></div>
+    <div><strong>开发工具</strong><a href="/request/" aria-current="page">Npora Request</a>
+<a href="/vue/">Vue 模板</a>
+<a href="/react/">React 模板</a>
+<a href="/compare/">框架对比</a>
+<a href="/create-admin/">生成器</a></div>
+    <div><strong>开发指南</strong><a href="/getting-started/">快速开始</a>
+<a href="/architecture/">权限与架构</a>
+<a href="/api-guide/">API 接入</a>
+<a href="/database/">数据库</a>
+<a href="/deployment/">部署指南</a></div>
+    <div><strong>资源</strong><a href="/blog/">技术文章</a>
+<a href="/faq/">常见问题</a>
+<a href="/changelog/">更新记录</a>
+<a href="/about/">关于 Npora</a></div>
+    <div><strong>在线演示</strong><a href="https://vue.npora.live/">Vue 后台 ↗</a><a href="https://react.npora.live/">React 后台 ↗</a><a href="https://request.npora.live/zh-cn/playground/">请求控制台 ↗</a></div>
+  </div></footer>
+</body>
+</html>

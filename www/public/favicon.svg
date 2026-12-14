@@ -1,5 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-labelledby="title">
-  <title id="title">Npora Admin</title>
-  <rect x="1" y="1" width="30" height="30" rx="8" fill="#4361ee" />
-  <path d="M9.5 23V9l13 14V9" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36" fill="none"><rect width="36" height="36" rx="10" fill="#3455ff"/><path d="M8 27V9h5l10 11V9h5v18h-5L13 16v11Z" fill="white"/></svg>

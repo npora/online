@@ -3,57 +3,91 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Vue 3 后台模板 · Vue 3 · Element Plus · Pinia | Npora</title>
-  <meta name="description" content="用 Vue 3、Pinia 和 Element Plus 搭建管理后台。从用户表单到角色授权，了解如何扩展 Vue 单文件组件并对接自有 API。">
-  <meta name="theme-color" content="#111e26">
-  <link rel="canonical" href="https://www.npora.live/vue/">
+  <title>Vue 3 后台模板 · Element Plus 与 Pinia | Npora</title>
+  <meta name="description" content="从 Vue 单文件组件出发，搭建带有动态菜单、权限预览、账号管理和操作审计的 TypeScript 后台。">
+  <meta name="theme-color" content="#3455ff">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/styles.css">
+  <link rel="canonical" href="https://www.npora.live/vue/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Npora">
-  <meta property="og:title" content="Vue 3 后台模板 | Npora">
-  <meta property="og:description" content="用 Vue 3、Pinia 和 Element Plus 搭建管理后台。从用户表单到角色授权，了解如何扩展 Vue 单文件组件并对接自有 API。">
+  <meta property="og:title" content="Vue 3 后台模板 · Element Plus 与 Pinia">
+  <meta property="og:description" content="从 Vue 单文件组件出发，搭建带有动态菜单、权限预览、账号管理和操作审计的 TypeScript 后台。">
   <meta property="og:url" content="https://www.npora.live/vue/">
   <meta property="og:image" content="https://www.npora.live/assets/vue-demo.png">
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://www.npora.live/assets/vue-demo.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Vue 3 后台模板 · Element Plus 与 Pinia","url":"https://www.npora.live/vue/","description":"从 Vue 单文件组件出发，搭建带有动态菜单、权限预览、账号管理和操作审计的 TypeScript 后台。","inLanguage":"zh-CN","publisher":{"@type":"Organization","name":"Npora","url":"https://www.npora.live/","logo":"https://www.npora.live/favicon.svg","sameAs":["https://github.com/npora"]}}</script>
+
+  <script src="/site.js" defer></script>
 </head>
-<body class="product">
-  <a class="skip-link" href="#main">跳到正文</a>
-  <header class="header"><nav class="wrap nav" aria-label="主导航">
-    <a class="brand" href="/"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M8 24V8l16 16V8" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Npora</a>
-    <div class="nav-links"><a href="/vue/" aria-current="page">Vue</a><a href="/react/">React</a><a href="/create-admin/">生成器</a><a href="/database/">数据库</a><a href="/api-guide/">API 指南</a></div>
+<body>
+  <a class="skip" href="#main">跳到正文</a>
+  <header class="bar"><nav class="wrap" aria-label="主导航">
+    <a class="brand" href="/"><img src="/favicon.svg" width="36" height="36" alt="">Npora</a>
+    <button class="toggle" aria-label="导航菜单" aria-controls="nav" aria-expanded="false" hidden><svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h18"/></svg></button>
+    <div class="nav" id="nav">
+      <a href="/request/">Npora Request</a>
+      <details><summary>后台模板</summary><div><a href="/vue/" aria-current="page">Vue 模板</a>
+<a href="/react/">React 模板</a>
+<a href="/compare/">框架对比</a>
+<a href="/create-admin/">生成器</a></div></details>
+      <details><summary>文档</summary><div><a href="/getting-started/">快速开始</a>
+<a href="/architecture/">权限与架构</a>
+<a href="/api-guide/">API 接入</a>
+<a href="/database/">数据库</a>
+<a href="/deployment/">部署指南</a></div></details>
+      <details><summary>演示</summary><div><a href="https://vue.npora.live/">Vue 后台 ↗</a><a href="https://react.npora.live/">React 后台 ↗</a><a href="https://request.npora.live/zh-cn/playground/">请求控制台 ↗</a></div></details>
+      <details><summary>资源</summary><div><a href="/blog/">技术文章</a>
+<a href="/faq/">常见问题</a>
+<a href="/changelog/">更新记录</a>
+<a href="/about/">关于 Npora</a></div></details>
+    </div>
+    <div class="tools"><a class="github" href="https://github.com/npora"><svg viewBox="0 0 24 24" aria-hidden="true" width="19" height="19" fill="currentColor"><path d="M12 1.5a10.7 10.7 0 0 0-3.38 20.85c.53.1.73-.23.73-.52v-2c-2.98.65-3.61-1.28-3.61-1.28-.49-1.24-1.19-1.57-1.19-1.57-.97-.67.08-.65.08-.65 1.08.08 1.65 1.1 1.65 1.1.95 1.64 2.5 1.17 3.12.9.1-.69.37-1.16.68-1.43-2.38-.27-4.88-1.19-4.88-5.29 0-1.17.42-2.13 1.1-2.88-.11-.27-.47-1.36.1-2.84 0 0 .9-.28 2.95 1.1a10.2 10.2 0 0 1 5.36 0c2.04-1.38 2.94-1.1 2.94-1.1.59 1.48.22 2.57.11 2.84a4.14 4.14 0 0 1 1.1 2.88c0 4.11-2.51 5.02-4.9 5.29.39.33.73.99.73 2v2.93c0 .29.2.63.74.52A10.7 10.7 0 0 0 12 1.5Z"/></svg>GitHub</a><a class="btn" href="/getting-started/">快速开始 <span aria-hidden="true">→</span></a></div>
   </nav></header>
   <main id="main">
-    <section class="request-section">
-      <div class="wrap request-layout">
-        <div class="request-copy">
-          <span class="request-kicker"><span class="pulse-dot" aria-hidden="true"></span>Vue 3 · Element Plus · Pinia</span>
-          <h1>Vue 3 后台模板</h1>
-          <p>用 Vue 3、Pinia 和 Element Plus 搭建管理后台。从用户表单到角色授权，了解如何扩展 Vue 单文件组件并对接自有 API。</p>
-          <div class="card-links request-actions"><a class="button primary" href="https://vue.npora.live/">体验 Vue 后台 ↗</a><a class="button secondary" href="https://github.com/npora/admin-template">GitHub 源码 ↗</a></div>
-        </div>
-        <figure class="preview vue-preview"><div class="preview-media"><img src="/assets/vue-demo.png" width="960" height="600" alt="Vue 后台界面预览"></div></figure>
-      </div>
-    </section>
-    <section class="wrap features">
-      <h2>从用户管理页开始扩展</h2>
-      <div class="cards">
-      <article class="card"><span class="section-kicker">01</span><h3>先看用户列表</h3><p>打开 <code>src/views/system/user/index.vue</code>，从用户列表进入编辑弹窗。要加一个资料字段，先核对接口类型，再同步调整列表列和表单校验。</p></article>
-      <article class="card"><span class="section-kicker">02</span><h3>拆分弹窗和数据逻辑</h3><p><code>UserFormDialog.vue</code> 负责表单交互，<code>useUserDialogData.ts</code> 处理弹窗数据。可沿用这种组合式函数写法，避免让页面同时管理所有异步状态。</p></article>
-      <article class="card"><span class="section-kicker">03</span><h3>检查用户权限</h3><p>打开权限预览弹窗，对照用户的角色、菜单和按钮权限。新增页面时，把组件标识加入本地白名单，并让后端校验每次操作。</p></article>
-      </div>
-    </section>
-    <section class="start">
-      <div class="wrap generator-layout">
-        <div>
-          <h2>创建 Vue 项目</h2>
-        <p>生成后按项目 README 安装依赖，并在 <code>.env.development</code> 配置后端。默认开发服务使用端口 8000，请求通过 <code>/api</code> 转发到 <code>http://localhost:8080</code>。</p>
-          <div class="card-links"><a href="/database/">MySQL 数据库指南</a><a href="/api-guide/">API 接入指南</a><a href="/#start">生成器参数</a></div>
-        </div>
-        <pre><code>npx @npora/create-admin@latest vue-admin --yes --framework vue</code></pre>
-      </div>
-    </section>
+<div class="intro"><div class="wrap"><div class="crumb"><a href="/">Npora</a> / Vue 模板</div>
+    <h1>Vue 3 后台模板</h1><p>从 Vue 单文件组件出发，搭建带有动态菜单、权限预览、账号管理和操作审计的 TypeScript 后台。</p></div></div>
+<div class="wrap guide"><aside class="toc"><strong>本页目录</strong><a href="#install">创建 Vue 项目</a>
+<a href="#extend">扩展用户管理</a>
+<a href="#acceptance">验收页面与权限</a></aside><article>
+<!-- content -->
+<div class="actions"><a class="btn" href="https://vue.npora.live/">体验 Vue 后台 ↗</a><a class="btn outline" href="https://github.com/npora/admin-template">查看源码 ↗</a></div>
+<img class="screen" width="960" height="600" src="/assets/vue-demo.png" alt="Vue 后台预览">
+<h2 id="install">创建 Vue 项目</h2>
+<pre><code>npx @npora/create-admin@latest vue-admin --yes --framework vue
+cd vue-admin
+npm install
+npm run dev</code></pre>
+<p>Vue 3 使用 Element Plus 和 Pinia。在 Vue 单文件组件中写模板、交互和样式。 开发端口为 8000。启动后登录需要自有后端，默认代理至 <code>http://localhost:8080</code>。可在 <code>.env.development</code> 修改地址。</p>
+<h2 id="extend">扩展用户管理</h2>
+<h3>先看用户列表</h3><p>打开 <code>src/views/system/user/index.vue</code>，从用户列表进入编辑弹窗。要加一个资料字段，先核对接口类型，再同步调整列表列和表单校验。</p>
+      <h3>拆分弹窗和数据逻辑</h3><p><code>UserFormDialog.vue</code> 负责表单交互，<code>useUserDialogData.ts</code> 处理弹窗数据。可沿用这种组合式函数写法，避免让页面同时管理所有异步状态。</p>
+      <h3>检查用户权限</h3><p>打开权限预览弹窗，对照用户的角色、菜单和按钮权限。新增页面时，把组件标识加入本地白名单，并让后端校验每次操作。</p>
+<h2 id="acceptance">验收页面与权限</h2>
+<p>用有权限的账号验证工作台、菜单搜索和页签跳转。检查用户、角色、部门、菜单、字典和审计日志，再换用普通测试账号，确认受限页面与按钮的可见范围。</p>
+<p>在个人中心检查会话，切换主题、语言和时区。偏好保存在浏览器本地。身份验证器默认关闭，需要后端支持才可启用。</p>
+<p><a href="/architecture/">理解授权过程</a>　<a href="/compare/">框架对比</a>　<a href="/api-guide/">连接后端</a>　<a href="/database/">准备数据库</a></p>
+<!-- /content -->
+</article></div>
   </main>
-  <footer class="footer"><div class="wrap footer-inner"><a href="/">返回 Npora 官网</a><a href="https://request.npora.live/">Npora Request ↗</a></div></footer>
+  <footer><div class="wrap">
+    <div><a class="brand" href="/"><img src="/favicon.svg" width="36" height="36" alt="">Npora</a><p>TypeScript 开源开发工具</p><a class="github" href="https://github.com/npora"><svg viewBox="0 0 24 24" aria-hidden="true" width="19" height="19" fill="currentColor"><path d="M12 1.5a10.7 10.7 0 0 0-3.38 20.85c.53.1.73-.23.73-.52v-2c-2.98.65-3.61-1.28-3.61-1.28-.49-1.24-1.19-1.57-1.19-1.57-.97-.67.08-.65.08-.65 1.08.08 1.65 1.1 1.65 1.1.95 1.64 2.5 1.17 3.12.9.1-.69.37-1.16.68-1.43-2.38-.27-4.88-1.19-4.88-5.29 0-1.17.42-2.13 1.1-2.88-.11-.27-.47-1.36.1-2.84 0 0 .9-.28 2.95 1.1a10.2 10.2 0 0 1 5.36 0c2.04-1.38 2.94-1.1 2.94-1.1.59 1.48.22 2.57.11 2.84a4.14 4.14 0 0 1 1.1 2.88c0 4.11-2.51 5.02-4.9 5.29.39.33.73.99.73 2v2.93c0 .29.2.63.74.52A10.7 10.7 0 0 0 12 1.5Z"/></svg>GitHub</a></div>
+    <div><strong>开发工具</strong><a href="/request/">Npora Request</a>
+<a href="/vue/" aria-current="page">Vue 模板</a>
+<a href="/react/">React 模板</a>
+<a href="/compare/">框架对比</a>
+<a href="/create-admin/">生成器</a></div>
+    <div><strong>开发指南</strong><a href="/getting-started/">快速开始</a>
+<a href="/architecture/">权限与架构</a>
+<a href="/api-guide/">API 接入</a>
+<a href="/database/">数据库</a>
+<a href="/deployment/">部署指南</a></div>
+    <div><strong>资源</strong><a href="/blog/">技术文章</a>
+<a href="/faq/">常见问题</a>
+<a href="/changelog/">更新记录</a>
+<a href="/about/">关于 Npora</a></div>
+    <div><strong>在线演示</strong><a href="https://vue.npora.live/">Vue 后台 ↗</a><a href="https://react.npora.live/">React 后台 ↗</a><a href="https://request.npora.live/zh-cn/playground/">请求控制台 ↗</a></div>
+  </div></footer>
 </body>
 </html>

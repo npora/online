@@ -1,20 +1,59 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-  <meta charset="utf-8">
+  <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="canonical" href="https://www.npora.live/database/">
+  <title>MySQL 数据库初始化与迁移 | Npora</title>
+  <meta name="description" content="在 MySQL 中准备后台的角色、字典和菜单，了解初始化顺序、可选功能与旧数据库时间戳迁移。">
+  <meta name="theme-color" content="#3455ff">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <title>MySQL 数据库指南 · Npora Admin</title>
-  <meta name="description" content="Npora Admin Vue 和 React 模板的 MySQL 初始化、迁移及后端接入指南。">
-  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="canonical" href="https://www.npora.live/database/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Npora">
+  <meta property="og:title" content="MySQL 数据库初始化与迁移">
+  <meta property="og:description" content="在 MySQL 中准备后台的角色、字典和菜单，了解初始化顺序、可选功能与旧数据库时间戳迁移。">
+  <meta property="og:url" content="https://www.npora.live/database/">
+  <meta property="og:image" content="https://www.npora.live/assets/npora-card.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://www.npora.live/assets/npora-card.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"MySQL 数据库初始化与迁移","url":"https://www.npora.live/database/","description":"在 MySQL 中准备后台的角色、字典和菜单，了解初始化顺序、可选功能与旧数据库时间戳迁移。","inLanguage":"zh-CN","publisher":{"@type":"Organization","name":"Npora","url":"https://www.npora.live/","logo":"https://www.npora.live/favicon.svg","sameAs":["https://github.com/npora"]}}</script>
+
+  <script src="/site.js" defer></script>
 </head>
 <body>
-  <header><nav aria-label="站点导航"><a href="/api-guide/">API 接入指南</a><a href="https://www.npora.live/">Npora 官网</a></nav></header>
-  <main>
-    <h1>MySQL 数据库指南</h1>
-    <p class="lead">Vue 和 React 纯净版共用权限模型、MySQL 脚本与 API 契约。运行模板需要自己的后端，后端负责连接数据库、登录鉴权和业务权限。公开演示的账号仅用于线上体验。</p>
-    <section aria-labelledby="initialize">
+  <a class="skip" href="#main">跳到正文</a>
+  <header class="bar"><nav class="wrap" aria-label="主导航">
+    <a class="brand" href="/"><img src="/favicon.svg" width="36" height="36" alt="">Npora</a>
+    <button class="toggle" aria-label="导航菜单" aria-controls="nav" aria-expanded="false" hidden><svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h18"/></svg></button>
+    <div class="nav" id="nav">
+      <a href="/request/">Npora Request</a>
+      <details><summary>后台模板</summary><div><a href="/vue/">Vue 模板</a>
+<a href="/react/">React 模板</a>
+<a href="/compare/">框架对比</a>
+<a href="/create-admin/">生成器</a></div></details>
+      <details><summary>文档</summary><div><a href="/getting-started/">快速开始</a>
+<a href="/architecture/">权限与架构</a>
+<a href="/api-guide/">API 接入</a>
+<a href="/database/" aria-current="page">数据库</a>
+<a href="/deployment/">部署指南</a></div></details>
+      <details><summary>演示</summary><div><a href="https://vue.npora.live/">Vue 后台 ↗</a><a href="https://react.npora.live/">React 后台 ↗</a><a href="https://request.npora.live/zh-cn/playground/">请求控制台 ↗</a></div></details>
+      <details><summary>资源</summary><div><a href="/blog/">技术文章</a>
+<a href="/faq/">常见问题</a>
+<a href="/changelog/">更新记录</a>
+<a href="/about/">关于 Npora</a></div></details>
+    </div>
+    <div class="tools"><a class="github" href="https://github.com/npora"><svg viewBox="0 0 24 24" aria-hidden="true" width="19" height="19" fill="currentColor"><path d="M12 1.5a10.7 10.7 0 0 0-3.38 20.85c.53.1.73-.23.73-.52v-2c-2.98.65-3.61-1.28-3.61-1.28-.49-1.24-1.19-1.57-1.19-1.57-.97-.67.08-.65.08-.65 1.08.08 1.65 1.1 1.65 1.1.95 1.64 2.5 1.17 3.12.9.1-.69.37-1.16.68-1.43-2.38-.27-4.88-1.19-4.88-5.29 0-1.17.42-2.13 1.1-2.88-.11-.27-.47-1.36.1-2.84 0 0 .9-.28 2.95 1.1a10.2 10.2 0 0 1 5.36 0c2.04-1.38 2.94-1.1 2.94-1.1.59 1.48.22 2.57.11 2.84a4.14 4.14 0 0 1 1.1 2.88c0 4.11-2.51 5.02-4.9 5.29.39.33.73.99.73 2v2.93c0 .29.2.63.74.52A10.7 10.7 0 0 0 12 1.5Z"/></svg>GitHub</a><a class="btn" href="/getting-started/">快速开始 <span aria-hidden="true">→</span></a></div>
+  </nav></header>
+  <main id="main">
+<div class="intro"><div class="wrap"><div class="crumb"><a href="/">Npora</a> / 数据库</div>
+    <h1>MySQL 数据库初始化与迁移</h1><p>在 MySQL 中准备后台的角色、字典和菜单，了解初始化顺序、可选功能与旧数据库时间戳迁移。</p></div></div>
+<div class="wrap guide"><aside class="toc"><strong>本页目录</strong><a href="#initialize">初始化空库</a>
+<a href="#files">SQL 文件及增量迁移</a>
+<a href="#connect">连接后端并登录</a>
+<a href="#upgrade">升级已有数据库</a></aside><article>
+<!-- content -->
+<p>两套模板使用同一套 MySQL 脚本。后端负责数据库连接和用户鉴权。线上演示使用独立的 D1 数据库，公开账号仅限演示。</p>
       <h2 id="initialize">初始化空库</h2>
       <p>使用 MySQL 8.0.16 或更新版本，存储引擎为 InnoDB，字符集为 utf8mb4。先创建一个空数据库。</p>
       <pre><code>CREATE DATABASE npora_admin
@@ -23,8 +62,8 @@
       <p>在模板项目根目录执行初始化脚本。MySQL 客户端会提示输入密码。使用初始化账号连接，后端运行时配置自己的数据库账号。</p>
       <pre><code>sh database/mysql/init.sh --user root --password npora_admin</code></pre>
       <p>初始化脚本依次导入 01–04、06、07。用数据库客户端手动导入时也按这个顺序执行。</p>
-    </section>
-    <section aria-labelledby="files">
+
+
       <h2 id="files">SQL 文件及增量迁移</h2>
       <ul>
         <li><strong>01–02 基础结构及授权</strong>。创建用户、部门、角色、菜单以及两张授权关联表，导入初始角色与菜单。</li>
@@ -34,8 +73,8 @@
         <li><strong>08–10 审计与会话管理</strong>。需要审计、会话撤销和权限预览时依次导入。会话存储及审计写入由后端实现。</li>
       </ul>
       <p><a href="https://github.com/npora/admin-template/tree/main/database/mysql">查看全部 SQL 文件及数据库说明</a></p>
-    </section>
-    <section aria-labelledby="connect">
+
+
       <h2 id="connect">连接后端并登录</h2>
       <ol>
         <li>在后端完成数据库连接配置。通过后端初始化流程创建管理员，保存后端生成的密码哈希和角色关系。SQL 初始化不会创建可登录用户。</li>
@@ -45,12 +84,31 @@
       <pre><code>VITE_API_URL=http://localhost:8080</code></pre>
       <p>生产环境将同域名下的 <code>/api</code> 转发到项目自己的后端。数据库连接参数和密钥放在后端配置中。</p>
       <p><a href="https://github.com/npora/admin-template/blob/main/docs/api.md">查看 API 契约</a></p>
-    </section>
-    <section aria-labelledby="upgrade">
+
+
       <h2 id="upgrade">升级已有数据库</h2>
-      <p>先暂停写入并备份。按实际版本和已执行记录，只应用缺少的增量 SQL。已有 DATETIME 数据库使用独立的毫秒时间戳升级脚本，记录历史时区并按照文件说明执行。新库直接使用毫秒结构。</p>
+      <p>先暂停写入并备份。按实际版本和已执行记录，只应用缺少的增量 SQL。已有 DATETIME 数据库使用独立的毫秒时间戳升级脚本，记录历史时区并按照文件说明执行。新库直接使用毫秒结构。迁移完成后，对比用户数量、角色关联和一条已知记录的时间，再恢复写入。</p>
       <p><a href="https://github.com/npora/admin-template/blob/main/database/mysql/upgrades/01-millisecond-timestamps.sql">查看旧库时间戳升级脚本</a></p>
-    </section>
+<!-- /content -->
+</article></div>
   </main>
+  <footer><div class="wrap">
+    <div><a class="brand" href="/"><img src="/favicon.svg" width="36" height="36" alt="">Npora</a><p>TypeScript 开源开发工具</p><a class="github" href="https://github.com/npora"><svg viewBox="0 0 24 24" aria-hidden="true" width="19" height="19" fill="currentColor"><path d="M12 1.5a10.7 10.7 0 0 0-3.38 20.85c.53.1.73-.23.73-.52v-2c-2.98.65-3.61-1.28-3.61-1.28-.49-1.24-1.19-1.57-1.19-1.57-.97-.67.08-.65.08-.65 1.08.08 1.65 1.1 1.65 1.1.95 1.64 2.5 1.17 3.12.9.1-.69.37-1.16.68-1.43-2.38-.27-4.88-1.19-4.88-5.29 0-1.17.42-2.13 1.1-2.88-.11-.27-.47-1.36.1-2.84 0 0 .9-.28 2.95 1.1a10.2 10.2 0 0 1 5.36 0c2.04-1.38 2.94-1.1 2.94-1.1.59 1.48.22 2.57.11 2.84a4.14 4.14 0 0 1 1.1 2.88c0 4.11-2.51 5.02-4.9 5.29.39.33.73.99.73 2v2.93c0 .29.2.63.74.52A10.7 10.7 0 0 0 12 1.5Z"/></svg>GitHub</a></div>
+    <div><strong>开发工具</strong><a href="/request/">Npora Request</a>
+<a href="/vue/">Vue 模板</a>
+<a href="/react/">React 模板</a>
+<a href="/compare/">框架对比</a>
+<a href="/create-admin/">生成器</a></div>
+    <div><strong>开发指南</strong><a href="/getting-started/">快速开始</a>
+<a href="/architecture/">权限与架构</a>
+<a href="/api-guide/">API 接入</a>
+<a href="/database/" aria-current="page">数据库</a>
+<a href="/deployment/">部署指南</a></div>
+    <div><strong>资源</strong><a href="/blog/">技术文章</a>
+<a href="/faq/">常见问题</a>
+<a href="/changelog/">更新记录</a>
+<a href="/about/">关于 Npora</a></div>
+    <div><strong>在线演示</strong><a href="https://vue.npora.live/">Vue 后台 ↗</a><a href="https://react.npora.live/">React 后台 ↗</a><a href="https://request.npora.live/zh-cn/playground/">请求控制台 ↗</a></div>
+  </div></footer>
 </body>
 </html>

@@ -24,6 +24,11 @@ async function verifySite(site, isPrimary) {
   if (isPrimary) {
     const html = await (await read('/')).text()
     assert.match(html, /\bid="playground"/, 'Playground anchor must be available')
+    for (const path of ['/playground/', '/zh-cn/playground/']) {
+      const consoleHtml = await (await read(path)).text()
+      assert.match(consoleHtml, /\bid="scenarios"/)
+      assert.ok(consoleHtml.includes('https://request.npora.live' + path))
+    }
     const { version } = await (await read('/build.json')).json()
     assert.equal(version, expectedVersion, 'Unexpected library build version')
   }

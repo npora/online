@@ -20,11 +20,19 @@ test('Pages serves the public site; unknown APIs and source paths never return t
   const health = await runtime.dispatchFetch('https://demo.test/api/health')
   assert.equal(health.status, 200); assert.equal((await health.json()).ready, true)
   const page = await request('/')
-  assert.equal(page.status, 200); assert.match(await page.text(), /See your requests in action/)
+  assert.equal(page.status, 200); assert.match(await page.text(), /id="quickstart"/)
+  for (const path of ['/playground/', '/zh-cn/playground/']) {
+    const consolePage = await request(path)
+    assert.equal(consolePage.status, 200)
+    const html = await consolePage.text()
+    assert.match(html, /id="scenarios"/)
+    assert.ok(html.includes('rel="canonical" href="https://request.npora.live' + path + '"'))
+    assert.doesNotMatch(html, /id="quickstart"/)
+  }
   for (const path of ['/api', '/api/missing', '/functions/api/user.js', '/wrangler.jsonc', '/state/worker.mjs']) {
     const response = await request(path)
     assert.equal(response.status, 404, path)
-    assert.doesNotMatch(await response.text(), /See your requests in action/)
+    assert.doesNotMatch(await response.text(), /id="quickstart"/)
   }
 })
 

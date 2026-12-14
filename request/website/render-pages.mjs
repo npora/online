@@ -6,13 +6,38 @@ import { zh } from './docs-zh.js'
 const origin = 'https://request.npora.live'
 const routes = {
   '/': [messages.copy1['zh-CN'], messages.copy0['zh-CN']],
+  '/playground/': [messages['lab.page']['zh-CN'], messages['lab.description']['zh-CN']],
   '/docs/': ['请求配置指南 · Npora Request', '了解 @npora/request 的客户端默认值、请求体、取消、响应处理和插件配置。'],
   '/features/': ['功能与插件 · Npora Request', '探索 @npora/request 的流式响应、校验、重试、缓存、认证、传输和可观测性插件。'],
   '/api/': ['API 参考 · Npora Request', '查阅 @npora/request 客户端方法、响应 API、拦截器、适配器和错误处理示例。']
 }
 
+const brand = '<a class="brand" href="/" aria-label="Npora Request home" data-i18n-aria-label="copy3"><img src="/favicon.svg" alt="" width="36" height="36">Npora <span>Request</span></a>'
+const label = key => '<span data-i18n="' + key + '">' + messages[key].en + '</span>'
+const footer = `<footer class="wrap">${brand}<a href="https://www.npora.live/">${label('nav.site')} ↗</a>
+  <a href="https://www.npmjs.com/package/@npora/request">npm ↗</a>
+  <a href="https://github.com/npora/request/blob/main/LICENSE">MIT License ↗</a></footer>`
+
+function header(route, interactive) {
+  const links = [['/', 'nav.home'], ['/features/', 'nav.features'], ['/docs/', 'nav.docs'], ['/api/', 'nav.api']]
+  const menu = links.map(([href, key]) =>
+    `<a href="${href}"${route === href ? ' aria-current="page"' : ''}>${label(key)}</a>`
+  ).join('')
+  return `<header><div class="nav wrap">${brand}
+    <nav aria-label="Main navigation" data-i18n-aria-label="copy4">${menu}</nav>
+    <div class="tools">
+      <label class="language-picker"><span class="sr-only" data-i18n="language">Language</span>
+        <select id="${interactive ? 'language' : 'docs-language'}" aria-label="Language" data-i18n-aria-label="language"><option value="en">English</option><option value="zh-CN">简体中文</option></select>
+      </label>
+      <a class="github" href="https://github.com/npora/request" aria-label="GitHub"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 .5a12 12 0 0 0-3.79 23.39c.6.11.82-.26.82-.58v-2.23c-3.34.73-4.04-1.41-4.04-1.41-.54-1.39-1.33-1.76-1.33-1.76-1.09-.75.08-.73.08-.73 1.2.08 1.84 1.24 1.84 1.24 1.07 1.84 2.81 1.31 3.49 1 .11-.78.42-1.31.76-1.61-2.66-.3-5.47-1.33-5.47-5.94 0-1.31.47-2.38 1.24-3.22-.12-.3-.54-1.52.12-3.18 0 0 1.01-.32 3.3 1.23a11.44 11.44 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.66.24 2.88.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.62-2.81 5.63-5.49 5.93.43.38.81 1.11.81 2.24v3.27c0 .32.22.7.83.58A12 12 0 0 0 12 .5Z"/></svg><span>GitHub</span></a>
+      ${route === '/playground/' ? '<a class="primary" href="/#quickstart">' + label('nav.start') + '</a>' : '<a class="primary" href="/playground/">' + label('copy5') + '</a>'}
+    </div>
+  </div></header>`
+}
+
 function render(source, route, lang) {
-  const page = parse(source)
+  const interactive = route === '/' || route === '/playground/'
+  const page = parse(source.replace('<!--header-->', header(route, interactive)).replace('<!--footer-->', footer))
   const chinese = lang === 'zh-CN'
   const path = chinese ? '/zh-cn' + route : route
   const url = origin + path
@@ -50,6 +75,7 @@ function render(source, route, lang) {
     node.childNodes?.forEach(visit)
   }
   visit(page)
+  const metaKey = route === '/' ? ['copy1', 'copy0'] : ['lab.page', 'lab.description']
   head.childNodes.push(...parseFragment(`
   <link rel="alternate" hreflang="en" href="${origin}${route}">
   <link rel="alternate" hreflang="zh-CN" href="${origin}/zh-cn${route}">
@@ -57,8 +83,8 @@ function render(source, route, lang) {
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Npora Request">
   <meta property="og:url" content="${url}">
-  <meta property="og:title" content="${pageTitle}"${route === '/' ? ' data-i18n-content="copy1"' : ''}>
-  <meta property="og:description" content="${summary}"${route === '/' ? ' data-i18n-content="copy0"' : ''}>
+  <meta property="og:title" content="${pageTitle}"${interactive ? ' data-i18n-content="' + metaKey[0] + '"' : ''}>
+  <meta property="og:description" content="${summary}"${interactive ? ' data-i18n-content="' + metaKey[1] + '"' : ''}>
   <meta property="og:image" content="${origin}/request-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">

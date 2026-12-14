@@ -4,7 +4,7 @@
 
 旧 `www.npora.live/#playground` 和 `www.npora.live/api` 由 Npora 总官网提供兼容入口。
 
-源码主页是 `index.html`，前端场景在 `scenarios.js`，交互在 `app.js`，
+主页由 `index.html` 和 `home.js` 提供。独立调试台使用 `playground/index.html`、`scenarios.js` 和 `app.js`，
 Mock API 在 `functions/api/user.js`。这是 **Cloudflare Pages + Functions** 项目。
 
 从 `online-npora` 根目录执行：
@@ -22,12 +22,12 @@ bash request/pages.sh preview .build/request.EXAMPLE
 
 ## Languages
 
-The English homepage and guides use /, /docs/, /api/ and /features/.
+The English homepage and guides use /, /docs/, /api/ and /features/. The standalone console uses /playground/.
 Their Simplified Chinese counterparts use the same paths under /zh-cn/.
 The build generates static HTML, canonical links, language alternatives
 and sitemap.xml from the same routes. The URL determines the language.
-The homepage selector updates the current URL without reloading the playground.
-Docs switch between static pages and preserve the current section.
+Both the homepage and console selectors update the current URL in place. Old `/#playground` and `/zh-cn/#playground` links open the corresponding console, preserving the query. Use `/playground/?scenario=retry` to preselect a scenario without running it.
+Docs switch between static pages and preserve the current section. Each guide supports local keyword filtering and code copying.
 Edit docs-zh.js for guide translations.
 
 `translations.js` contains the English and Chinese copy; `i18n.js` applies it to
@@ -50,7 +50,7 @@ It uses the public demo API; browser integration notes explain the same-origin
 or CORS requirement. Keep this example aligned with the README quick start.
 
 The homepage uses a responsive light layout, a dark code console and a shared
-green accent. The original ten request scenarios remain available. The recording
+cobalt accent. The build injects a shared header and footer from `render-pages.mjs` for all ten localized routes. The ten scenarios run on the dedicated playground page. The recording
 section runs one real `/api/user` request through the current source version of
 `MockAdapter` and displays `exportMocks()` output for copying. It does not evaluate
 the generated script, persist files, or load third-party resources. Its controller

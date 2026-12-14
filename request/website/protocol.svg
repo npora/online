@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 570 460" fill="none">
+  <defs>
+    <linearGradient id="glass" x2=".85" y2="1"><stop stop-color="white"/><stop offset="1" stop-color="#dce4ff"/></linearGradient>
+    <linearGradient id="edge"><stop stop-color="#cfdcff"/><stop offset=".48" stop-color="#9bb3ff"/><stop offset=".51" stop-color="#b9caff"/><stop offset="1" stop-color="#e8f0ff"/></linearGradient>
+    <linearGradient id="blue" x2="1" y2=".6"><stop stop-color="#95baff"/><stop offset=".58" stop-color="#466cff"/><stop offset="1" stop-color="#213dd7"/></linearGradient>
+    <linearGradient id="bevel"><stop stop-color="#4c6bff"/><stop offset=".48" stop-color="#2144e6"/><stop offset=".52" stop-color="#182cb1"/><stop offset="1" stop-color="#2649e6"/></linearGradient>
+    <radialGradient id="glow"><stop stop-color="#a6baff" stop-opacity=".6"/><stop offset="1" stop-color="#a6baff" stop-opacity="0"/></radialGradient>
+    <path id="surface" d="M-145 0q-9-6 0-12L-13-86q13-7 26 0l132 74q9 6 0 12L13 74q-13 7-26 0Z"/>
+    <path id="wall" d="M-149.5-6v19q0 4 5 7L-13 94q13 7 26 0l131.5-74q5-3 5-7V-6Z"/>
+    <g id="pane" stroke="#93abfa"><use href="#wall" fill="url(#edge)"/><use href="#surface" fill="url(#glass)"/><use href="#surface" transform="scale(.85)" stroke-dasharray="3 5"/></g>
+    <g id="port" stroke="#607df7"><ellipse rx="13" ry="7" fill="white"/><ellipse rx="6" ry="3.5" fill="#3455ff"/></g>
+    <path id="input" d="M66 124v75l105 61"/>
+    <path id="output" d="M387 198l112-65V66"/>
+    <path id="packet" d="m392 297 105 60v25"/>
+  </defs>
+  <style>
+    .pulse{animation:flow 3s linear infinite;stroke:#3455ff;stroke-width:3;stroke-dasharray:10 210;stroke-linecap:round}
+    @keyframes flow{to{stroke-dashoffset:-220}}
+    .lift{animation:drift 5s ease-in-out infinite}
+    @keyframes drift{50%{transform:translateY(-9px)}}
+    @media(prefers-reduced-motion:reduce){.pulse,.lift{animation:none}}
+  </style>
+  <ellipse cx="290" cy="325" rx="232" ry="125" fill="url(#glow)"/>
+  <g stroke="#c5d3ff" stroke-dasharray="4 6"><path d="m20 315 510-294M65 442l480-278M15 189l455 263M81 42l460 266M287 0v460"/></g>
+  <g stroke="#7e9bff" stroke-width="1.6"><use href="#input"/><use href="#output"/><use href="#packet"/></g>
+  <g class="pulse"><use href="#input"/><use href="#output"/><use href="#packet"/></g>
+  <use href="#port" x="66" y="199"/><use href="#port" x="499" y="133"/><use href="#port" x="497" y="357"/>
+  <g transform="translate(286 298)">
+    <use href="#pane"/>
+    <use href="#surface" transform="translate(0 -23) scale(.78)" fill="url(#blue)" opacity=".37"/>
+    <g transform="translate(0 -65)">
+      <use href="#wall" fill="url(#bevel)"/>
+      <use href="#surface" fill="url(#blue)" stroke="#7696ff"/>
+      <path d="m-128 20 78 44m83 10 36-20" stroke="#9fceff" stroke-width="4" stroke-linecap="round"/>
+      <path d="m111 30 16-9" stroke="#75fbd0" stroke-width="4" stroke-linecap="round"/>
+    </g>
+    <g transform="translate(0 -132)">
+      <g class="lift">
+        <use href="#pane"/>
+        <use href="#surface" transform="scale(.7)" fill="url(#blue)" stroke="#3455ff"/>
+        <path d="M-52-7 0-36l13 7v34l31-18 12 7-52 30-13-7v-34L-40 0Z" fill="white"/>
+      </g>
+    </g>
+  </g>
+  <g font-family="ui-monospace,monospace" font-size="14" font-weight="600">
+    <rect x="5" y="82" width="132" height="42" rx="10" fill="white" stroke="#cedafb"/><text x="21" y="108" fill="#3455ff">GET <tspan fill="#101828">/user</tspan></text>
+    <rect x="441" y="47" width="112" height="42" rx="10" fill="white" stroke="#cedafb"/><circle cx="461" cy="68" r="4" fill="#13b487"/><text x="476" y="73" fill="#087a60">200 OK</text>
+    <rect x="446" y="382" width="101" height="42" rx="10" fill="#101828"/><text x="460" y="408" fill="#f5f7ff">{ JSON }</text>
+  </g>
+</svg>

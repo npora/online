@@ -1,25 +1,27 @@
 # Npora 总官网
 
-官网使用 Cloudflare Workers Static Assets，线上入口为 [www.npora.live](https://www.npora.live/)，页面源码位于本仓库 [`public/`](public/)，部署配置由本目录维护。官网提供 [Vue 后台演示](https://vue.npora.live/)、[React 后台演示](https://react.npora.live/)和[请求库控制台](https://request.npora.live/)入口。对应项目源码分别由 [Vue 模板](https://github.com/npora/admin-template)、[React 模板](https://github.com/npora/admin-template-react)、[请求库](https://github.com/npora/request)和[生成器](https://github.com/npora/create-admin)维护。
+[www.npora.live](https://www.npora.live/) 使用 Cloudflare Workers Static Assets，静态站点位于 [public](public/)。首页展示 [Npora Request](https://request.npora.live/zh-cn/)、[Vue 3 / Element Plus](https://vue.npora.live/) 与 [React / Ant Design](https://react.npora.live/) 两套后台模板和 [项目生成器](https://github.com/npora/create-admin)。Vue 与 React 演示共用一套 API 和 D1，纯净模板需接入自己的后端。
 
-[Vue](https://www.npora.live/vue/)、[React](https://www.npora.live/react/) 和[生成器](https://www.npora.live/create-admin/) 各有独立的静态说明页。两套模板共用官网的 [API 接入指南](https://www.npora.live/api-guide/) 和 [MySQL 数据库指南](https://www.npora.live/database/)。指南源码分别位于 [public/api-guide/](public/api-guide/) 和 [public/database/](public/database/)。接口覆盖与可运行状态以 [api-examples](../api-examples/) 中各语言 README 为准。首页和这五个页面分别声明自身的规范网址，更新入口时同步维护 [sitemap.xml](public/sitemap.xml)。
+## 页面与维护
 
-`/api` 和 `/api/*` 兼容旧请求库示例，由官网 Worker 透传到固定的请求库域名。历史 `/#playground` 链接会跳到新的控制台。先验收请求站及其状态绑定，再切换官网域名。www 使用 Worker Route 接管流量，保留原 Pages DNS 和绑定作为回滚来源。切换后检查旧 API 客户端。
+- 共 15 个规范页面，包括首页及以下分组。404 使用同一套导航并声明 noindex。
+- 产品页为 `/request/`、`/vue/`、`/react/`、`/compare/`、`/create-admin/`。生成器交互保留项目名及框架选择，由开发者安装依赖、配置 API。两套演示预览保留 GIF，支持隐藏动画和系统减少动态效果设置。
+- 开发指南为 `/getting-started/`、`/architecture/`、`/api-guide/`、`/database/` 和 `/deployment/`。Go 与 Node.js 的运行方式和覆盖范围需与 [后端示例](../api-examples/) 的 README 同步。接口与 MySQL 约定对照 [Vue](https://github.com/npora/admin-template) 与 [React](https://github.com/npora/admin-template-react) 模板。
+- 资源页为 `/faq/`、`/blog/`、`/changelog/`、`/about/`。请求库的包版本和功能说明以[源码](https://github.com/npora/request)及实际发布版本为准。
+- 直接编辑 HTML 的 `<!-- content -->` 与 `<!-- /content -->` 之间的正文。内页的 `<h2 id="…">` 生成页内目录。标题、描述、导航与页脚集中维护在 [layout.mjs](layout.mjs)，生成器参数表以 `public/create-admin/index.html` 为准。修改后运行 `node layout.mjs` 同步共享布局、元数据、目录、首页参数表和站点地图，提交更新的静态文件。无需在生产环境额外构建。
+- `public/assets/npora-card.png` 使用官网 1200 × 630 首屏截图。更新时在浏览器中启用减少动态效果，Vue 和 React 产品页仍各自使用对应后台预览。
 
-## 快速开始文案
+## 兼容与部署
 
-生成器支持交互式选择 Vue 或 React，并创建对应的纯净版后台项目。两套后台的页面与功能覆盖一致，技术栈分别为 Vue 3 + Element Plus 和 React + Ant Design。官网展示两套模板的独立演示入口；线上演示使用独立配置，不作为生成器选项。
+裸域名跳转至 www，旧 admin 入口指向 Vue，两端的数据库与 API 指南指向 www。官网 Worker 将 `/api` 和 `/api/*` 转发至请求库演示服务。旧版 `/#playground` 自动跳转到[独立调试台](https://request.npora.live/zh-cn/playground/)。先验收 Request 的控制台、网站及状态绑定，再切换官网。保留旧版本及绑定作为回滚来源，切换后校验 QUERY、POST、SSE 与深链接。
 
-## 本地预览与部署预检
-
-在 `www/` 下运行：
+在 `www/` 下执行以下检查与本地预览。
 
 ```sh
-node --test worker.test.mjs
+node layout.mjs --check
+node --test worker.test.mjs site.test.mjs
 npx --yes wrangler@4.172.1 dev --ip 127.0.0.1 --port 8790
 npx --yes wrangler@4.172.1 deploy --dry-run
 ```
 
-预览检查首页、手机布局、项目入口、快速开始和 404。正式切换需要部署授权和 Cloudflare 域名配置。
-
-首页的 `public/assets/vue-demo.gif` 和 `public/assets/react-demo.gif` 展示各自后台。两套预览使用相同尺寸，支持手动隐藏动态内容并尊重系统的减少动态效果偏好。
+检查桌面和移动导航、复制代码、首页动画开关、API 示例切换、404 与站点地图。正式部署按授权执行。

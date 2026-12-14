@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>开发手记 · Npora 实践教程 | Npora</title>
+  <meta name="description" content="跟随示例实现可取消的查询，定位登录后菜单缺失，理解后台毫秒时间戳和时区转换。">
+  <meta name="theme-color" content="#3455ff">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="canonical" href="https://www.npora.live/blog/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Npora">
+  <meta property="og:title" content="开发手记 · Npora 实践教程">
+  <meta property="og:description" content="跟随示例实现可取消的查询，定位登录后菜单缺失，理解后台毫秒时间戳和时区转换。">
+  <meta property="og:url" content="https://www.npora.live/blog/">
+  <meta property="og:image" content="https://www.npora.live/assets/npora-card.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://www.npora.live/assets/npora-card.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"开发手记 · Npora 实践教程","url":"https://www.npora.live/blog/","description":"跟随示例实现可取消的查询，定位登录后菜单缺失，理解后台毫秒时间戳和时区转换。","inLanguage":"zh-CN","publisher":{"@type":"Organization","name":"Npora","url":"https://www.npora.live/","logo":"https://www.npora.live/favicon.svg","sameAs":["https://github.com/npora"]}}</script>
+
+  <script src="/site.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">跳到正文</a>
+  <header class="bar"><nav class="wrap" aria-label="主导航">
+    <a class="brand" href="/"><img src="/favicon.svg" width="36" height="36" alt="">Npora</a>
+    <button class="toggle" aria-label="导航菜单" aria-controls="nav" aria-expanded="false" hidden><svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h18"/></svg></button>
+    <div class="nav" id="nav">
+      <a href="/request/">Npora Request</a>
+      <details><summary>后台模板</summary><div><a href="/vue/">Vue 模板</a>
+<a href="/react/">React 模板</a>
+<a href="/compare/">框架对比</a>
+<a href="/create-admin/">生成器</a></div></details>
+      <details><summary>文档</summary><div><a href="/getting-started/">快速开始</a>
+<a href="/architecture/">权限与架构</a>
+<a href="/api-guide/">API 接入</a>
+<a href="/database/">数据库</a>
+<a href="/deployment/">部署指南</a></div></details>
+      <details><summary>演示</summary><div><a href="https://vue.npora.live/">Vue 后台 ↗</a><a href="https://react.npora.live/">React 后台 ↗</a><a href="https://request.npora.live/zh-cn/playground/">请求控制台 ↗</a></div></details>
+      <details><summary>资源</summary><div><a href="/blog/" aria-current="page">技术文章</a>
+<a href="/faq/">常见问题</a>
+<a href="/changelog/">更新记录</a>
+<a href="/about/">关于 Npora</a></div></details>
+    </div>
+    <div class="tools"><a class="github" href="https://github.com/npora"><svg viewBox="0 0 24 24" aria-hidden="true" width="19" height="19" fill="currentColor"><path d="M12 1.5a10.7 10.7 0 0 0-3.38 20.85c.53.1.73-.23.73-.52v-2c-2.98.65-3.61-1.28-3.61-1.28-.49-1.24-1.19-1.57-1.19-1.57-.97-.67.08-.65.08-.65 1.08.08 1.65 1.1 1.65 1.1.95 1.64 2.5 1.17 3.12.9.1-.69.37-1.16.68-1.43-2.38-.27-4.88-1.19-4.88-5.29 0-1.17.42-2.13 1.1-2.88-.11-.27-.47-1.36.1-2.84 0 0 .9-.28 2.95 1.1a10.2 10.2 0 0 1 5.36 0c2.04-1.38 2.94-1.1 2.94-1.1.59 1.48.22 2.57.11 2.84a4.14 4.14 0 0 1 1.1 2.88c0 4.11-2.51 5.02-4.9 5.29.39.33.73.99.73 2v2.93c0 .29.2.63.74.52A10.7 10.7 0 0 0 12 1.5Z"/></svg>GitHub</a><a class="btn" href="/getting-started/">快速开始 <span aria-hidden="true">→</span></a></div>
+  </nav></header>
+  <main id="main">
+<div class="intro"><div class="wrap"><div class="crumb"><a href="/">Npora</a> / 技术文章</div>
+    <h1>开发手记</h1><p>跟随示例实现可取消的查询，定位登录后菜单缺失，理解后台毫秒时间戳和时区转换。</p></div></div>
+<div class="wrap guide"><aside class="toc"><strong>本页目录</strong><a href="#cancel">搜索框如何避免旧结果覆盖新结果</a>
+<a href="#menus">登录后少了一项菜单，先查哪一层</a>
+<a href="#clock">一个时间戳，两种时区</a></aside><article>
+<!-- content -->
+<h2 id="cancel">搜索框如何避免旧结果覆盖新结果</h2>
+<p>当用户连续输入两次关键词，第一次请求有可能最后返回。在搜索组件内部保存当前控制器。每次开始搜索时取消前一个请求，并在写入界面前确认当前请求仍有效。</p>
+<pre><code>import { createClient } from '@npora/request/core'
+
+const api = createClient({ baseURL: '/api' })
+let active: AbortController | undefined
+
+async function search(keyword: string, show: (items: string[]) =&gt; void) {
+  active?.abort()
+  const current = new AbortController()
+  active = current
+  try {
+    const items = await api.get&lt;string[]&gt;('/search', {
+      query: { keyword },
+      signal: current.signal
+    })
+    if (active === current &amp;&amp; !current.signal.aborted) show(items)
+  } catch (error) {
+    if (!current.signal.aborted) throw error
+  } finally {
+    if (active === current) active = undefined
+  }
+}</code></pre>
+<p>示例假定你自己的 <code>/api/search</code> 直接返回字符串数组。在组件卸载时也调用 <code>active?.abort()</code>。让第一个响应延迟两秒，紧接着输入第二个关键词，检查最终列表只保留第二次结果。多个搜索框并存时，每个实例单独保存控制器。</p>
+<h2 id="menus">登录后少了一项菜单，先查哪一层</h2>
+<p>以用户管理为例。先确认测试账号预期能看到这个页面，再按下面的顺序检查。</p>
+<ol><li>在网络面板找到会话请求。若响应的 routes 中没有目标页面，在权限预览里核对角色授权及菜单状态。</li>
+<li>如果已有目标路由，检查 <code>system/user/index</code> 是否和当前模板的组件映射一致。组件标识不包含文件扩展名。</li>
+<li>若页面存在但操作不可用，分别检查菜单和按钮授权。服务端返回 403 时核对接口对应权限，保留服务端校验。</li></ol>
+<p>修改授权后重新获取会话，再分别用普通账号和管理员验证。对照搜索结果、侧边栏和深链接访问结果，确认三者使用同一组路由。</p>
+<h2 id="clock">一个时间戳，两种时区</h2>
+<p>列表中的时间和日期选择器可能因时区不同而相差一天。使用同一个毫秒值，分别在 UTC 和上海时区格式化。</p>
+<pre><code>const instant = Date.UTC(2026, 0, 1, 18, 30)
+for (const timeZone of ['UTC', 'Asia/Shanghai']) {
+  const formatter = new Intl.DateTimeFormat('zh-CN', {
+    timeZone, dateStyle: 'medium', timeStyle: 'short'
+  })
+  console.log(formatter.format(instant))
+}</code></pre>
+<p>UTC 为 1 月 1 日 18:30，上海为 1 月 2 日 02:30。检查审计筛选时，先记录已选时间的毫秒值，再切换时区。显示应变化，提交的同一时刻应保持不变。空值单独处理，避免把 0 当成没有时间。</p>
+<!-- /content -->
+</article></div>
+  </main>
+  <footer><div class="wrap">
+    <div><a class="brand" href="/"><img src="/favicon.svg" width="36" height="36" alt="">Npora</a><p>TypeScript 开源开发工具</p><a class="github" href="https://github.com/npora"><svg viewBox="0 0 24 24" aria-hidden="true" width="19" height="19" fill="currentColor"><path d="M12 1.5a10.7 10.7 0 0 0-3.38 20.85c.53.1.73-.23.73-.52v-2c-2.98.65-3.61-1.28-3.61-1.28-.49-1.24-1.19-1.57-1.19-1.57-.97-.67.08-.65.08-.65 1.08.08 1.65 1.1 1.65 1.1.95 1.64 2.5 1.17 3.12.9.1-.69.37-1.16.68-1.43-2.38-.27-4.88-1.19-4.88-5.29 0-1.17.42-2.13 1.1-2.88-.11-.27-.47-1.36.1-2.84 0 0 .9-.28 2.95 1.1a10.2 10.2 0 0 1 5.36 0c2.04-1.38 2.94-1.1 2.94-1.1.59 1.48.22 2.57.11 2.84a4.14 4.14 0 0 1 1.1 2.88c0 4.11-2.51 5.02-4.9 5.29.39.33.73.99.73 2v2.93c0 .29.2.63.74.52A10.7 10.7 0 0 0 12 1.5Z"/></svg>GitHub</a></div>
+    <div><strong>开发工具</strong><a href="/request/">Npora Request</a>
+<a href="/vue/">Vue 模板</a>
+<a href="/react/">React 模板</a>
+<a href="/compare/">框架对比</a>
+<a href="/create-admin/">生成器</a></div>
+    <div><strong>开发指南</strong><a href="/getting-started/">快速开始</a>
+<a href="/architecture/">权限与架构</a>
+<a href="/api-guide/">API 接入</a>
+<a href="/database/">数据库</a>
+<a href="/deployment/">部署指南</a></div>
+    <div><strong>资源</strong><a href="/blog/" aria-current="page">技术文章</a>
+<a href="/faq/">常见问题</a>
+<a href="/changelog/">更新记录</a>
+<a href="/about/">关于 Npora</a></div>
+    <div><strong>在线演示</strong><a href="https://vue.npora.live/">Vue 后台 ↗</a><a href="https://react.npora.live/">React 后台 ↗</a><a href="https://request.npora.live/zh-cn/playground/">请求控制台 ↗</a></div>
+  </div></footer>
+</body>
+</html>

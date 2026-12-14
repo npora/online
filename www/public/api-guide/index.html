@@ -3,27 +3,109 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Npora Go 与 Node.js 后端示例接入指南。示例仍在开发中，需先核对接口覆盖、MySQL 初始化和管理员初始化步骤。">
-  <meta name="theme-color" content="#f3f4ed">
-  <link rel="canonical" href="https://www.npora.live/api-guide/">
+  <title>Go 与 Node.js 后端 API 接入指南 | Npora</title>
+  <meta name="description" content="核对模板所需登录、会话和系统管理接口。查看 Go 与 Node.js 示例的配置、启动步骤和实现范围。">
+  <meta name="theme-color" content="#3455ff">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <title>API 接入指南 | Npora</title>
-  <link rel="stylesheet" href="./styles.css">
-  <script src="./app.js" defer></script>
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="canonical" href="https://www.npora.live/api-guide/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Npora">
+  <meta property="og:title" content="Go 与 Node.js 后端 API 接入指南">
+  <meta property="og:description" content="核对模板所需登录、会话和系统管理接口。查看 Go 与 Node.js 示例的配置、启动步骤和实现范围。">
+  <meta property="og:url" content="https://www.npora.live/api-guide/">
+  <meta property="og:image" content="https://www.npora.live/assets/npora-card.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://www.npora.live/assets/npora-card.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Go 与 Node.js 后端 API 接入指南","url":"https://www.npora.live/api-guide/","description":"核对模板所需登录、会话和系统管理接口。查看 Go 与 Node.js 示例的配置、启动步骤和实现范围。","inLanguage":"zh-CN","publisher":{"@type":"Organization","name":"Npora","url":"https://www.npora.live/","logo":"https://www.npora.live/favicon.svg","sameAs":["https://github.com/npora"]}}</script>
+<script src="/api-guide/app.js" defer></script>
+  <script src="/site.js" defer></script>
 </head>
 <body>
-  <header class="topbar"><a class="brand" href="https://www.npora.live/"><span class="brand-mark">N</span>Npora</a><nav aria-label="演示入口"><a href="/database/">数据库指南</a><a href="https://vue.npora.live/">Vue 演示 ↗</a><a href="https://react.npora.live/">React 演示 ↗</a><a href="https://www.npora.live/">官网</a></nav></header>
-  <main>
-    <section class="hero"><p class="eyebrow"><span></span> NPORA ADMIN · API GUIDE</p><h1>用熟悉的语言，<br>接入后台 API。</h1><p class="intro">Go 与 Node.js 示例仍在开发中，尚不能直接驱动完整后台。先阅读对应源码 README，核对接口覆盖、准备模板 SQL，并完成首个管理员初始化。</p><div class="hero-actions"><a class="button primary" href="#start">查看接入步骤 ↓</a><a class="button secondary" href="https://github.com/npora/admin-template/blob/main/docs/api.md">阅读接口契约 ↗</a></div></section>
-    <section class="section" id="start">
-      <div class="section-heading"><div><p class="eyebrow">BACKEND STARTERS</p><h2>选择后端示例</h2></div><div class="tabs" role="tablist" aria-label="后端语言"><button id="tab-node" role="tab" aria-selected="true" aria-controls="panel-node" data-language="node">Node.js</button><button id="tab-go" role="tab" aria-selected="false" aria-controls="panel-go" data-language="go">Go</button></div></div>
-      <div class="notice" role="note"><strong>开发中</strong><span>两个示例都尚未覆盖完整接口契约，当前不能直接驱动完整 Vue / React 后台。下方命令只克隆源码；请按对应 README 准备 SQL、密钥和首个管理员，再核验接口覆盖后接入。</span></div>
-      <article class="starter" id="panel-node" role="tabpanel" aria-labelledby="tab-node"><div class="starter-main"><div class="language-title"><span class="language-icon node">JS</span><div><h3>Node.js</h3><p>MySQL 后端示例 · 开发中</p></div></div><p class="description">先阅读源码 README。当前未实现的路由、DTO 和 MySQL 行为均以 README 中的“当前覆盖与限制”为准；不能把当前示例当作完整后台 API。</p><div class="code"><div class="code-head"><span>第 1 步：克隆源码</span><button data-copy="node-command">复制</button></div><pre><code id="node-command">git clone https://github.com/npora/online.git &amp;&amp; cd online/api-examples/node</code></pre></div><p class="description">后续步骤：阅读本目录 README → 创建空数据库并按模板 MySQL README 执行初始化 SQL → 执行 online 的后端运行时迁移 → 配置 .env → 启动服务。仅在 APP_ENV=development 且本地隔离数据库没有任何用户记录时，示例会创建 admin / 123456；该弱口令只限隔离本地演示，严禁公开暴露，首次登录后立即修改。APP_ENV=production 会拒绝此演示 bootstrap，生产管理员必须按 README 的安全流程创建。随后按 README 逐项核验接口。</p><div class="links"><a href="https://github.com/npora/online/tree/main/api-examples/node">源码与 README ↗</a><a href="https://github.com/npora/admin-template/blob/main/database/mysql/README.md">模板 MySQL 初始化 ↗</a><a href="https://github.com/npora/online/blob/main/api-examples/mysql/0001_auth_runtime.sql">后端运行时 SQL ↗</a></div></div><aside class="starter-aside"><span>当前状态</span><strong>部分接口已实现</strong><p>完整范围和未实现路由请以 Node.js README 的覆盖清单为准。尚不能直接驱动完整后台，也不适合生产使用。</p><span>目标前端</span><strong>Vue + React</strong><p>目标是遵循共享接口契约；实际可用范围须按 README 及联调结果确认。</p></aside></article>
-      <article class="starter" id="panel-go" role="tabpanel" aria-labelledby="tab-go" hidden><div class="starter-main"><div class="language-title"><span class="language-icon go">Go</span><div><h3>Go</h3><p>MySQL 后端示例 · 开发中</p></div></div><p class="description">先阅读源码 README。当前未实现的路由、DTO 和 MySQL 行为均以 README 中的“当前接口覆盖”为准；不能把当前示例当作完整后台 API。</p><div class="code"><div class="code-head"><span>第 1 步：克隆源码</span><button data-copy="go-command">复制</button></div><pre><code id="go-command">git clone https://github.com/npora/online.git &amp;&amp; cd online/api-examples/go</code></pre></div><p class="description">后续步骤：阅读本目录 README → 创建空数据库并按模板 MySQL README 执行初始化 SQL → 执行 online 的后端运行时迁移 → 配置 .env → 启动服务。仅在 APP_ENV=development 且本地数据库没有未删除账号时，示例会创建 admin / 123456；该弱口令只限隔离本地演示，严禁公开暴露，首次登录后立即修改。APP_ENV=production 会拒绝此演示 bootstrap，生产管理员必须按 README 的安全流程创建。随后按 README 逐项核验接口。</p><div class="links"><a href="https://github.com/npora/online/tree/main/api-examples/go">源码与 README ↗</a><a href="https://github.com/npora/admin-template/blob/main/database/mysql/README.md">模板 MySQL 初始化 ↗</a><a href="https://github.com/npora/online/blob/main/api-examples/mysql/0001_auth_runtime.sql">后端运行时 SQL ↗</a></div></div><aside class="starter-aside"><span>当前状态</span><strong>部分接口已实现</strong><p>完整范围和未实现接口请以 Go README 的覆盖清单为准。尚不能直接驱动完整后台，也不适合生产使用。</p><span>目标前端</span><strong>Vue + React</strong><p>目标是遵循共享接口契约；实际可用范围须按 README 及联调结果确认。</p></aside></article>
-    </section>
-    <section class="section contract"><div class="section-heading"><div><p class="eyebrow">SHARED CONTRACT</p><h2>目标接口契约</h2></div><p class="section-note">下列文档描述模板所需的完整契约，不代表 Go 或 Node.js 示例已经实现。接入前对照对应源码 README 的已实现与未实现清单。</p></div><div class="contract-grid"><article><span>01</span><h3>登录与会话</h3><p>目标包括登录、退出、用户资料、动态路由、密码管理、TOTP 与会话。</p></article><article><span>02</span><h3>系统权限</h3><p>目标包括用户、角色、菜单、部门、按钮权限与授权预览。</p></article><article><span>03</span><h3>管理数据</h3><p>目标包括字典、仪表盘、操作审计、筛选分页和毫秒时间戳。</p></article></div><div class="links contract-links"><a href="https://github.com/npora/admin-template/blob/main/docs/api.md">API 契约 ↗</a><a href="https://github.com/npora/admin-template/blob/main/docs/authentication.md">认证与安全 ↗</a><a href="https://github.com/npora/admin-template/blob/main/docs/rbac.md">RBAC 权限 ↗</a><a href="https://github.com/npora/admin-template/blob/main/database/mysql/README.md">MySQL SQL ↗</a></div></section>
-    <section class="connect"><p class="eyebrow">CONNECT YOUR FRONTEND</p><h2>确认接口覆盖后再连接模板</h2><p>示例尚不能驱动完整后台。只有对应 README 的未实现清单已清零，并完成两套模板的接口联调后，再配置模板 <code>.env.development</code> 中的 <code>VITE_API_URL</code>。Node.js 默认端口为 3000，Go 为 8080；保留模板现有 <code>VITE_API_PREFIX=/api</code>，重启开发服务器。局域网访问时使用服务端局域网 IP，并配置后端来源白名单。</p><div class="code"><div class="code-head"><span>Node.js 地址示例（不代表已可完整接入）</span><button data-copy="env-command">复制</button></div><pre><code id="env-command">VITE_API_URL=http://localhost:3000</code></pre></div><div class="links"><a href="https://github.com/npora/admin-template">Vue 模板 ↗</a><a href="https://github.com/npora/admin-template-react">React 模板 ↗</a><a href="https://github.com/npora/online">线上站点源码 ↗</a></div></section>
+  <a class="skip" href="#main">跳到正文</a>
+  <header class="bar"><nav class="wrap" aria-label="主导航">
+    <a class="brand" href="/"><img src="/favicon.svg" width="36" height="36" alt="">Npora</a>
+    <button class="toggle" aria-label="导航菜单" aria-controls="nav" aria-expanded="false" hidden><svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h18"/></svg></button>
+    <div class="nav" id="nav">
+      <a href="/request/">Npora Request</a>
+      <details><summary>后台模板</summary><div><a href="/vue/">Vue 模板</a>
+<a href="/react/">React 模板</a>
+<a href="/compare/">框架对比</a>
+<a href="/create-admin/">生成器</a></div></details>
+      <details><summary>文档</summary><div><a href="/getting-started/">快速开始</a>
+<a href="/architecture/">权限与架构</a>
+<a href="/api-guide/" aria-current="page">API 接入</a>
+<a href="/database/">数据库</a>
+<a href="/deployment/">部署指南</a></div></details>
+      <details><summary>演示</summary><div><a href="https://vue.npora.live/">Vue 后台 ↗</a><a href="https://react.npora.live/">React 后台 ↗</a><a href="https://request.npora.live/zh-cn/playground/">请求控制台 ↗</a></div></details>
+      <details><summary>资源</summary><div><a href="/blog/">技术文章</a>
+<a href="/faq/">常见问题</a>
+<a href="/changelog/">更新记录</a>
+<a href="/about/">关于 Npora</a></div></details>
+    </div>
+    <div class="tools"><a class="github" href="https://github.com/npora"><svg viewBox="0 0 24 24" aria-hidden="true" width="19" height="19" fill="currentColor"><path d="M12 1.5a10.7 10.7 0 0 0-3.38 20.85c.53.1.73-.23.73-.52v-2c-2.98.65-3.61-1.28-3.61-1.28-.49-1.24-1.19-1.57-1.19-1.57-.97-.67.08-.65.08-.65 1.08.08 1.65 1.1 1.65 1.1.95 1.64 2.5 1.17 3.12.9.1-.69.37-1.16.68-1.43-2.38-.27-4.88-1.19-4.88-5.29 0-1.17.42-2.13 1.1-2.88-.11-.27-.47-1.36.1-2.84 0 0 .9-.28 2.95 1.1a10.2 10.2 0 0 1 5.36 0c2.04-1.38 2.94-1.1 2.94-1.1.59 1.48.22 2.57.11 2.84a4.14 4.14 0 0 1 1.1 2.88c0 4.11-2.51 5.02-4.9 5.29.39.33.73.99.73 2v2.93c0 .29.2.63.74.52A10.7 10.7 0 0 0 12 1.5Z"/></svg>GitHub</a><a class="btn" href="/getting-started/">快速开始 <span aria-hidden="true">→</span></a></div>
+  </nav></header>
+  <main id="main">
+<div class="intro"><div class="wrap"><div class="crumb"><a href="/">Npora</a> / API 接入</div>
+    <h1>Go 与 Node.js 后端 API 接入指南</h1><p>核对模板所需登录、会话和系统管理接口。查看 Go 与 Node.js 示例的配置、启动步骤和实现范围。</p></div></div>
+<div class="wrap guide"><aside class="toc"><strong>本页目录</strong><a href="#start">选择后端示例</a>
+<a href="#runtime">数据库与首个管理员</a>
+<a href="#connect">连接前端</a>
+<a href="#contract">核对接口契约</a></aside><article>
+<!-- content -->
+<div class="notice">Go 与 Node.js 示例均在开发中。请先核对源码 README 中已实现的接口及限制，以实际联调结果为准。当前示例只适合本地隔离验证。</div>
+<h2 id="start">选择后端示例</h2>
+<div role="tablist" aria-label="后端语言"><button id="tab-node" role="tab" aria-selected="true" aria-controls="panel-node" data-language="node">Node.js</button><button id="tab-go" role="tab" aria-selected="false" aria-controls="panel-go" data-language="go">Go</button></div>
+<section role="tabpanel" id="panel-node" aria-labelledby="tab-node">
+<h3>Node.js 24.11+ · 端口 3000</h3>
+<pre><code id="node-command">git clone https://github.com/npora/online.git
+cd online/api-examples/node
+cp .env.example .env
+npm install</code></pre>
+<p>准备 MySQL 8.0.16 或更新版本的空库，按<a href="/database/">模板初始化指南</a>执行基础脚本。依次补齐模板迁移 05、08、09 和 10，再从 online 仓库应用一次后端运行时迁移。</p>
+<p>在后端 <code>.env</code> 填写数据库连接配置和两份独立生成的密钥 <code>AUTH_PEPPER</code> 与 <code>TOTP_ENCRYPTION_KEY</code>。准备完成后，在当前示例目录执行以下启动命令。</p>
+<pre><code>npm run dev</code></pre>
+<a href="https://github.com/npora/online/tree/main/api-examples/node">阅读 Node.js 示例的配置与覆盖范围 ↗</a>
+</section>
+<section role="tabpanel" id="panel-go" aria-labelledby="tab-go">
+<h3>Go 1.26+ · 端口 8080</h3>
+<pre><code id="go-command">git clone https://github.com/npora/online.git
+cd online/api-examples/go
+cp .env.example .env
+go mod download</code></pre>
+<p>准备 MySQL 8.0.16 或更新版本的空库，按<a href="/database/">模板初始化指南</a>执行基础脚本。补齐模板迁移 05，再从 online 仓库应用一次后端运行时迁移。使用授权与撤销会话审计前，按顺序补齐 08 和 09。10 是可选查询索引。</p>
+<p>在后端 <code>.env</code> 填写数据库连接配置和两份独立生成的密钥 <code>TOKEN_PEPPER</code> 与 <code>TOTP_ENCRYPTION_KEY</code>。准备完成后，在当前示例目录执行以下启动命令。</p>
+<pre><code>go run ./cmd/server</code></pre>
+<a href="https://github.com/npora/online/tree/main/api-examples/go">阅读 Go 示例的配置与覆盖范围 ↗</a>
+</section>
+<h2 id="runtime">数据库与首个管理员</h2>
+<p>示例的 <a href="https://github.com/npora/online/blob/main/api-examples/mysql/0001_auth_runtime.sql">运行时迁移</a> 包含会话与登录限流表。请按上方所选示例的顺序执行。仅在开发环境且用户表没有任何记录时，示例启动流程才会创建演示管理员。首次登录后立即修改密码。生产环境需通过独立流程创建账号。</p>
+<h2 id="connect">连接前端</h2>
+<p>在模板的 <code>.env.development</code> 填写所选服务地址，保留 <code>VITE_API_PREFIX=/api</code> 并重启前端。局域网访问时使用后端所在机器的地址，并在后端明确允许开发来源。</p>
+<pre><code id="env-command">VITE_API_URL=http://localhost:3000</code></pre>
+<h2 id="contract">核对接口契约</h2>
+<ol><li>检查登录、退出、当前会话、改密和身份验证器的覆盖情况。</li><li>用不同角色验证用户、部门、角色、菜单、权限预览和按钮授权。</li><li>核对字典、审计日志、工作台统计和分页，所有绝对时间使用 Unix 毫秒数字。</li></ol>
+<p><a href="https://github.com/npora/admin-template/blob/main/docs/api.md">完整 API 契约 ↗</a>　<a href="/architecture/">权限与架构</a></p>
+<!-- /content -->
+</article></div>
   </main>
-  <footer><a class="brand" href="https://www.npora.live/"><span class="brand-mark">N</span>Npora</a><span>Vue · React · Go · Node.js</span><a href="https://github.com/npora/online">GitHub ↗</a></footer>
+  <footer><div class="wrap">
+    <div><a class="brand" href="/"><img src="/favicon.svg" width="36" height="36" alt="">Npora</a><p>TypeScript 开源开发工具</p><a class="github" href="https://github.com/npora"><svg viewBox="0 0 24 24" aria-hidden="true" width="19" height="19" fill="currentColor"><path d="M12 1.5a10.7 10.7 0 0 0-3.38 20.85c.53.1.73-.23.73-.52v-2c-2.98.65-3.61-1.28-3.61-1.28-.49-1.24-1.19-1.57-1.19-1.57-.97-.67.08-.65.08-.65 1.08.08 1.65 1.1 1.65 1.1.95 1.64 2.5 1.17 3.12.9.1-.69.37-1.16.68-1.43-2.38-.27-4.88-1.19-4.88-5.29 0-1.17.42-2.13 1.1-2.88-.11-.27-.47-1.36.1-2.84 0 0 .9-.28 2.95 1.1a10.2 10.2 0 0 1 5.36 0c2.04-1.38 2.94-1.1 2.94-1.1.59 1.48.22 2.57.11 2.84a4.14 4.14 0 0 1 1.1 2.88c0 4.11-2.51 5.02-4.9 5.29.39.33.73.99.73 2v2.93c0 .29.2.63.74.52A10.7 10.7 0 0 0 12 1.5Z"/></svg>GitHub</a></div>
+    <div><strong>开发工具</strong><a href="/request/">Npora Request</a>
+<a href="/vue/">Vue 模板</a>
+<a href="/react/">React 模板</a>
+<a href="/compare/">框架对比</a>
+<a href="/create-admin/">生成器</a></div>
+    <div><strong>开发指南</strong><a href="/getting-started/">快速开始</a>
+<a href="/architecture/">权限与架构</a>
+<a href="/api-guide/" aria-current="page">API 接入</a>
+<a href="/database/">数据库</a>
+<a href="/deployment/">部署指南</a></div>
+    <div><strong>资源</strong><a href="/blog/">技术文章</a>
+<a href="/faq/">常见问题</a>
+<a href="/changelog/">更新记录</a>
+<a href="/about/">关于 Npora</a></div>
+    <div><strong>在线演示</strong><a href="https://vue.npora.live/">Vue 后台 ↗</a><a href="https://react.npora.live/">React 后台 ↗</a><a href="https://request.npora.live/zh-cn/playground/">请求控制台 ↗</a></div>
+  </div></footer>
 </body>
 </html>

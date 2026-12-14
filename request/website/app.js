@@ -1,14 +1,14 @@
-import { setupRecordingDemo } from './recording.js'
 import { t, localizeCode, applyLanguage, setLanguage, getLanguage } from './i18n.js'
 import { scenarios, createScenarioContext } from './scenarios.js'
 
 const $ = id => document.getElementById(id)
-const recordingDemo = setupRecordingDemo()
 for (const element of document.querySelectorAll('[data-version]')) element.textContent = __VERSION__
 const results = new Map(scenarios.map(value => [value.id, {
   lines: [], requests: [], outcome: 'idle', elapsed: 0, state: 'READY', progress: {}
 }]))
-let selected = scenarios[0], controller, running = false, batch = false
+const initial = new URLSearchParams(location.search).get('scenario')
+let selected = scenarios.find(scenario => scenario.id === initial) ?? scenarios[0]
+let controller, running = false, batch = false
 
 function setText(id, value) {
   const element = $(id)
@@ -26,7 +26,13 @@ for (const [index, scenario] of scenarios.entries()) {
   const name = document.createElement('span'); name.textContent = t(scenario.name)
   const indicator = document.createElement('span'); indicator.className = 'scenario-indicator'; indicator.setAttribute('aria-hidden', 'true')
   button.append(number, name, indicator)
-  button.addEventListener('click', () => { selected = scenario; render() })
+  button.addEventListener('click', () => {
+    selected = scenario
+    const url = new URL(location.href)
+    url.searchParams.set('scenario', scenario.id)
+    history.replaceState(history.state, '', url)
+    render()
+  })
   $('scenarios').append(button)
 }
 
@@ -120,20 +126,10 @@ $('run-all').addEventListener('click', async () => {
 $('clear').addEventListener('click', () => {
   results.set(selected.id, { lines: [], requests: [], outcome: 'idle', elapsed: 0, state: 'READY', progress: {} }); render()
 })
-$('copy-install').addEventListener('click', async () => {
-  try { await navigator.clipboard.writeText('npm i @npora/request'); $('copy-status').textContent = t('安装命令已复制') }
-  catch { $('copy-status').textContent = t('请复制：npm i @npora/request') }
-})
-$('copy-quickstart').addEventListener('click', async () => {
-  try {
-    await navigator.clipboard.writeText($('quickstart-code').textContent.trim())
-    $('quickstart-status').textContent = t('quickstart.copied')
-  } catch { $('quickstart-status').textContent = t('quickstart.fallback') }
-})
 $('language').value = getLanguage()
 $('language').addEventListener('change', () => {
-  setLanguage($('language').value); applyLanguage(); $('copy-status').textContent = ''; $('quickstart-status').textContent = ''; render(); recordingDemo.render()
+  setLanguage($('language').value); applyLanguage(); render()
 })
 applyLanguage()
-window.addEventListener('pagehide', () => { batch = false; controller?.abort(); recordingDemo.dispose() })
+window.addEventListener('pagehide', () => { batch = false; controller?.abort() })
 render()

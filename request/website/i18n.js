@@ -13,7 +13,8 @@ export function setLanguage(value) {
   // Keep in-flight requests, recordings and the active section when switching.
   const canonical = document.querySelector('link[rel="canonical"]')
   if (!canonical) return // 404 page
-  history.replaceState(history.state, '', prefix + '/' + location.search + location.hash)
+  const route = location.pathname.replace(/^\/zh-cn\//, '/')
+  history.replaceState(history.state, '', prefix + route + location.search + location.hash)
   canonical.href = document.querySelector('link[hreflang="' + language + '"]').href
   document.querySelector('meta[property="og:url"]').content = canonical.href
 }

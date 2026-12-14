@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="620" height="500" viewBox="0 0 620 500" fill="none">
+  <defs>
+    <linearGradient id="side"><stop stop-color="#aec9ff"/><stop offset=".48" stop-color="#e5edff"/><stop offset=".51" stop-color="#afc5ff"/><stop offset="1" stop-color="#809ff5"/></linearGradient>
+    <linearGradient id="glass" gradientTransform="rotate(30)"><stop stop-color="#fff"/><stop offset="1" stop-color="#deebff"/></linearGradient>
+    <linearGradient id="edge"><stop stop-color="#2547cc"/><stop offset=".44" stop-color="#668aff"/><stop offset=".5" stop-color="#83afff"/><stop offset=".51" stop-color="#3154f6"/><stop offset="1" stop-color="#2237b7"/></linearGradient>
+    <linearGradient id="blue" x2=".8" y2=".93"><stop stop-color="#9aceff"/><stop offset=".42" stop-color="#4a79ff"/><stop offset="1" stop-color="#273df2"/></linearGradient>
+    <radialGradient id="halo"><stop stop-color="#3455ff" stop-opacity=".32"/><stop offset="1" stop-color="#3455ff" stop-opacity="0"/></radialGradient>
+    <path id="face" d="M-153 10Q-171 0-153-10L-17-82Q0-91 17-82L153-10Q171 0 153 10L17 82Q0 91-17 82Z"/>
+    <path id="wall" d="M-162 0Q-162 5-153 10L-17 82Q0 91 17 82L153 10Q162 5 162 0V19Q162 24 153 29L17 101Q0 110-17 101L-153 29Q-162 24-162 19Z"/>
+    <g id="base"><use href="#wall" fill="url(#side)" stroke="#8aaaff"/><use href="#face" fill="url(#glass)" stroke="#aac5ff"/><use href="#face" transform="scale(.9)" stroke="#9cb8ff" stroke-dasharray="4 4"/><path d="M-151 16l43 23m-43-18 43 23" stroke="#fff" stroke-width="2"/><path d="M110 38l23-12m5-3 8-4" stroke="#405ef7" stroke-width="4" stroke-linecap="round"/></g>
+    <g id="cube"><path d="m0 0 22 12v26L0 26Z" fill="#a5c0ff"/><path d="m22 12 22-12v26L22 38Z" fill="#4e71ff"/><path d="m0 0 22-12L44 0 22 12Z" fill="#e7f1ff" stroke="#85aaff"/></g>
+    <path id="route" d="M2 285 83 242Q94 236 105 242L203 294M35 403 212 309M606 225 461 302M604 417 534 380Q517 371 517 355V331Q517 321 505 315L450 286M87 94 202 155M569 92 441 160"/>
+  </defs>
+  <style>
+    @keyframes lift{50%{transform:translateY(-9px)}}
+    @keyframes flow{to{stroke-dashoffset:-160}}
+    @media(prefers-reduced-motion:no-preference){.lift{animation:lift 5s ease-in-out infinite}.flow{animation:flow 4s linear infinite}}
+  </style>
+  <ellipse cx="310" cy="320" rx="296" ry="170" fill="url(#halo)"/>
+  <g stroke="#c1d4ff" stroke-width="1.1"><use href="#route"/><path d="m23 303 302-160 235 125M37 321l294-157 245 131M146 475l437-233M38 212l444 235M79 190l423 223M22 376l472-250M197 79l392 208M100 407l458-243M52 246l379 199"/></g>
+  <use href="#route" stroke="#7c9eff" stroke-width="2"/>
+  <use class="flow" href="#route" stroke="#3455ff" stroke-width="3" stroke-linecap="round" stroke-dasharray="9 151"/>
+  <g transform="translate(310,326)">
+    <use href="#base"/>
+    <ellipse cy="-2" rx="156" ry="78" fill="url(#halo)"/>
+    <use href="#base" y="-60"/>
+    <ellipse cy="-65" rx="160" ry="83" fill="url(#halo)"/>
+    <g class="lift">
+      <use href="#wall" y="-147" fill="url(#edge)"/>
+      <use href="#face" y="-147" fill="url(#blue)" stroke="#adcaff" stroke-width="2"/>
+      <use href="#face" transform="translate(0,-147) scale(.91)" stroke="white" stroke-opacity=".35"/>
+      <g transform="translate(0,-147) matrix(.91 .48 -.91 .48 0 0)" stroke="#fff" stroke-width="13" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M-40-20H37L15-42M40 20H-37L-15 42"/>
+      </g>
+      <path d="m-134-123 7 4m7 4 7 4m7 3 7 4" stroke="#d1efff" stroke-width="4" stroke-linecap="round"/>
+    </g>
+  </g>
+  <use href="#cube" x="63" y="67"/><use href="#cube" x="544" y="63"/>
+  <use href="#cube" transform="translate(499 336) scale(.8)"/>
+  <use href="#cube" transform="translate(88 351) scale(.65)"/>
+  <g font-family="ui-monospace,monospace" font-size="16" font-weight="600" text-anchor="middle" fill="#2341dc">
+    <g transform="translate(40,155)"><rect width="88" height="39" rx="10" fill="white" stroke="#bbd0ff"/><circle cx="18" cy="19" r="4" fill="#22b58c"/><text x="51" y="25">GET</text></g>
+    <g transform="translate(490,184)"><rect width="92" height="39" rx="10" fill="white" stroke="#bbd0ff"/><text x="46" y="25">POST</text></g>
+    <g transform="translate(65,296)"><rect width="80" height="39" rx="10" fill="white" stroke="#bbd0ff"/><text x="40" y="25">SSE</text></g>
+  </g>
+</svg>

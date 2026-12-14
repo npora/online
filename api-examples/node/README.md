@@ -37,7 +37,7 @@ Put the same database password in `DB_PASSWORD`. For a remote MySQL host, restri
 Create an empty database first. Get the schema files from the Vue template repository (the SQL is intentionally not duplicated in this API example):
 
 ```sh
-git clone https://github.com/npora/admin-template.git
+git clone --depth 1 --branch v1.1.0 https://github.com/npora/admin-template.git
 ```
 
 Create the empty MySQL database (the client will prompt for the password):
@@ -84,7 +84,7 @@ With `APP_ENV=development`, startup acquires a MySQL advisory lock and creates `
 
 ## Connect either frontend
 
-In the frontend `.env.development`, set `VITE_API_URL=http://localhost:3000` (or the LAN address of the machine running this server, without an `/api` suffix). Keep `VITE_API_PREFIX=/api`; the development proxy forwards that path and this server accepts it. The API returns `{ code, message, data }`, uses Unix millisecond timestamps, and expects a Bearer access token on protected routes.
+In the frontend `.env.development`, set `VITE_API_URL=http://localhost:3000` (or the LAN address of the machine running this server, without an `/api` suffix). Keep `VITE_API_PREFIX=/api` in both templates. The Node server accepts both `/api/auth/login` and `/auth/login` so the proxy may strip the prefix once. Verify `GET /health`, then check `POST /auth/login` and `GET /auth/session` against your local test database. The API returns `{ code, message, data }`, uses Unix millisecond timestamps, and expects a Bearer access token on protected routes.
 
 ## API and security
 

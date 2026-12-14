@@ -47,6 +47,8 @@ nav [aria-current],nav a:hover,.github:hover,footer a:hover,.guides a:hover { co
 .language-picker select { border:none; background:white; border-radius:6px; min-height:36px; font-size:13px }
 footer,.guides { border-top:1px solid var(--line); gap:24px; padding:36px 0; flex-wrap:wrap; font-size:14px }
 footer .brand { margin-right:auto }
+.ui-icon { flex:none; vertical-align:middle }
+footer a:not(.brand),.guides a { display:inline-flex; align-items:center; gap:5px }
 .guides { border:none; color:var(--muted) }
 
 /* Overview */
@@ -129,9 +131,16 @@ tbody tr:hover { background:#f8faff }
 .sidebar-title,.sidebar-note { margin-inline:10px; color:var(--muted) }
 .sidebar-title { display:flex; justify-content:space-between; margin-bottom:16px }
 .sidebar-note { font-size:12px; border-top:1px solid var(--line); margin-top:18px; padding-top:18px }
-.scenario { display:grid; grid-template-columns:20px 1fr 12px; width:100%; border-color:transparent; padding:8px 10px; gap:6px; text-align:left; font-size:13px; font-weight:550; color:var(--muted); min-height:44px }
+.scenario { display:grid; grid-template-columns:20px 1fr 14px; width:100%; border-color:transparent; padding:8px 10px; gap:6px; text-align:left; font-size:13px; font-weight:550; color:var(--muted); min-height:44px }
 .scenario-number,.scenario-indicator { font:500 12px var(--mono); color:var(--muted) }
 .scenario-indicator { color:var(--green) }
+.scenario-indicator svg { display:block; width:14px; height:14px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round }
+.scenario-indicator[data-state=failed] { color:#bf3030 }
+.scenario-indicator[data-state=running] { color:var(--blue) }
+@media (prefers-reduced-motion:no-preference) {
+  .scenario-indicator[data-state=running] svg { animation:scenario-spin 1s linear infinite }
+}
+@keyframes scenario-spin { to { transform:rotate(1turn) } }
 .scenario[aria-pressed=true] { background:var(--tint); color:var(--blue) }
 .workspace-main { padding:24px; min-width:0 }
 .demo-heading,.runbar,.network-heading { display:flex; align-items:center; justify-content:space-between; gap:12px }

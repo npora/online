@@ -25,9 +25,13 @@ npm run build
 
 同一工作区有已安装依赖的 `admin-template/` 时，可在当前目录运行 `node --test integration/*.test.mjs`。这组测试使用 Vue 模板的真实客户端、内存路由和本地 SQLite，涵盖会话恢复、授权、历史菜单及字典升级。没有可用演示组件的历史记录仍保留在 D1，动态路由、菜单管理和授权选择仅展示客户端支持的页面。新增页面时须同步两个模板和 `src/config/pages.mjs`。
 
+## 后台 1.1.0 联调
+
+两个演示站的浏览器都请求同源 `/api/auth/login` 和 `/api/auth/session`。前端 Worker 去掉 `/api` 后，分别交给共享 API 的 `POST /auth/login` 和 `GET /auth/session`。检查登录时同时核对会话、菜单和最终页面跳转。PWA 只负责前端更新提示，不缓存登录响应。页面缓存数量和版本检查开关不需要修改 D1。
+
 ## 与演示站的关系
 
-- Vue 展示站 `vue.npora.live` 和 React 展示站 `react.npora.live` 共用 `npora-online-vue-api` Worker 与 `npora-online-vue-data` D1。两个前端 Worker 均通过 `API` 服务绑定调用该 Worker。候选构建从本目录复制 API 源码和迁移，并组合演示数据每日清理任务：
+- Vue 展示站 `vue.npora.live` 和 React 展示站 `react.npora.live` 共用 `npora-online-vue-api` Worker 与 `npora-online-vue-data` D1。两个前端 Worker 均通过 `API` 服务绑定调用该 Worker。首次准备候选时，从线上仓库根目录运行以下命令，复制 API 源码和迁移并加入每日清理任务。
 
   ```sh
   VUE_D1_ID="<Vue D1 UUID>" AUTH_PEPPER="<32-byte hex secret>" \

@@ -15,13 +15,17 @@ if [[ "$(git -C "$checkout" rev-parse --show-toplevel)" != "$checkout" ||
   printf 'Expected a built React candidate at the pinned revision.\n' >&2
   exit 2
 fi
-if [[ "${2:-}" == "--deploy" ]]; then
-  set --
-else
-  set -- --dry-run
-fi
-
 cd "$site"
 export WRANGLER_SEND_METRICS=false
-exec npm exec --yes --package=wrangler@4.172.1 -- wrangler deploy \
-  --config "$site/wrangler.jsonc" --assets "$checkout/dist" --no-autoconfig "$@"
+root="$(cd "$site/.." && pwd)"
+mkdir -p "$root/.build"
+stage="$(mktemp -d "$root/.build/prepare-react.XXXXXX")"
+trap 'rm -rf -- "$stage"' EXIT
+mode="${2:---dry-run}"
+node "$root/scripts/prepare-admin-assets.mjs" react "$checkout/dist" "$stage" "$mode"
+if [[ "$mode" == "--deploy" ]]; then set --; else set -- --dry-run; fi
+npm exec --yes --package=wrangler@4.172.1 -- wrangler deploy \
+  --config "$site/wrangler.jsonc" --assets "$stage/upload" --no-autoconfig "$@"
+if [[ "$mode" == "--deploy" ]]; then
+  mv "$stage/next.json" "$root/.build/react-published-assets.json"
+fi

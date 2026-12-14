@@ -2,7 +2,7 @@ import { mkdir, readFile, copyFile, writeFile, rm } from 'node:fs/promises'
 import { execFileSync } from 'node:child_process'
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { renderPages } from './render-pages.mjs'
+import { renderIcons, renderPages } from './render-pages.mjs'
 import { build } from 'esbuild'
 
 const root = new URL('./', import.meta.url)
@@ -22,9 +22,10 @@ if (name !== '@npora/request' || typeof version !== 'string') {
 await rm(output, { recursive: true, force: true })
 await mkdir(output, { recursive: true })
 // Explicit allowlist: never upload functions, tooling, credentials or source maps.
-for (const name of ['request-card.png', 'protocol.svg', 'style.css', 'docs.css', 'docs.js', 'favicon.svg', 'robots.txt', '_headers', '_routes.json', '404.html']) {
+for (const name of ['request-card.png', 'protocol.svg', 'style.css', 'docs.css', 'docs.js', 'favicon.svg', 'robots.txt', '_headers', '_routes.json']) {
   await copyFile(new URL(name, root), new URL(name, output))
 }
+await writeFile(new URL('404.html', output), renderIcons(await readFile(new URL('404.html', root), 'utf8')))
 await renderPages(root, output)
 await build({ entryPoints: {
     home: fileURLToPath(new URL('home.js', root)),

@@ -36,6 +36,26 @@ for (const [index, scenario] of scenarios.entries()) {
   $('scenarios').append(button)
 }
 
+const indicators = {
+  passed: 'M4 12l5 5L20 6',
+  failed: 'M5 5l14 14M19 5 5 19',
+  running: 'M21 12a9 9 0 1 1-9-9'
+}
+
+function renderIndicator(element, outcome) {
+  if (element.dataset.state === outcome) return
+  element.dataset.state = outcome
+  const path = indicators[outcome]
+  element.replaceChildren()
+  if (!path) return
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
+  svg.setAttribute('viewBox', '0 0 24 24')
+  const mark = document.createElementNS(svg.namespaceURI, 'path')
+  mark.setAttribute('d', path)
+  svg.append(mark)
+  element.append(svg)
+}
+
 function render() {
   const result = results.get(selected.id)
   $('demo-tag').textContent = selected.tag; $('demo-title').textContent = t(selected.name)
@@ -44,7 +64,7 @@ function render() {
     button.children[1].textContent = t(scenarios.find(scenario => scenario.id === button.dataset.scenario).name)
     button.setAttribute('aria-pressed', String(button.dataset.scenario === selected.id))
     const outcome = results.get(button.dataset.scenario).outcome
-    button.lastElementChild.textContent = { passed: '✓', failed: '!', running: '◌' }[outcome] ?? ''
+    renderIndicator(button.lastElementChild, outcome)
   }
   $('outcome').dataset.outcome = result.outcome
   setText('outcome', { idle: t('等待运行'), running: t('运行中'), passed: t('验证通过'), failed: t('运行失败'), stopped: t('已停止') }[result.outcome])

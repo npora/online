@@ -70,6 +70,20 @@ bash vue/deploy.sh "<Candidate checkout>" --deploy
 
 部署目标为前端 Worker `admin-demo` 和自定义域 `vue.npora.live`。React 前端也绑定这里部署的同一 API Worker 和 D1；只有 Vue API Worker 持有演示数据库及清理 Cron。Cloudflare Dashboard 的 Git 集成若仍直接构建 `npora/admin-template`，应将构建来源切换到 `npora/online` 的 Vue 部署流程，或停用旧集成；模板仓库不再包含 `build:cloudflare`。不要让旧 Git 集成和本部署脚本同时发布同一 Worker。
 
+### 1.1.0 页面缓存与更新验收
+
+- 保持 `VITE_PWA_ENABLED=true`。用两个浏览器标签页打开旧版，一个确认刷新，另一个应保留输入并独立提示。切换路由时不应预下载全部业务页面。
+- `VITE_PAGE_CACHE_LIMIT=10` 默认保留最近使用的十个非活动页面实例，只有启用 `keepAlive` 的页面参与。可用独立测试构建把上限设为 `1`，依次打开三个可缓存页面，确认第一个标签仍可见，重新访问时组件已重建。
+- 在已编辑的用户表单上尝试关闭当前标签，选择取消后检查内容仍在。测试使用隔离数据，详见[双端验收清单](../admin-parity.md)。
+
+### 跨版本懒加载
+
+部署脚本先复制当前候选到临时目录，再补入上次发布的带哈希文件名的 JS 和 CSS。旧标签页可继续加载上一版脚本和样式。HTML、Service Worker、源码映射和压缩副本均只用当前候选。若两个版本同路径的内容不同，脚本停止。更早的页面需在保存工作后刷新。
+
+只有 Wrangler 发布成功才替换本机的 `.build/vue-published-assets.json`，文件仅保存本次候选的原始分块及校验信息。dry-run 优先使用本地快照。实际发布会通过 HTTPS 读取线上 `sw.js` 并核对 SHA-256。首次升级或回滚后，如快照不匹配，脚本会在 `.build/vue.*/dist/` 查找与线上一致的原始构建。演示候选须启用 PWA。
+
+换机器或使用临时 CI 时，先从可信构建环境恢复上述快照或原始候选。缺少匹配构建时，dry-run 会警告，实际发布会停止。仅在首次上线或确定需要立即下架旧资源时，可显式设置 `NPORA_SKIP_PREVIOUS_ASSETS=1` 跳过本次保留。不要并行发布同一站点。运行 `node --test scripts/prepare-admin-assets.test.mjs` 可在临时目录验证跨版保留和冲突保护。
+
 ## 验收与回滚
 
 - 用同一视口检查登录、权限、SPA 深链接及刷新、静态资源、PWA 更新和 `/api/health`。

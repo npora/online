@@ -14,9 +14,9 @@ const routes = {
 
 const brand = '<a class="brand" href="/" aria-label="Npora Request home" data-i18n-aria-label="copy3"><img src="/favicon.svg" alt="" width="36" height="36">Npora <span>Request</span></a>'
 const label = key => '<span data-i18n="' + key + '">' + messages[key].en + '</span>'
-const footer = `<footer class="wrap">${brand}<a href="https://www.npora.live/">${label('nav.site')} ↗</a>
-  <a href="https://www.npmjs.com/package/@npora/request">npm ↗</a>
-  <a href="https://github.com/npora/request/blob/main/LICENSE">MIT License ↗</a></footer>`
+const footer = `<footer class="wrap">${brand}<a href="https://www.npora.live/">${label('nav.site')}<!--icon:external--></a>
+  <a href="https://www.npmjs.com/package/@npora/request">npm<!--icon:external--></a>
+  <a href="https://github.com/npora/request/blob/main/LICENSE">MIT License<!--icon:external--></a></footer>`
 
 function header(route, interactive) {
   const links = [['/', 'nav.home'], ['/features/', 'nav.features'], ['/docs/', 'nav.docs'], ['/api/', 'nav.api']]
@@ -33,6 +33,21 @@ function header(route, interactive) {
       ${route === '/playground/' ? '<a class="primary" href="/#quickstart">' + label('nav.start') + '</a>' : '<a class="primary" href="/playground/">' + label('copy5') + '</a>'}
     </div>
   </div></header>`
+}
+
+const paths = {
+  arrow: 'M4 12h16m-7-7 7 7-7 7',
+  external: 'M6 18 18 6M7 6h11v11',
+  play: 'M6 4v16l13-8Z',
+  stop: 'M5 5h14v14H5Z',
+  all: 'M3 5v14l9-7ZM13 5v14l9-7Z'
+}
+
+export function renderIcons(html) {
+  return html.replace(/<!--icon:(\w+)-->/g, (_, name) => {
+    if (!Object.hasOwn(paths, name)) throw new Error('Unknown icon ' + name)
+    return `<svg class="ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[name]}"/></svg>`
+  })
 }
 
 function render(source, route, lang) {
@@ -91,7 +106,7 @@ function render(source, route, lang) {
   <meta property="og:image:alt" content="@npora/request · TypeScript HTTP client">
   <meta name="twitter:card" content="summary_large_image">
 `).childNodes)
-  return { html: serialize(page), path, url }
+  return { html: renderIcons(serialize(page)), path, url }
 }
 
 export async function renderPages(root, output) {

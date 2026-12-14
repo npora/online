@@ -31,6 +31,7 @@ test('all ten real scenarios complete and report actual network activity', async
     expect(await page.locator('#demo-code').innerText()).not.toMatch(/\p{Script=Han}/u)
     await page.getByRole('button', { name: 'Run scenario', exact: false }).click()
     await expect(page.locator('#outcome')).toHaveAttribute('data-outcome', 'passed', { timeout: 30000 })
+    await expect(page.locator(`[data-scenario="${id}"] .scenario-indicator svg`)).toBeVisible()
     const output = await page.locator('#output').innerText()
     if (id === 'schema') expect(output).toContain('SCHEMA_ERROR')
     if (id === 'retry') {
@@ -214,7 +215,8 @@ test('records a real response into a reusable fixture and preserves it across la
   expect(script).toContain('Npora')
   expect(requests).toHaveLength(1)
   await page.locator('#language').selectOption('zh-CN')
-  await expect(page.locator('#fixture-run')).toHaveText('录制一次响应 ↗')
+  await expect(page.locator('#fixture-run')).toHaveText('录制一次响应')
+  await expect(page.locator('#fixture-run svg[aria-hidden=true]')).toBeVisible()
   await expect(page.locator('#fixture-status')).toHaveText('录制成功，脚本已可复制。')
   await expect(page.locator('#fixture-output')).toHaveText(script)
   await page.locator('#language').selectOption('en')

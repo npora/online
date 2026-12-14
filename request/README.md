@@ -6,6 +6,8 @@
 
 英文首页、配置、API 参考、功能页和调试台分别使用 `/`、`/docs/`、`/api/`、`/features/` 和 `/playground/`。简体中文地址统一添加 `/zh-cn` 前缀。构建从同一套路由和翻译生成十份静态 HTML、互相对应的 hreflang、独立 canonical 和 `/sitemap.xml`，分享图为 `/request-card.png`。调试台切换语言保留正在运行的请求，首页切换语言保留录制脚本。调试台可通过 `?scenario=sse` 指定场景，用户点击运行才会发出测试请求。API 文档使用末尾斜杠，控制台请求仍使用原有 `/api/*` 服务地址。
 
+中文入口可直接访问[配置文档](https://request.npora.live/zh-cn/docs/)、[API 参考](https://request.npora.live/zh-cn/api/)、[功能指南](https://request.npora.live/zh-cn/features/)和[在线调试台](https://request.npora.live/zh-cn/playground/)。站点 SVG 调整的构建与检查见[前端维护说明](website/README.md#svg-icons)。请求库版本由候选源码决定，独立于后台模板的 1.1.0 版本。
+
 ## 构建与预览
 
 在 `online-npora` 根目录运行以下命令。第二步使用构建脚本输出的候选检出路径。构建与部署仍使用 `request/pages.sh` 入口，站点通过 `REQUEST_SOURCE_DIR` 打包该检出的库源码。

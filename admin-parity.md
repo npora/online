@@ -8,6 +8,8 @@ Vue 使用 Element Plus，React 使用 Ant Design。两站独立保存浏览器�
 
 ```sh
 node scripts/check-admin.mjs
+# 本机构建启用 PWA 后，验证资源缺失、断网和双标签更新
+node scripts/check-admin-update.mjs
 node scripts/check-admin.mjs --live
 node scripts/check-admin.mjs --live --site react
 ```

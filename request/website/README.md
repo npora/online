@@ -20,6 +20,12 @@ bash request/pages.sh preview .build/request.EXAMPLE
 部署与验收见[展示站说明](../README.md)，接口和绑定见[实现说明](cloudflare.md)。
 官网开发不改变 npm 包版本，也不需要发布 npm。
 
+## SVG icons
+
+[render-pages.mjs](render-pages.mjs) replaces `<!--icon:arrow-->`, `<!--icon:external-->`, `<!--icon:play-->`, `<!--icon:stop-->` and `<!--icon:all-->` with inline SVG during the build. Keep translated text in a separate span so changing the language preserves the icon. [build.mjs](build.mjs) applies the same renderer to the shared 404 page.
+
+[app.js](app.js) draws scenario status icons at runtime. Check the text labels and icons in both languages, run and stop a scenario, then test again with reduced motion enabled.
+
 ## Languages
 
 The English homepage and guides use /, /docs/, /api/ and /features/. The standalone console uses /playground/.

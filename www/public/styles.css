@@ -36,11 +36,12 @@ pre{position:relative;display:flex;align-items:flex-start;justify-content:space-
 pre code{display:block;overflow:auto;line-height:1.75;min-width:0}
 pre button{flex:none;display:flex;align-items:center;gap:6px;color:#bdcaff;font-size:12px;line-height:24px}
 pre button:hover{color:white}
-pre button svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6}
+pre button svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2}
 .btn,.brand,.github,.tools,.actions,.label,.row{display:inline-flex;align-items:center;gap:10px}
 .btn,.btn:hover{border-radius:10px;background:var(--accent);color:white;padding:0 22px;height:48px;font-weight:600;justify-content:center;font-size:15px;box-shadow:0 3px 7px #233ec820,inset 0 1px #ffffff28;text-decoration:none}
 .btn:hover{background:#2442dd;transform:translateY(-2px)}
-.btn span{font-size:18px}
+svg.arrow{width:1em;height:1em;flex:none;vertical-align:-.15em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.btn .arrow{font-size:18px}
 .outline,.outline:hover{background:white;color:var(--ink);box-shadow:0 2px 3px #1d325708;border:1px solid #dce1ed}
 .outline:hover{border-color:#96a8ff}
 .actions{display:flex;flex-wrap:wrap;gap:14px}
@@ -108,7 +109,7 @@ pre button svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width
 .guides{grid-template-columns:repeat(3,1fr);gap:0 36px;margin-top:32px}
 .guides a{display:block;padding:24px 0;border-top:1px solid var(--line);font-weight:400;color:var(--muted);font-size:15px}
 .guides h3{display:flex;justify-content:space-between;font-size:19px;color:var(--ink);margin-bottom:8px}
-.guides span{color:var(--accent)}
+.guides .arrow{align-self:center;color:var(--accent)}
 .guides a:hover{text-decoration:none;border-color:var(--accent)}
 .guides a:hover h3{color:var(--accent)}
 footer .wrap{display:grid;grid-template-columns:2fr repeat(4,1fr);padding-block:52px;gap:28px;font-size:14px}

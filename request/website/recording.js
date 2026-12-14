@@ -10,7 +10,7 @@ export function setupRecordingDemo() {
   let controller, script = '', busy = false, message = 'recording.idle'
   const render = () => {
     run.disabled = busy; copy.disabled = busy || !script
-    run.textContent = t(busy ? 'recording.pending' : 'recording.action')
+    run.querySelector('[data-i18n]').textContent = t(busy ? 'recording.pending' : 'recording.action')
     copy.textContent = t('recording.copy')
     output.textContent = script || t('recording.placeholder')
     status.textContent = t(message)

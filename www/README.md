@@ -11,6 +11,10 @@
 - 直接编辑 HTML 的 `<!-- content -->` 与 `<!-- /content -->` 之间的正文。内页的 `<h2 id="…">` 生成页内目录。标题、描述、导航与页脚集中维护在 [layout.mjs](layout.mjs)，生成器参数表以 `public/create-admin/index.html` 为准。修改后运行 `node layout.mjs` 同步共享布局、元数据、目录、首页参数表和站点地图，提交更新的静态文件。无需在生产环境额外构建。
 - `public/assets/npora-card.png` 使用官网 1200 × 630 首屏截图。更新时在浏览器中启用减少动态效果，Vue 和 React 产品页仍各自使用对应后台预览。
 
+## SVG 与导航
+
+[arrows.svg](public/assets/arrows.svg) 提供 `right` 和 `external` 两个 SVG 符号，用于站内跳转和打开外链。正文复用 `/assets/arrows.svg#right` 或 `#external`，图标跟随链接文字颜色。保留可读的链接文字，装饰图标使用 `aria-hidden="true"`。通过本地 HTTP 预览核对首页、内页和 404 的图标，避免直接打开文件时浏览器限制外部 SVG 引用。
+
 ## 兼容与部署
 
 裸域名跳转至 www，旧 admin 入口指向 Vue，两端的数据库与 API 指南指向 www。官网 Worker 将 `/api` 和 `/api/*` 转发至请求库演示服务。旧版 `/#playground` 自动跳转到[独立调试台](https://request.npora.live/zh-cn/playground/)。先验收 Request 的控制台、网站及状态绑定，再切换官网。保留旧版本及绑定作为回滚来源，切换后校验 QUERY、POST、SSE 与深链接。

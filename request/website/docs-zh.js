@@ -19,7 +19,7 @@ export const zh = new Map(Object.entries({
   'Default telemetry omits sensitive URLs, credentials, headers and payloads.':'默认遥测不会记录敏感 URL、凭证、请求头和请求体。','Ten live playground scenarios cover typed fetch, runtime schema rejection, QUERY bodies, SSE, NDJSON, retry, timeout/breaker, transfer progress, token refresh, concurrency/rate limit, and fixture recording.':'在线控制台涵盖类型化请求、运行时 Schema 拒绝、QUERY 请求体、SSE、NDJSON、重试、超时与熔断、传输进度、令牌刷新、并发/速率限制及 fixture 录制等场景。'
 }))
 for (const [en, value] of Object.entries({
-  'Quick start →':'快速开始 →','Feature and plugin guide →':'功能与插件指南 →','Plugins and workflows →':'插件与工作流 →','Try live scenarios →':'体验在线场景 →','Configuration reference →':'配置说明 →','All configuration options →':'查看全部配置 →','API reference →':'API 参考 →',
+  'Quick start':'快速开始','Feature and plugin guide':'功能与插件指南','Plugins and workflows':'插件与工作流','Try live scenarios':'体验在线场景','Configuration reference':'配置说明','All configuration options':'查看全部配置','API reference':'API 参考',
   'Core options':'核心选项','Request body':'请求体','Cancellation & limits':'取消与限制','Plugin extensions':'插件扩展','Merge rules':'合并规则','HTTP methods':'HTTP 方法','Testing':'测试','Transfers':'文件传输','Observability':'可观测性','Testing and recording':'测试与录制',
   'Option':'选项','Type':'类型','Default':'默认值','Purpose':'用途','Method':'方法','Signature':'签名','Behavior':'行为','Field':'字段',
   'required':'必填','none':'无','disabled':'禁用','detected':'自动检测','HTTP 2xx':'HTTP 2xx','plugin default (`30000`)':'插件默认值（30000）','generated':'自动生成','response directive or disabled':'响应指令或禁用','response directive / off':'响应指令或关闭','exponential 100–1000 ms':'指数退避 100–1000 毫秒','default policy':'默认策略','default':'默认','origin':'请求源',

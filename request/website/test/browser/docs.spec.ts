@@ -9,7 +9,7 @@ for (const route of ['/docs/', '/api/', '/features/']) {
 
     await page.goto('/zh-cn' + route)
     await expect(page.locator('html')).toHaveAttribute('lang', 'zh-CN')
-    await expect(page.getByRole('link', { name: '首页' })).toBeVisible()
+    await expect(page.getByRole('link', { name: '首页', exact: true })).toBeVisible()
     await page.locator('#docs-language').selectOption('en')
     await expect(page.locator('html')).toHaveAttribute('lang', 'en')
     await expect(page.getByRole('link', { name: 'Home', exact: true })).toBeVisible()
@@ -18,7 +18,7 @@ for (const route of ['/docs/', '/api/', '/features/']) {
 
     await page.locator('#docs-language').selectOption('zh-CN')
     await expect(page.locator('html')).toHaveAttribute('lang', 'zh-CN')
-    await expect(page.getByRole('link', { name: '首页' })).toBeVisible()
+    await expect(page.getByRole('link', { name: '首页', exact: true })).toBeVisible()
     await expect(page).toHaveURL('/zh-cn' + route)
     expect(documentNavigations).toBe(3)
   })

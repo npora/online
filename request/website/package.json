@@ -15,6 +15,7 @@
     "@playwright/test": "1.65.0",
     "esbuild": "0.28.2",
     "miniflare": "5.20261207.1",
+    "parse5": "7.3.0",
     "wrangler": "4.172.1"
   }
 }

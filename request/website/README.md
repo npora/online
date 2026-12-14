@@ -22,10 +22,13 @@ bash request/pages.sh preview .build/request.EXAMPLE
 
 ## Languages
 
-The homepage defaults to English. The navigation selector also offers Simplified
-Chinese (`zh-CN`). A manual selection is stored in `localStorage`; when storage
-is blocked, switching still works for the current page. Browser language does
-not override the English default.
+The English homepage and guides use /, /docs/, /api/ and /features/.
+Their Simplified Chinese counterparts use the same paths under /zh-cn/.
+The build generates static HTML, canonical links, language alternatives
+and sitemap.xml from the same routes. The URL determines the language.
+The homepage selector updates the current URL without reloading the playground.
+Docs switch between static pages and preserve the current section.
+Edit docs-zh.js for guide translations.
 
 `translations.js` contains the English and Chinese copy; `i18n.js` applies it to
 the page, accessibility labels, title, description, scenario descriptions and
@@ -57,7 +60,7 @@ is aborted on page exit, and language changes preserve the generated fixture.
 reduced-motion override. The browser suite exercises the ten scenarios, both
 languages, fixture generation and responsive layout.
 
-The branded 404 uses the same English default, language preference and stylesheet.
+The branded 404 uses the same English default, URL-based language and stylesheet.
 Its separate `not-found.js` bundle keeps missing pages independent of console setup.
 
 ## Console updates and page lifecycle

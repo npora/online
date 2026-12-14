@@ -31,8 +31,9 @@
       <a class="brand" href="/"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M8 24V8l16 16V8" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Npora</a>
       <div class="nav-links">
         <a href="#request">请求库</a>
-        <a href="#projects">项目</a>
-        <a href="#start">生成后台</a>
+        <a href="/vue/">Vue</a>
+        <a href="/react/">React</a>
+        <a href="/create-admin/">生成器</a>
         <details class="demo-menu">
           <summary>演示</summary>
           <div class="demo-links">
@@ -49,12 +50,12 @@
     <section class="request-section request-spotlight" id="request" aria-labelledby="request-title">
       <div class="wrap request-layout">
         <div class="request-copy">
-          <span class="request-kicker"><span class="pulse-dot" aria-hidden="true"></span> NPROA / HTTP CLIENT</span>
+          <span class="request-kicker"><span class="pulse-dot" aria-hidden="true"></span> NPORA / HTTP CLIENT</span>
           <h1 id="request-title">让每一次请求，<br><span>都有清晰边界。</span></h1>
           <p><code>@npora/request</code> 是面向浏览器、Node.js 与 Cloudflare Workers 的 TypeScript HTTP 客户端。统一请求与响应处理，让取消、重试、认证续期和流式读取都可控。</p>
           <div class="card-links request-actions">
             <a class="button primary" href="https://request.npora.live/#playground">在线体验 Playground <svg class="external-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3h8v8M13 3 7 9M11 9v4H3V5h4"/></svg></a>
-            <a class="button secondary" href="https://github.com/npora/request/blob/main/docs/api.md">阅读 API 文档 <svg class="external-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3h8v8M13 3 7 9M11 9v4H3V5h4"/></svg></a>
+            <a class="button secondary" href="https://request.npora.live/api/">阅读 API 文档 <svg class="external-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3h8v8M13 3 7 9M11 9v4H3V5h4"/></svg></a>
           </div>
           <div class="request-runtime" aria-label="支持的运行环境"><span>Browser</span><span>Node.js</span><span>Workers</span><span>TypeScript</span></div>
         </div>
@@ -102,11 +103,11 @@ console.log(user.name)</code></pre>
               <div class="preview-media">
                 <picture class="preview-motion">
                   <source media="(prefers-reduced-motion: reduce)" srcset="/assets/vue-demo.png">
-                  <img src="/assets/vue-demo.gif" width="960" height="600" alt="Vue 后台演示预览">
+                  <img loading="lazy" decoding="async" src="/assets/vue-demo.gif" width="960" height="600" alt="Vue 后台演示预览">
                 </picture>
-                <img class="preview-still" src="/assets/vue-demo.png" width="960" height="600" alt="Vue 后台演示截图">
+                <img class="preview-still" loading="lazy" decoding="async" src="/assets/vue-demo.png" width="960" height="600" alt="Vue 后台演示截图">
               </div>
-              <p class="preview-note"><a href="https://vue.npora.live/api-guide/">Go / Node API 接入指南 <svg class="external-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3h8v8M13 3 7 9M11 9v4H3V5h4"/></svg></a></p>
+              <p class="preview-note"><a href="/api-guide/">Go / Node API 接入指南 <svg class="external-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3h8v8M13 3 7 9M11 9v4H3V5h4"/></svg></a></p>
             </article>
             <article class="preview react-preview">
               <header class="preview-header">
@@ -119,11 +120,11 @@ console.log(user.name)</code></pre>
               <div class="preview-media">
                 <picture class="preview-motion">
                   <source media="(prefers-reduced-motion: reduce)" srcset="/assets/react-demo.png">
-                  <img src="/assets/react-demo.gif" width="960" height="600" alt="React 后台演示预览">
+                  <img loading="lazy" decoding="async" src="/assets/react-demo.gif" width="960" height="600" alt="React 后台演示预览">
                 </picture>
-                <img class="preview-still" src="/assets/react-demo.png" width="960" height="600" alt="React 后台演示截图">
+                <img class="preview-still" loading="lazy" decoding="async" src="/assets/react-demo.png" width="960" height="600" alt="React 后台演示截图">
               </div>
-              <p class="preview-note"><a href="https://react.npora.live/api-guide/">Go / Node API 接入指南 <svg class="external-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3h8v8M13 3 7 9M11 9v4H3V5h4"/></svg></a></p>
+              <p class="preview-note"><a href="/api-guide/">Go / Node API 接入指南 <svg class="external-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3h8v8M13 3 7 9M11 9v4H3V5h4"/></svg></a></p>
             </article>
           </div>
           <p class="preview-note">Vue 和 React 在线演示共用超级管理员账号与演示数据。管理操作会影响两个站所有访客看到的内容。</p>
@@ -137,9 +138,9 @@ console.log(user.name)</code></pre>
           <h2 id="start-title">从一个命令，<br>开始你的后台项目。</h2>
           <p>生成器只负责创建 Vue 或 React 纯净模板。演示站、在线 API 与部署配置由线上站点单独维护。</p>
           <div class="card-links">
-            <a href="https://github.com/npora/create-admin#快速开始">查看生成器 README <svg class="external-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3h8v8M13 3 7 9M11 9v4H3V5h4"/></svg></a>
-            <a href="https://vue.npora.live/database/">Vue SQL 指南 <svg class="external-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3h8v8M13 3 7 9M11 9v4H3V5h4"/></svg></a>
-            <a href="https://react.npora.live/database/">React SQL 指南 <svg class="external-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3h8v8M13 3 7 9M11 9v4H3V5h4"/></svg></a>
+            <a href="/create-admin/">生成器使用指南 <svg class="external-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3h8v8M13 3 7 9M11 9v4H3V5h4"/></svg></a>
+            <a href="/database/">MySQL 数据库指南 <svg class="external-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3h8v8M13 3 7 9M11 9v4H3V5h4"/></svg></a>
+            <a href="/api-guide/">API 接入指南 <svg class="external-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3h8v8M13 3 7 9M11 9v4H3V5h4"/></svg></a>
           </div>
         </div>
         <div class="card generator-card">
@@ -173,7 +174,7 @@ console.log(user.name)</code></pre>
             <p>基于 Vue 3、TypeScript 和 Element Plus，包含登录、动态菜单、角色权限及系统管理。</p>
             <div class="card-links">
               <a href="https://vue.npora.live/">在线体验 <svg class="external-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3h8v8M13 3 7 9M11 9v4H3V5h4"/></svg></a>
-              <a href="https://vue.npora.live/api-guide/">Go / Node API <svg class="external-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3h8v8M13 3 7 9M11 9v4H3V5h4"/></svg></a>
+              <a href="/api-guide/">Go / Node API <svg class="external-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3h8v8M13 3 7 9M11 9v4H3V5h4"/></svg></a>
               <a href="https://github.com/npora/admin-template">源码 <svg class="external-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3h8v8M13 3 7 9M11 9v4H3V5h4"/></svg></a>
             </div>
           </article>
@@ -183,7 +184,7 @@ console.log(user.name)</code></pre>
             <p>基于 React、TypeScript 和 Ant Design，沿用 Vue 版的接口和权限约定。在线演示与 Vue 版共用 API、数据库和超级管理员账号。</p>
             <div class="card-links">
               <a href="https://react.npora.live/">在线体验 <svg class="external-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3h8v8M13 3 7 9M11 9v4H3V5h4"/></svg></a>
-              <a href="https://react.npora.live/api-guide/">Go / Node API <svg class="external-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3h8v8M13 3 7 9M11 9v4H3V5h4"/></svg></a>
+              <a href="/api-guide/">Go / Node API <svg class="external-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3h8v8M13 3 7 9M11 9v4H3V5h4"/></svg></a>
               <a href="https://github.com/npora/admin-template-react">源码 <svg class="external-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3h8v8M13 3 7 9M11 9v4H3V5h4"/></svg></a>
             </div>
           </article>
@@ -202,7 +203,7 @@ console.log(user.name)</code></pre>
             <li><strong>账号与安全</strong><br>登录、修改密码、会话管理、个人中心和锁屏，可选 Google Authenticator。</li>
             <li><strong>界面偏好与更新</strong><br>主题、布局、组件尺寸、页签风格、中英文和应用时区；支持 PWA 更新提示，确认后刷新。</li>
           </ul>
-          <a href="https://github.com/npora/admin-template#使用指南">查看 Vue 使用指南 <svg class="external-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3h8v8M13 3 7 9M11 9v4H3V5h4"/></svg></a>
+          <a href="/vue/">查看 Vue 使用指南 <svg class="external-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3h8v8M13 3 7 9M11 9v4H3V5h4"/></svg></a>
         </article>
         <article class="card">
           <h3>React 后台模板 <small>React · Ant Design</small></h3>
@@ -212,7 +213,7 @@ console.log(user.name)</code></pre>
             <li><strong>账号与安全</strong><br>登录、修改密码、会话管理、个人中心和锁屏，可选 Google Authenticator。</li>
             <li><strong>界面偏好与更新</strong><br>主题、布局、组件尺寸、页签风格、中英文和应用时区；支持 PWA 更新提示，确认后刷新。</li>
           </ul>
-          <a href="https://github.com/npora/admin-template-react#开始使用">查看 React 使用指南 <svg class="external-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3h8v8M13 3 7 9M11 9v4H3V5h4"/></svg></a>
+          <a href="/react/">查看 React 使用指南 <svg class="external-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3h8v8M13 3 7 9M11 9v4H3V5h4"/></svg></a>
         </article>
       </div>
     </section>

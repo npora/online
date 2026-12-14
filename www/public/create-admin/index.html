@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>后台项目生成器 · @npora/create-admin | Npora</title>
+  <meta name="description" content="通过 @npora/create-admin 创建 Vue 3 或 React 纯净后台。查看交互命令、自动化创建示例，以及生成后如何安装依赖和配置开发 API。">
+  <meta name="theme-color" content="#111e26">
+  <link rel="canonical" href="https://www.npora.live/create-admin/">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Npora">
+  <meta property="og:title" content="后台项目生成器 | Npora">
+  <meta property="og:description" content="通过 @npora/create-admin 创建 Vue 3 或 React 纯净后台。查看交互命令、自动化创建示例，以及生成后如何安装依赖和配置开发 API。">
+  <meta property="og:url" content="https://www.npora.live/create-admin/">
+  <meta property="og:image" content="https://www.npora.live/assets/admin-dashboard.png">
+  <meta name="twitter:card" content="summary_large_image">
+</head>
+<body class="product">
+  <a class="skip-link" href="#main">跳到正文</a>
+  <header class="header"><nav class="wrap nav" aria-label="主导航">
+    <a class="brand" href="/"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M8 24V8l16 16V8" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Npora</a>
+    <div class="nav-links"><a href="/vue/">Vue</a><a href="/react/">React</a><a href="/create-admin/" aria-current="page">生成器</a><a href="/database/">数据库</a><a href="/api-guide/">API 指南</a></div>
+  </nav></header>
+  <main id="main">
+    <section class="request-section">
+      <div class="wrap request-layout">
+        <div class="request-copy">
+          <span class="request-kicker"><span class="pulse-dot" aria-hidden="true"></span>@npora/create-admin</span>
+          <h1>后台项目生成器</h1>
+          <p>通过 @npora/create-admin 创建 Vue 3 或 React 纯净后台。查看交互命令、自动化创建示例，以及生成后如何安装依赖和配置开发 API。</p>
+          <div class="card-links request-actions"><a class="button primary" href="/#start">查看全部参数</a><a class="button secondary" href="https://github.com/npora/create-admin">GitHub 源码 ↗</a></div>
+        </div>
+        <div class="request-console">
+        <div class="console-header"><span class="console-lights" aria-hidden="true"><i></i><i></i><i></i></span>Terminal</div>
+        <pre><code>npx @npora/create-admin@latest my-admin
+cd my-admin</code></pre>
+        <div class="request-runtime"><span>Vue 3</span><span>React</span><span>TypeScript</span></div>
+      </div>
+      </div>
+    </section>
+    <section class="wrap features">
+      <h2>从命令到本地开发</h2>
+      <div class="cards">
+      <article class="card"><span class="section-kicker">01</span><h3>准备开发环境</h3><p>推荐 Node.js 24.11 或更高版本。CLI 最低要求 22.12，生成后的模板需要 22.18 或更新的 22.x，或 24.11 及以上版本。</p></article>
+      <article class="card"><span class="section-kicker">02</span><h3>选择模板</h3><p>执行创建命令时，<code>my-admin</code> 是新项目目录。按回车选择默认的 Vue，或选择 React。两个模板都包含前端源码、接口文档和 MySQL 脚本。</p></article>
+      <article class="card"><span class="section-kicker">03</span><h3>安装并接入</h3><p>进入新目录，用自己的包管理器安装依赖。按 <code>docs/api.md</code> 对接服务，在 <code>.env.development</code> 设置 <code>VITE_API_URL</code> 后启动开发服务器。</p></article>
+      </div>
+    </section>
+    <section class="start">
+      <div class="wrap generator-layout">
+        <div>
+          <h2>在脚本中指定框架</h2>
+        <p>使用 <code>--yes</code> 跳过提问，用 <code>--framework</code> 指定框架。按需选择一条命令，依赖需要自行安装。</p>
+          <div class="card-links"><a href="/database/">MySQL 数据库指南</a><a href="/api-guide/">API 接入指南</a><a href="/#start">生成器参数</a></div>
+        </div>
+        <pre><code>npx @npora/create-admin@latest vue-admin --yes --framework vue
+
+npx @npora/create-admin@latest react-admin --yes --framework react</code></pre>
+      </div>
+    </section>
+  </main>
+  <footer class="footer"><div class="wrap footer-inner"><a href="/">返回 Npora 官网</a><a href="https://request.npora.live/">Npora Request ↗</a></div></footer>
+</body>
+</html>

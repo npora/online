@@ -1,14 +1,21 @@
 import { messages, copyKeys } from './translations.js'
 
-let language = 'en'
-try {
-  if (localStorage.getItem('npora-language') === 'zh-CN') language = 'zh-CN'
-} catch { /* Storage can be unavailable in private or embedded contexts. */ }
+let language = location.pathname.startsWith('/zh-cn/') ? 'zh-CN' : 'en'
 
 export const getLanguage = () => language
 export function setLanguage(value) {
   language = value === 'zh-CN' ? value : 'en'
-  try { localStorage.setItem('npora-language', language) } catch { /* In-memory switching still works. */ }
+  const prefix = language === 'zh-CN' ? '/zh-cn' : ''
+  for (const link of document.querySelectorAll('a[href^="/"]')) {
+    const href = link.getAttribute('href')
+    link.setAttribute('href', prefix + href.replace(/^\/zh-cn\//, '/'))
+  }
+  // Keep in-flight requests, recordings and the active section when switching.
+  const canonical = document.querySelector('link[rel="canonical"]')
+  if (!canonical) return // 404 page
+  history.replaceState(history.state, '', prefix + '/' + location.search + location.hash)
+  canonical.href = document.querySelector('link[hreflang="' + language + '"]').href
+  document.querySelector('meta[property="og:url"]').content = canonical.href
 }
 export function t(value) {
   return messages[copyKeys[value] ?? textKeys.get(value) ?? value]?.[language] ?? value

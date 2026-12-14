@@ -2,6 +2,10 @@
 
 本站介绍 [`@npora/request`](https://github.com/npora/request) 并提供可运行的请求控制台，线上入口为 [request.npora.live](https://request.npora.live/)，也可从[官网演示导航](https://www.npora.live/)进入。构建使用 [source.env](source.env) 中指定的请求库提交。请求库源码、API 契约和 npm 发布归 [npora/request](https://github.com/npora/request) 管理；本目录负责请求库在线展示源码、锁文件、Functions、状态 Worker、站点验收和 Cloudflare 部署。
 
+## 多语言和搜索入口
+
+英文首页、配置、API 参考和功能页分别使用 `/`、`/docs/`、`/api/` 和 `/features/`。简体中文地址统一添加 `/zh-cn` 前缀。构建从同一套路由和翻译生成八份静态 HTML、互相对应的 hreflang、独立 canonical 和 `/sitemap.xml`，分享图为 `/request-card.png`。首页切换语言保留运行中的请求和已录制的数据。API 文档使用末尾斜杠，控制台请求仍使用原有 `/api/*` 服务地址。
+
 ## 构建与预览
 
 在 `online-npora` 根目录运行以下命令。第二步使用构建脚本输出的候选检出路径。构建与部署仍使用 `request/pages.sh` 入口，站点通过 `REQUEST_SOURCE_DIR` 打包该检出的库源码。

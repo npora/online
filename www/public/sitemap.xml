@@ -1,4 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://www.npora.live/</loc></url>
+  <url><loc>https://www.npora.live/vue/</loc></url>
+  <url><loc>https://www.npora.live/react/</loc></url>
+  <url><loc>https://www.npora.live/create-admin/</loc></url>
+  <url><loc>https://www.npora.live/api-guide/</loc></url>
+  <url><loc>https://www.npora.live/database/</loc></url>
 </urlset>

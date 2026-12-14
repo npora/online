@@ -27,12 +27,16 @@ if [[ "$(git -C "$checkout" rev-parse HEAD)" != "$revision" ]]; then
 fi
 
 if [[ "$site" == vue || "$site" == react ]]; then
-  mkdir -p "$checkout/public/database"
-  cp "$root/shared/database/"* "$checkout/public/database/"
-  printf '/public/database/\n' >> "$checkout/.git/info/exclude"
-  mkdir -p "$checkout/public/api-guide"
-  cp "$root/shared/api-guide/"* "$checkout/public/api-guide/"
-  printf '/public/api-guide/\n' >> "$checkout/.git/info/exclude"
+  # Apply the index policy only to the demo build, before Vite generates compressed assets.
+  node --input-type=module - "$checkout/index.html" <<'JS'
+import { readFileSync, writeFileSync } from 'node:fs'
+const file = process.argv[2]
+const html = readFileSync(file, 'utf8')
+if (!html.includes('<head>') || /<meta[^>]+name=["']robots["']/i.test(html)) {
+  throw new Error('Check the pinned template head before injecting the demo robots policy')
+}
+writeFileSync(file, html.replace('<head>', '<head>\n    <meta name="robots" content="noindex" />'))
+JS
 fi
 
 cd "$checkout"

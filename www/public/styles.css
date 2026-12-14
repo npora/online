@@ -225,3 +225,18 @@ pre { max-width: 100%; overflow: auto; margin: 0; padding: .75rem; border-radius
   .button:hover { transform: translateY(-2px); }
   @keyframes arrive { from { opacity: 0; transform: translateY(.65rem); } to { opacity: 1; transform: translateY(0); } }
 }
+
+.product .nav-links [aria-current] { color: #b6f0cc; text-decoration: underline; }
+.product .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.product .card { overflow-wrap: anywhere; }
+.product .card .section-kicker, .start .section-kicker { color: var(--green); }
+.product .request-kicker { letter-spacing: .06em; }
+.product pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.product .request-section :focus-visible { outline-color: #b6f0cc; }
+@media (max-width: 52rem) {
+  .product .cards { grid-template-columns: 1fr; }
+  .nav { flex-wrap: wrap; padding-block: .75rem; }
+  .nav-links { justify-content: flex-start; }
+  .demo-menu { position: static; }
+  .demo-links { top: 100%; right: 1rem; }
+}

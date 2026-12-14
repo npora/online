@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>React 后台模板 · React · TSX · Ant Design | Npora</title>
+  <meta name="description" content="使用 React、TSX 和 Ant Design 交付管理界面。了解用户管理页的组件组织、权限预览和动态菜单如何接入现有服务。">
+  <meta name="theme-color" content="#111e26">
+  <link rel="canonical" href="https://www.npora.live/react/">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Npora">
+  <meta property="og:title" content="React 后台模板 | Npora">
+  <meta property="og:description" content="使用 React、TSX 和 Ant Design 交付管理界面。了解用户管理页的组件组织、权限预览和动态菜单如何接入现有服务。">
+  <meta property="og:url" content="https://www.npora.live/react/">
+  <meta property="og:image" content="https://www.npora.live/assets/react-demo.png">
+  <meta name="twitter:card" content="summary_large_image">
+</head>
+<body class="product">
+  <a class="skip-link" href="#main">跳到正文</a>
+  <header class="header"><nav class="wrap nav" aria-label="主导航">
+    <a class="brand" href="/"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M8 24V8l16 16V8" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Npora</a>
+    <div class="nav-links"><a href="/vue/">Vue</a><a href="/react/" aria-current="page">React</a><a href="/create-admin/">生成器</a><a href="/database/">数据库</a><a href="/api-guide/">API 指南</a></div>
+  </nav></header>
+  <main id="main">
+    <section class="request-section">
+      <div class="wrap request-layout">
+        <div class="request-copy">
+          <span class="request-kicker"><span class="pulse-dot" aria-hidden="true"></span>React · TSX · Ant Design</span>
+          <h1>React 后台模板</h1>
+          <p>使用 React、TSX 和 Ant Design 交付管理界面。了解用户管理页的组件组织、权限预览和动态菜单如何接入现有服务。</p>
+          <div class="card-links request-actions"><a class="button primary" href="https://react.npora.live/">体验 React 后台 ↗</a><a class="button secondary" href="https://github.com/npora/admin-template-react">GitHub 源码 ↗</a></div>
+        </div>
+        <figure class="preview react-preview"><div class="preview-media"><img src="/assets/react-demo.png" width="960" height="600" alt="React 后台界面预览"></div></figure>
+      </div>
+    </section>
+    <section class="wrap features">
+      <h2>从用户管理页开始扩展</h2>
+      <div class="cards">
+      <article class="card"><span class="section-kicker">01</span><h3>从 TSX 页面入手</h3><p>在 <code>src/views/system/user/index.tsx</code> 查看用户列表如何连接编辑表单和权限预览。扩展业务模块时，可以沿用这里的页面与子组件结构。</p></article>
+      <article class="card"><span class="section-kicker">02</span><h3>复用表单和选项</h3><p>在 <code>UserForm.tsx</code> 中扩展 Ant Design 表单，按接口字段更新类型和校验规则。把独立的选项处理放在 <code>options.ts</code>，便于复用。</p></article>
+      <article class="card"><span class="section-kicker">03</span><h3>接收后端菜单</h3><p>用户列表的组件标识为 <code>system/user/index</code>，列表权限为 <code>system:user:list</code>。用 <code>UserPermissionPreview.tsx</code> 核对授权来源，服务端仍需逐项鉴权。</p></article>
+      </div>
+    </section>
+    <section class="start">
+      <div class="wrap generator-layout">
+        <div>
+          <h2>创建 React 项目</h2>
+        <p>生成后按项目 README 安装依赖，并在 <code>.env.development</code> 配置后端。默认开发服务使用端口 9000，请求通过 <code>/api</code> 转发到 <code>http://localhost:8080</code>。</p>
+          <div class="card-links"><a href="/database/">MySQL 数据库指南</a><a href="/api-guide/">API 接入指南</a><a href="/#start">生成器参数</a></div>
+        </div>
+        <pre><code>npx @npora/create-admin@latest react-admin --yes --framework react</code></pre>
+      </div>
+    </section>
+  </main>
+  <footer class="footer"><div class="wrap footer-inner"><a href="/">返回 Npora 官网</a><a href="https://request.npora.live/">Npora Request ↗</a></div></footer>
+</body>
+</html>

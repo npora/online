@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vue 3 后台模板 · Vue 3 · Element Plus · Pinia | Npora</title>
+  <meta name="description" content="用 Vue 3、Pinia 和 Element Plus 搭建管理后台。从用户表单到角色授权，了解如何扩展 Vue 单文件组件并对接自有 API。">
+  <meta name="theme-color" content="#111e26">
+  <link rel="canonical" href="https://www.npora.live/vue/">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Npora">
+  <meta property="og:title" content="Vue 3 后台模板 | Npora">
+  <meta property="og:description" content="用 Vue 3、Pinia 和 Element Plus 搭建管理后台。从用户表单到角色授权，了解如何扩展 Vue 单文件组件并对接自有 API。">
+  <meta property="og:url" content="https://www.npora.live/vue/">
+  <meta property="og:image" content="https://www.npora.live/assets/vue-demo.png">
+  <meta name="twitter:card" content="summary_large_image">
+</head>
+<body class="product">
+  <a class="skip-link" href="#main">跳到正文</a>
+  <header class="header"><nav class="wrap nav" aria-label="主导航">
+    <a class="brand" href="/"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M8 24V8l16 16V8" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Npora</a>
+    <div class="nav-links"><a href="/vue/" aria-current="page">Vue</a><a href="/react/">React</a><a href="/create-admin/">生成器</a><a href="/database/">数据库</a><a href="/api-guide/">API 指南</a></div>
+  </nav></header>
+  <main id="main">
+    <section class="request-section">
+      <div class="wrap request-layout">
+        <div class="request-copy">
+          <span class="request-kicker"><span class="pulse-dot" aria-hidden="true"></span>Vue 3 · Element Plus · Pinia</span>
+          <h1>Vue 3 后台模板</h1>
+          <p>用 Vue 3、Pinia 和 Element Plus 搭建管理后台。从用户表单到角色授权，了解如何扩展 Vue 单文件组件并对接自有 API。</p>
+          <div class="card-links request-actions"><a class="button primary" href="https://vue.npora.live/">体验 Vue 后台 ↗</a><a class="button secondary" href="https://github.com/npora/admin-template">GitHub 源码 ↗</a></div>
+        </div>
+        <figure class="preview vue-preview"><div class="preview-media"><img src="/assets/vue-demo.png" width="960" height="600" alt="Vue 后台界面预览"></div></figure>
+      </div>
+    </section>
+    <section class="wrap features">
+      <h2>从用户管理页开始扩展</h2>
+      <div class="cards">
+      <article class="card"><span class="section-kicker">01</span><h3>先看用户列表</h3><p>打开 <code>src/views/system/user/index.vue</code>，从用户列表进入编辑弹窗。要加一个资料字段，先核对接口类型，再同步调整列表列和表单校验。</p></article>
+      <article class="card"><span class="section-kicker">02</span><h3>拆分弹窗和数据逻辑</h3><p><code>UserFormDialog.vue</code> 负责表单交互，<code>useUserDialogData.ts</code> 处理弹窗数据。可沿用这种组合式函数写法，避免让页面同时管理所有异步状态。</p></article>
+      <article class="card"><span class="section-kicker">03</span><h3>检查用户权限</h3><p>打开权限预览弹窗，对照用户的角色、菜单和按钮权限。新增页面时，把组件标识加入本地白名单，并让后端校验每次操作。</p></article>
+      </div>
+    </section>
+    <section class="start">
+      <div class="wrap generator-layout">
+        <div>
+          <h2>创建 Vue 项目</h2>
+        <p>生成后按项目 README 安装依赖，并在 <code>.env.development</code> 配置后端。默认开发服务使用端口 8000，请求通过 <code>/api</code> 转发到 <code>http://localhost:8080</code>。</p>
+          <div class="card-links"><a href="/database/">MySQL 数据库指南</a><a href="/api-guide/">API 接入指南</a><a href="/#start">生成器参数</a></div>
+        </div>
+        <pre><code>npx @npora/create-admin@latest vue-admin --yes --framework vue</code></pre>
+      </div>
+    </section>
+  </main>
+  <footer class="footer"><div class="wrap footer-inner"><a href="/">返回 Npora 官网</a><a href="https://request.npora.live/">Npora Request ↗</a></div></footer>
+</body>
+</html>

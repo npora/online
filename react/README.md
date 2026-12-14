@@ -1,7 +1,9 @@
 # React 后台演示
 
-React 后台在线演示入口为 [react.npora.live](https://react.npora.live/)，也可从[官网演示导航](https://www.npora.live/)进入。Go / Node 后端接入指南在 [react.npora.live/api-guide/](https://react.npora.live/api-guide/)。`source.env` 固定演示使用的 [React 模板源码](https://github.com/npora/admin-template-react)完整提交。
+React 后台在线演示入口为 [react.npora.live](https://react.npora.live/)，也可从[官网演示导航](https://www.npora.live/)进入。Go / Node 后端接入指南在 [www.npora.live/api-guide/](https://www.npora.live/api-guide/)。`source.env` 固定演示使用的 [React 模板源码](https://github.com/npora/admin-template-react)完整提交。
 模板仓库维护应用、业务接口契约、MySQL 脚本和依赖锁；本目录维护线上演示版本引用、React 前端配置、预览验收和 Cloudflare 部署。线上构建启用演示登录提示；Vue 与 React 演示共用同一个 API Worker 和 D1 数据库。
+
+构建脚本仅在演示候选的 HTML 中加入 `noindex`，登录页及后台深链接均使用该入口。Worker 将原 `/database/` 和 `/api-guide/` 页面及无尾斜杠、`.html`、`/index.html` 入口以 301 直接跳转至官网的[数据库指南](https://www.npora.live/database/)和 [API 指南](https://www.npora.live/api-guide/)，保留查询参数。静态预览不执行 Worker 重定向。
 
 ## 构建和预览
 
@@ -12,7 +14,7 @@ bash scripts/build-site.sh react
 node --test react/worker.test.mjs
 ```
 
-生产静态文件位于候选源码目录的 `dist/`，其中共用 API 指南输出到 `dist/api-guide/`。只预览静态界面时，
+生产静态文件位于候选源码目录的 `dist/`。只预览静态界面时，
 在候选源码目录运行 `npm run preview`。登录和管理操作使用线上共享演示 API 与数据库，修改会影响两个演示站的访客可见数据。
 
 ## Cloudflare 接入

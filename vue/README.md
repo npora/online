@@ -1,6 +1,8 @@
 # Vue 后台演示
 
-线上演示入口为 [vue.npora.live](https://vue.npora.live)，也可从[官网](https://www.npora.live/)的“演示”菜单进入。Go / Node 后端接入指南在 [vue.npora.live/api-guide/](https://vue.npora.live/api-guide/)。`source.env` 固定演示所用的 [Vue 模板源码](https://github.com/npora/admin-template)提交。模板仓库保留纯净后台模板；本目录负责候选构建、Cloudflare Worker、同源 API 绑定和演示数据清理。
+线上演示入口为 [vue.npora.live](https://vue.npora.live)，也可从[官网](https://www.npora.live/)的“演示”菜单进入。Go / Node 后端接入指南在 [www.npora.live/api-guide/](https://www.npora.live/api-guide/)。`source.env` 固定演示所用的 [Vue 模板源码](https://github.com/npora/admin-template)提交。模板仓库保留纯净后台模板；本目录负责候选构建、Cloudflare Worker、同源 API 绑定和演示数据清理。
+
+构建脚本仅在演示候选的 HTML 中加入 `noindex`，登录页及后台深链接均使用该入口。Worker 将原 `/database/` 和 `/api-guide/` 页面及无尾斜杠、`.html`、`/index.html` 入口以 301 直接跳转至官网的[数据库指南](https://www.npora.live/database/)和 [API 指南](https://www.npora.live/api-guide/)，保留查询参数。静态预览不执行 Worker 重定向。
 
 ## 构建候选版本
 
@@ -10,11 +12,11 @@
 bash scripts/build-site.sh vue
 ```
 
-脚本按 `source.env` 检出固定提交，在隔离目录安装锁文件依赖，设置演示使用的 `/api` 前缀并运行模板的标准 Vite `build`。数据库文档和共用 API 指南分别复制到 `public/database`、`public/api-guide`，之后运行 Vue 演示清理逻辑的本地回归。输出中的候选目录可传给部署脚本；`admin-template` 不需要也不应提供 Cloudflare 专用构建脚本。
+脚本按 `source.env` 检出固定提交，在隔离目录安装锁文件依赖，设置演示使用的 `/api` 前缀并运行模板的标准 Vite `build`。之后运行 Vue 演示清理逻辑的本地回归。输出中的候选目录可传给部署脚本；`admin-template` 不需要也不应提供 Cloudflare 专用构建脚本。
 
 ## Cloudflare 预览与部署
 
-`wrangler.jsonc` 和 `worker.mjs` 是前端部署入口。Worker 将 `/api` 和 `/api/*` 转发到 `API` 服务绑定，其他请求由静态资产处理并支持 SPA 深链接。Vue 与 React 共用 `npora-online-vue-api` Worker 和 `npora-online-vue-data` D1；这套演示数据独立于 request 等其他演示服务，不再依赖 `npora-admin-api-test`。`admin-demo` 前端 Worker 绑定公开自定义域 `vue.npora.live`。
+`wrangler.jsonc` 和 `worker.mjs` 是前端部署入口。Worker 将 `/api` 和 `/api/*` 转发到 `API` 服务绑定，除指南重定向外，其他请求由静态资产处理并支持 SPA 深链接。Vue 与 React 共用 `npora-online-vue-api` Worker 和 `npora-online-vue-data` D1；这套演示数据独立于 request 等其他演示服务，不再依赖 `npora-admin-api-test`。`admin-demo` 前端 Worker 绑定公开自定义域 `vue.npora.live`。
 
 Vue/React 演示 API 的 Cloudflare Worker 实现及 D1 编号迁移统一维护在 [`../api/cloudflare/`](../api/cloudflare/)。两个前端共用 `npora-online-vue-api` Worker 和 `npora-online-vue-data` D1；React 前端通过服务绑定调用同一个 API。D1 迁移与 Vue/React 模板的 MySQL SQL 是不同数据库版本，不能互相执行。
 

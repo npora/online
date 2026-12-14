@@ -4,6 +4,11 @@ const forwardedHeaders = ['accept', 'authorization', 'content-type', 'cf-connect
 export default {
   async fetch(request, env) {
     const url = new URL(request.url)
+    const guide = /^\/(database|api-guide)(?:\/index\.html|\.html|\/)?$/.exec(url.pathname)
+    if (guide && (request.method === 'GET' || request.method === 'HEAD')) {
+      return Response.redirect(`https://www.npora.live/${guide[1]}/${url.search}`, 301)
+    }
+
     if (url.pathname !== apiPrefix && !url.pathname.startsWith(`${apiPrefix}/`)) {
       return env.ASSETS.fetch(request)
     }

@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#f7f8fa"><meta name="description" content="Client methods, request and response API, adapters, interceptors and typed errors in @npora/request."><link rel="canonical" href="https://request.npora.live/api/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/docs.css"><script type="module" src="/docs.js"></script><title>API reference · Npora Request</title></head>
 <body><!--header-->
-<main class="docs-shell wrap"><section class="docs-hero"><div class="eyebrow"><span class="dot"></span> REFERENCE / API</div><h1 data-en="A small, explicit API from call to response." data-zh="从发起请求到读取响应，一套清楚的 API。">A small, explicit API from call to response.</h1><p data-en="The client keeps native Fetch concepts visible while adding typed methods, validation, lifecycle hooks and consistent errors. Use data-first calls for everyday work, or complete-response methods when status and headers matter." data-zh="客户端保留原生 Fetch 的心智模型，同时提供类型化方法、数据校验、生命周期钩子和统一错误。日常使用 data-first 方法；需要状态码和响应头时使用完整响应方法。">The client keeps native Fetch concepts visible while adding typed methods, validation, lifecycle hooks and consistent errors. Use data-first calls for everyday work, or complete-response methods when status and headers matter.</p><div class="docs-actions"><a href="/docs/">Configuration reference<!--icon:arrow--></a><a href="/features/">Plugins and workflows<!--icon:arrow--></a><a href="/#quickstart">Quick start<!--icon:arrow--></a></div></section>
-<div class="docs-grid"><aside class="docs-sidebar"><strong>On this page</strong><a href="#client">Client</a><a href="#methods">HTTP methods</a><a href="#response">Response APIs</a><a href="#hooks">Interceptors and adapters</a><a href="#errors">Errors</a><a href="#testing">Testing</a></aside><div class="docs-content">
+<main class="docs-shell wrap"><section class="docs-hero"><div class="eyebrow"><span class="dot"></span> REFERENCE / API</div><h1 data-en="A small, explicit API from call to response." data-zh="从发起请求到读取响应，一套清楚的 API。">A small, explicit API from call to response.</h1><p data-en="The client keeps native Fetch concepts visible while adding typed methods, validation, lifecycle hooks and consistent errors. Use data-first calls for everyday work, or complete-response methods when status and headers matter." data-zh="客户端保留原生 Fetch 的心智模型，同时提供类型化方法、数据校验、生命周期钩子和统一错误。日常使用 data-first 方法；需要状态码和响应头时使用完整响应方法。">The client keeps native Fetch concepts visible while adding typed methods, validation, lifecycle hooks and consistent errors. Use data-first calls for everyday work, or complete-response methods when status and headers matter.</p><div class="docs-actions"><a href="/docs/">Configuration reference<!--icon:arrow--></a><a href="/features/">Plugins and workflows<!--icon:arrow--></a><a href="/#quickstart">Quick start<!--icon:arrow--></a><a href="/migration/axios/"><span data-i18n="guide.axios">Migrate from Axios</span><!--icon:arrow--></a><a href="/streaming/"><span data-i18n="guide.stream">Streaming guide</span><!--icon:arrow--></a></div></section>
+<div class="docs-grid"><aside class="docs-sidebar"><strong>On this page</strong><a href="#client">Client</a><a href="#methods">HTTP methods</a><a href="#response">Response APIs</a><a href="#hooks">Interceptors and adapters</a><a href="#errors">Errors</a><a href="#testing">Testing</a><a href="#lite" data-zh="2.0 · Lite">2.0 · Lite</a><a href="#openapi" data-zh="2.0 · OpenAPI">2.0 · OpenAPI</a><a href="#pagination" data-zh="2.0 · 分页">2.0 · Pagination</a></aside><div class="docs-content">
 <section class="docs-card" id="client"><h2>Client lifecycle</h2><h3>createClient(options?)</h3><p>Create an isolated client with shared defaults such as <code>baseURL</code>, timeout and headers. It returns methods for requests, response metadata, interceptors, plugin registration and extension.</p><pre class="docs-code">const api = createClient({ baseURL: '/api', timeout: 5000 })
 const user = await api.get&lt;User&gt;('/user')</pre><h3>client.extend(options)</h3><p>Create a child client with merged defaults and its own interceptor and plugin lifecycle. Adapter is inherited unless replaced. Use this for a scoped API, such as an admin path with additional headers.</p><h3>client.use(plugin)</h3><p>Install an optional lifecycle plugin. It returns the client for composition. Feature configuration remains under the request's <code>extensions</code> namespace.</p></section>
 <section class="docs-card" id="methods"><h2>Request methods</h2><div class="docs-table-wrap"><table class="docs-table"><thead><tr><th>Method</th><th>Signature</th><th>Behavior</th></tr></thead><tbody><tr><td>request</td><td>request&lt;T&gt;(config)</td><td>Send a request described by url/method/config and return parsed data as T.</td></tr><tr><td>get</td><td>get&lt;T&gt;(url, config?)</td><td>GET request with optional query and response settings.</td></tr><tr><td>post</td><td>post&lt;T&gt;(url, body?, config?)</td><td>POST with JSON, form or raw body.</td></tr><tr><td>put</td><td>put&lt;T&gt;(url, body?, config?)</td><td>PUT replacement or update request.</td></tr><tr><td>patch</td><td>patch&lt;T&gt;(url, body?, config?)</td><td>PATCH partial update.</td></tr><tr><td>delete</td><td>delete&lt;T&gt;(url, config?)</td><td>DELETE request.</td></tr><tr><td>head</td><td>head&lt;T&gt;(url, config?)</td><td>HEAD metadata request; response body is not available.</td></tr><tr><td>options</td><td>options&lt;T&gt;(url, config?)</td><td>OPTIONS capability request.</td></tr><tr><td>query</td><td>query&lt;T&gt;(url, body?, config?)</td><td>Use the HTTP QUERY method for content-bearing queries. The server and gateways must support it.</td></tr></tbody></table></div><p>Each data-first method returns parsed data. <code>requestResponse()</code> and method variants ending in <code>Response</code> return the full result envelope.</p></section>
@@ -13,4 +13,55 @@ const user = await api.get&lt;User&gt;('/user')</pre><h3>client.extend(options)<
 mock.onMethod('GET', '/users/1').replyOnce(200, { id: 1, name: 'Ada' })
 const api = createClient({ adapter: mock })
 const user = await api.get&lt;User&gt;('/users/1')</pre></section>
+<section class="docs-card" id="lite">
+  <h2 data-zh="2.0 · Lite">2.0 · Lite</h2>
+  <p class="docs-note" data-zh="以下三个示例需要 2.0 或更高版本。">These three examples require version 2.0 or later.</p>
+  <p data-zh="requestJSON 通过原生 Fetch 发起一次请求。浏览器可以使用相对地址，Node.js 需要完整 URL。默认方法为 GET，写入时指定 method 和 json。">requestJSON makes a single native Fetch call. Use a relative URL in a browser or an absolute URL in Node.js. GET is the default. Supply method and json for writes.</p>
+  <pre class="docs-code">import { requestJSON } from '@npora/request/lite'
+
+const user = await requestJSON&lt;{ name: string }&gt;('/api/me', {
+  timeout: 5000,
+  maxResponseSize: 65536
+})
+console.log(user?.name)</pre>
+  <p data-zh="timeout 单位为毫秒，0 表示禁用。maxResponseSize 限制解码后的字节数。成功响应体为空时返回 undefined，HTTP 错误保留状态码并丢弃响应体。泛型不校验实际数据。Lite 没有 baseURL 默认值、插件、重试或凭证刷新。">timeout uses milliseconds and zero disables it. maxResponseSize limits decoded bytes. Empty success bodies return undefined. HTTP errors retain the status and discard the body. Generics provide no runtime validation. Lite has no baseURL defaults, plugins, retries or token refresh.</p>
+  <div class="docs-tabs"><a href="/docs/#v2" data-zh="对比各入口">Compare entry points</a></div>
+</section>
+<section class="docs-card" id="openapi">
+  <h2 data-zh="2.0 · OpenAPI">2.0 · OpenAPI</h2>
+  <p data-zh="使用 openapi-typescript 生成 api-types.d.ts 并导入 paths 类型。下例假设用户 ID 为数字，成功时返回包含 name 的 JSON 对象。">Generate api-types.d.ts with openapi-typescript and import the paths type. This example assumes a numeric user ID and a JSON success object with a name.</p>
+  <pre class="docs-code">import { createOpenAPIClient } from '@npora/request/openapi'
+import type { paths } from './api-types'
+
+const api = createOpenAPIClient&lt;paths&gt;({ baseURL: '/api' })
+const params = { path: { id: 1001 } }
+const user = await api.get('/users/{id}', { params })
+const created = await api.post('/users', { body: { name: user.name } })</pre>
+  <p data-zh="params.path 接收未编码的标量，params.query 使用核心查询编码，params.header 可覆盖同名请求头。body 按 JSON 发送。传入 { client: existingClient } 可复用插件和拦截器。需要校验实际数据时，为数据方法指定 schema。">Pass unencoded scalars in params.path. params.query uses core query encoding. params.header overrides matching request headers. body is sent as JSON. Pass { client: existingClient } to reuse plugins and interceptors. Supply schema on data methods for runtime validation.</p>
+  <p data-zh="数据方法遇到 HTTP 错误时抛出异常。用 api.response.get() 检查最终状态码和响应数据，错误响应体可能为 undefined。传输、取消和解析失败仍会抛出。显式 params.cookie 不受支持，浏览器请使用 Fetch 凭证选项。多部分表单、二进制和流式请求请使用 core。">Data methods reject HTTP failures. Use api.response.get() to inspect the final status and data. Error data may be undefined. Transport, cancellation and parsing failures still reject. Explicit params.cookie is unsupported. Use Fetch credentials in browsers and core for multipart, binary or streaming requests.</p>
+</section>
+<section class="docs-card" id="pagination">
+  <h2 data-zh="2.0 · 按需分页">2.0 · Pull-based pagination</h2>
+  <p data-zh="每次迭代按需发起一个 GET 请求，提前 break 不会预取下一页。下面以 cursor 和 limit 为查询键，第一次请求省略游标。">Each pull issues one GET. A break stops before the next fetch. This example uses cursor and limit as query keys and omits the initial cursor.</p>
+  <pre class="docs-code">import { createClient } from '@npora/request/core'
+import { paginate } from '@npora/request/pagination'
+
+type Page = { rows: string[], nextCursor: string | null }
+const api = createClient({ baseURL: '/api' })
+const controller = new AbortController()
+const batches = paginate&lt;Page, string, string[]&gt;(api, '/events', {
+  initialPage: null,
+  pageParam: 'cursor',
+  pageSizeParam: 'limit',
+  pageSize: 50,
+  maxPages: 20,
+  signal: controller.signal,
+  request: { query: { active: true }, totalTimeout: 5000 },
+  getNextPage: page =&gt; page.nextCursor,
+  getItems: page =&gt; page.rows
+})
+for await (const rows of batches) console.log(rows.length)</pre>
+  <p data-zh="默认从第 1 页开始，使用 page 和 pageSize，未指定时省略每页条数。maxPages 默认 1000，达到上限正常结束。getNextPage 返回 null 或 undefined 即停止，0 和空字符串是有效游标。重复游标会在再次请求前触发 CONFIG_ERROR。">Defaults start at page 1 with page and pageSize keys. Page size is omitted unless set. maxPages defaults to 1000 and stops normally at the limit. Return null or undefined from getNextPage to stop. Zero and empty strings are valid. A repeated token triggers CONFIG_ERROR before another fetch.</p>
+  <p data-zh="两个回调均为同步函数，接收原始页和从零开始的索引。getItems 每次产出一个值，省略时产出整页。调用 controller.abort() 可取消请求，暂停的迭代器会在恢复时检查取消状态。">Both callbacks are synchronous and receive the original page and zero-based index. getItems yields one value per page and defaults to the page itself. Call controller.abort() to cancel. A paused iterator checks cancellation on resume.</p>
+</section>
 </div></div></main><!--footer--></body></html>

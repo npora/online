@@ -28,7 +28,7 @@ bash request/pages.sh preview .build/request.EXAMPLE
 
 ## Languages
 
-The English homepage and guides use /, /docs/, /api/ and /features/. The standalone console uses /playground/.
+The English homepage and guides use /, /docs/, /api/, /features/, /migration/axios/ and /streaming/. The standalone console uses /playground/.
 Their Simplified Chinese counterparts use the same paths under /zh-cn/.
 The build generates static HTML, canonical links, language alternatives
 and sitemap.xml from the same routes. The URL determines the language.
@@ -79,3 +79,7 @@ announcements. Changing languages or scenarios still renders the current result.
 Leaving the page cancels both the active request and the remaining batch queue.
 The browser suite covers this cancellation and verifies that waiting for a
 response advances the clock without changing the rest of the console DOM.
+
+## Comparison snapshot
+
+The homepage renders [three run medians](benchmark-90f58a4.json) at build time. The JSON download shares the same file across languages. Preserve the measured commit, package and build hashes when updating the pinned playground. The benchmark and playground can refer to different builds. Reproduce with the [matrix fixture](https://github.com/npora/request/tree/90f58a48b557664705f3ce6acc29952808040162/benchmark/matrix). Keep archived results linked from the feature guide.

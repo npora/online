@@ -29,6 +29,14 @@ async function verifySite(site, isPrimary) {
       assert.match(consoleHtml, /\bid="scenarios"/)
       assert.ok(consoleHtml.includes('https://request.npora.live' + path))
     }
+    for (const path of ['/migration/axios/', '/streaming/']) {
+      for (const prefix of ['', '/zh-cn']) {
+        const route = prefix + path
+        const guide = await (await read(route)).text()
+        assert.ok(guide.includes('rel="canonical" href="https://request.npora.live' + route + '"'))
+        assert.ok(guide.includes('class="docs-code"'))
+      }
+    }
     const { version } = await (await read('/build.json')).json()
     assert.equal(version, expectedVersion, 'Unexpected library build version')
   }

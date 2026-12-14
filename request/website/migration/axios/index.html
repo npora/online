@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f8fa">
+  <meta name="description" content="Migrate Axios calls to Npora Request with side-by-side examples for JSON, headers, errors, interceptors and cancellation in Vue and React.">
+  <link rel="canonical" href="https://request.npora.live/migration/axios/">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/docs.css">
+  <script type="module" src="/docs.js"></script>
+  <title>Migrate from Axios · Npora Request</title>
+</head>
+<body><!--header-->
+<main class="docs-shell wrap">
+  <section class="docs-hero">
+    <div class="eyebrow"><span class="dot"></span> <span data-zh="迁移指南 / AXIOS">MIGRATION / AXIOS</span></div>
+    <h1 data-zh="从 Axios 迁移到 Npora Request">Migrate from Axios</h1>
+    <p data-zh="先选一个接口，保持页面收到的数据结构不变。对照两次请求的 URL、请求体和错误处理，再逐步替换其余接口。">Start with one endpoint and keep the data shape your UI expects. Compare URLs, payloads and error handling before moving the next call.</p>
+    <div class="docs-actions">
+      <a href="/playground/?scenario=get"><span data-zh="运行 GET 示例">Try a GET request</span><!--icon:arrow--></a>
+      <a href="/docs/#core"><span data-zh="查看配置项">Explore configuration</span><!--icon:arrow--></a>
+      <a href="/streaming/"><span data-zh="流式请求">Streaming guide</span><!--icon:arrow--></a>
+    </div>
+  </section>
+  <div class="docs-grid">
+    <aside class="docs-sidebar">
+      <strong>On this page</strong>
+      <a href="#first" data-zh="请求对照">First request</a>
+      <a href="#options" data-zh="配置映射">Option mapping</a>
+      <a href="#hooks" data-zh="拦截器">Interceptors</a>
+      <a href="#errors" data-zh="错误与超时">Errors and timeouts</a>
+      <a href="#vue">Vue 3</a><a href="#react">React</a>
+    </aside>
+    <div class="docs-content">
+      <section class="docs-card" id="first">
+        <h2 data-zh="同一组请求，两种写法">The same two requests</h2>
+        <p data-zh="在浏览器项目中安装 npm i @npora/request。下面假设同源的 /api/users 提供查询与创建接口。">Run npm i @npora/request in your browser project. These examples assume a same-origin /api/users endpoint that lists and creates users.</p>
+        <div class="docs-pair">
+          <div><h3>Axios</h3><pre class="docs-code">import axios from 'axios'
+
+const api = axios.create({
+  baseURL: '/api',
+  timeout: 5000
+})
+const { data: users } = await api.get('/users', {
+  params: { page: 1 }
+})
+const { data: user } = await api.post('/users', {
+  name: 'Ada'
+})</pre></div>
+          <div><h3>Npora Request</h3><pre class="docs-code">import { createClient } from '@npora/request/core'
+
+const api = createClient({
+  baseURL: '/api',
+  timeout: 5000
+})
+const users = await api.get('/users', {
+  query: { page: 1 }
+})
+const user = await api.post('/users', {
+  json: { name: 'Ada' }
+})</pre></div>
+        </div>
+        <p class="docs-note" data-zh="普通方法直接返回解析结果。若后端响应本身含有 data 字段，仍需按业务协议解包。要读取状态码或响应头，请使用 getResponse()。">Ordinary methods return the parsed body. If your server wraps data in its own envelope, unwrap it separately. Use getResponse() for status and headers.</p>
+      </section>
+      <section class="docs-card" id="options">
+        <h2 data-zh="逐项替换配置">Map options explicitly</h2>
+        <div class="docs-table-wrap"><table class="docs-table">
+          <thead><tr><th>Axios</th><th>Npora Request</th></tr></thead>
+          <tbody>
+            <tr><td>params</td><td data-zh="扁平对象使用 query。重复键或有序参数使用 searchParams，两者互斥。">Use query for flat objects or searchParams for ordered and repeated keys. Pick one.</td></tr>
+            <tr><td>paramsSerializer</td><td data-zh="使用 querySerializer，核对数组和空值的最终编码。">Use querySerializer and check the resulting URL for arrays and empty values.</td></tr>
+            <tr><td>data</td><td data-zh="根据编码选择 json、form、formData 或 body 中的一项。上传表单时由浏览器设置 multipart 边界。">Choose json, form, formData or body. Let the browser set the multipart boundary.</td></tr>
+            <tr><td>withCredentials: true</td><td>fetchOptions: { credentials: 'include' }</td></tr>
+            <tr><td>response.headers['x-id']</td><td>response.headers.get('x-id')</td></tr>
+            <tr><td>CancelToken</td><td data-zh="传入 AbortController 的 signal，取消时调用 abort()。">Pass an AbortController signal and call abort() to cancel.</td></tr>
+          </tbody>
+        </table></div>
+        <div class="docs-tabs"><a href="/playground/?scenario=transfer" data-zh="查看上传下载进度">Try upload and download progress</a></div>
+      </section>
+      <section class="docs-card" id="hooks">
+        <h2 data-zh="分开处理请求、响应和错误">Separate requests, responses and errors</h2>
+        <p data-zh="每次 use() 注册一个函数。优先级高的先执行，同级按注册顺序执行。响应拦截器需返回完整响应，错误拦截器返回错误，恢复逻辑放在调用方的 catch 中。">Register one function per use(). Higher priorities run first, then registration order. Return the full response from a response interceptor and the error from an error interceptor. Recover in the caller’s catch block.</p>
+        <pre class="docs-code">api.interceptors.request.use(config =&gt; {
+  const headers = new Headers(config.headers)
+  headers.set('x-app', 'dashboard')
+  return { ...config, headers }
+})
+api.interceptors.response.use(response =&gt; {
+  console.log(response.status)
+  return response
+})</pre>
+        <p data-zh="extend() 继承配置和适配器。派生客户端需要单独安装拦截器和插件。服务端渲染时按请求隔离用户凭证。">extend() inherits configuration and the adapter. Register plugins and interceptors on each derived client. In SSR, isolate credentials per request.</p>
+        <div class="docs-tabs"><a href="/playground/?scenario=auth" data-zh="观察并发刷新">Inspect concurrent token refresh</a><a href="/features/#retry" data-zh="重试规则">Retry rules</a></div>
+      </section>
+      <section class="docs-card" id="errors">
+        <h2 data-zh="区分超时、取消和 HTTP 错误">Distinguish timeouts, cancellation and HTTP errors</h2>
+        <p data-zh="timeout 限制单次传输，totalTimeout 覆盖整个生命周期，包括重试、等待和解析。单位为毫秒。先用 isRequestError 缩小类型，再读取 code、status 和 data。">timeout limits each transport attempt. totalTimeout covers the lifecycle including retry waits and parsing. Both use milliseconds. Narrow with isRequestError before accessing code, status and data.</p>
+        <pre class="docs-code">import { isRequestError } from '@npora/request/core'
+
+async function loadUser(signal: AbortSignal) {
+  try {
+    return await api.get('/user', { signal, totalTimeout: 12000 })
+  } catch (error) {
+    if (!isRequestError(error)) throw error
+    if (error.code === 'ABORT_ERROR') return
+    if (error.code === 'HTTP_ERROR') console.warn(error.status)
+    throw error
+  }
+}</pre>
+      </section>
+      <section class="docs-card" id="vue">
+        <h2 data-zh="Vue 3 组件卸载时取消请求">Cancel on Vue 3 unmount</h2>
+        <p data-zh="下面两个组件示例共用上面的 api。假设 /api/user 返回含 name 的对象。组件卸载后忽略旧请求的结果与错误。">Both component examples reuse api above. Assume /api/user returns an object with a name. Ignore late results and errors after unmount.</p>
+        <pre class="docs-code">import { onMounted, onUnmounted, ref } from 'vue'
+
+const name = ref('')
+const controller = new AbortController()
+const { signal } = controller
+onMounted(async () =&gt; {
+  try {
+    const user = await api.get&lt;{ name: string }&gt;('/user', { signal })
+    if (!signal.aborted) name.value = user.name
+  } catch (error) {
+    if (!signal.aborted) console.error(error)
+  }
+})
+onUnmounted(() =&gt; controller.abort())</pre>
+      </section>
+      <section class="docs-card" id="react">
+        <h2 data-zh="React 在 Effect 清理时取消请求">Cancel during React effect cleanup</h2>
+        <p data-zh="每次 Effect 启动都创建新的控制器，避免重用已取消的 signal。这里的 api 是在组件外创建的稳定客户端。">Create a fresh controller on each effect run to avoid reusing an aborted signal. Keep api stable outside the component.</p>
+        <pre class="docs-code">import { useEffect, useState } from 'react'
+
+export function useUserName() {
+  const [name, setName] = useState('')
+  useEffect(() =&gt; {
+    const controller = new AbortController()
+    const { signal } = controller
+    api.get&lt;{ name: string }&gt;('/user', { signal })
+      .then(user =&gt; { if (!signal.aborted) setName(user.name) })
+      .catch(error =&gt; { if (!signal.aborted) console.error(error) })
+    return () =&gt; controller.abort()
+  }, [])
+  return name
+}</pre>
+      </section>
+    </div>
+  </div>
+</main><!--footer--></body>
+</html>

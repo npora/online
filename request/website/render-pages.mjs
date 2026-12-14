@@ -5,6 +5,8 @@ import { zh } from './docs-zh.js'
 
 const origin = 'https://request.npora.live'
 const routes = {
+  '/migration/axios/': ['从 Axios 迁移 · Npora Request', '对照 Axios 与 Npora Request 的查询参数、JSON 请求、响应头、拦截器和异常处理，学习 Vue 与 React 组件卸载时如何取消请求。'],
+  '/streaming/': ['SSE 与 NDJSON 流式请求 · Npora Request', '通过实时演示学习 SSE 和 NDJSON 增量读取、事件 ID 续传、超时设置与主动取消。'],
   '/': [messages.copy1['zh-CN'], messages.copy0['zh-CN']],
   '/playground/': [messages['lab.page']['zh-CN'], messages['lab.description']['zh-CN']],
   '/docs/': ['请求配置指南 · Npora Request', '了解 @npora/request 的客户端默认值、请求体、取消、响应处理和插件配置。'],
@@ -36,6 +38,7 @@ function header(route, interactive) {
 }
 
 const paths = {
+  download: 'M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5',
   arrow: 'M4 12h16m-7-7 7 7-7 7',
   external: 'M6 18 18 6M7 6h11v11',
   play: 'M6 4v16l13-8Z',
@@ -72,7 +75,7 @@ function render(source, route, lang) {
       summary = attr('content').value
     }
     if (chinese) {
-      if (node.tagName === 'a' && attr('href')?.value.startsWith('/')) attr('href').value = '/zh-cn' + attr('href').value
+      if (node.tagName === 'a' && !attr('download') && attr('href')?.value.startsWith('/')) attr('href').value = '/zh-cn' + attr('href').value
       if (node.tagName === 'option' && attr('value').value === lang) node.attrs.push({ name: 'selected', value: '' })
       const label = attr('aria-label')
       if (label) label.value = messages[attr('data-i18n-aria-label')?.value]?.[lang] ?? zh.get(label.value) ?? label.value
@@ -109,10 +112,25 @@ function render(source, route, lang) {
   return { html: renderIcons(serialize(page)), path, url }
 }
 
+// One data source for the public download and the statically rendered comparison.
+function comparisonRows({ candidate, clients }) {
+  const format = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 })
+  const median = runs => runs ? format.format([...runs].sort((a, b) => a - b)[1]) : '—'
+  const names = { axios: 'Axios', ky: 'Ky', got: 'Got', superagent: 'SuperAgent', undici: 'Undici', alova: 'Alova', wretch: 'Wretch' }
+  return clients.map(({ name, version, nodeGet, nodePost, chromeGet, gzipBytes }) => {
+    const client = name === 'fetch' ? label('comparison.native')
+      : name === '@npora/request' ? name + ' · ' + candidate.gitCommit.slice(0, 7)
+      : (names[name] ?? name) + ' ' + version
+    return `<tr><th scope="row">${client}</th><td>${median(nodeGet)}</td><td>${median(nodePost)}</td><td>${median(chromeGet)}</td><td>${gzipBytes ? format.format(gzipBytes) : '—'}</td></tr>`
+  }).join('\n')
+}
+
 export async function renderPages(root, output) {
+  const snapshot = JSON.parse(await readFile(new URL('benchmark-90f58a4.json', root), 'utf8'))
   const urls = []
   for (const route of Object.keys(routes)) {
-    const source = await readFile(new URL(route.slice(1) + 'index.html', root), 'utf8')
+    const source = (await readFile(new URL(route.slice(1) + 'index.html', root), 'utf8'))
+      .replace('<!--benchmark-rows-->', () => comparisonRows(snapshot))
     for (const language of ['en', 'zh-CN']) {
       const { html, path, url } = render(source, route, language)
       const dir = new URL(path.slice(1), output)

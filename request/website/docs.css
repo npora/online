@@ -1,3 +1,7 @@
+.docs-pair { display:grid; gap:16px; grid-template-columns:repeat(2,minmax(0,1fr)) }
+.docs-pair h3 { margin-top:10px }
+.docs-pair .docs-code { font-size:12px; white-space:pre-wrap; overflow-wrap:anywhere }
+@media(max-width:1120px) { .docs-pair { grid-template-columns:minmax(0,1fr) } }
 .docs-shell { padding-bottom:70px }
 .docs-hero { padding:64px 0 48px; border-bottom:1px solid var(--line); position:relative }
 .docs-hero h1 { margin:20px 0; font-size:clamp(34px,4.5vw,56px); max-width:860px }

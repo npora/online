@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f8fa">
+  <meta name="description" content="Read SSE and NDJSON incrementally with Npora Request, cancel active streams, set byte limits and reconnect with Last-Event-ID.">
+  <link rel="canonical" href="https://request.npora.live/streaming/">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/docs.css">
+  <script type="module" src="/docs.js"></script>
+  <title>Stream SSE and NDJSON · Npora Request</title>
+</head>
+<body><!--header-->
+<main class="docs-shell wrap">
+  <section class="docs-hero">
+    <div class="eyebrow"><span class="dot"></span> <span data-zh="实践指南 / 流式请求">GUIDE / STREAMING</span></div>
+    <h1 data-zh="逐条读取 SSE 与 NDJSON">Read SSE and NDJSON as they arrive</h1>
+    <p data-zh="对话内容和实时通知可用 SSE 逐段展示。处理结构化日志和批量导出时，用 NDJSON 逐行读取。打开调试台，点击运行，观察每条数据抵达的时间。">Show chat updates and notifications as SSE events. Process structured logs and exports one NDJSON row at a time. Open a playground scenario and press Run to see when each item arrives.</p>
+    <div class="docs-actions">
+      <a href="/playground/?scenario=sse"><span data-zh="体验 SSE">Try SSE</span><!--icon:arrow--></a>
+      <a href="/playground/?scenario=ndjson"><span data-zh="体验 NDJSON">Try NDJSON</span><!--icon:arrow--></a>
+      <a href="/docs/#limits"><span data-zh="超时与限制">Timeouts and limits</span><!--icon:arrow--></a>
+    </div>
+  </section>
+  <div class="docs-grid">
+    <aside class="docs-sidebar">
+      <strong>On this page</strong>
+      <a href="#sse" data-zh="读取 SSE">Read SSE</a>
+      <a href="#ndjson" data-zh="逐行解析">Parse NDJSON</a>
+      <a href="#resume" data-zh="断线重连">Reconnect</a>
+      <a href="#cancel" data-zh="取消与异常">Cancel and recover</a>
+      <a href="#limits" data-zh="限制与超时">Limits and timeouts</a>
+    </aside>
+    <div class="docs-content">
+      <section class="docs-card" id="sse">
+        <h2 data-zh="把三个事件拼成一句话">Build a sentence from three events</h2>
+        <p data-zh="在安装了 @npora/request 的 Node.js 22+ 项目中运行示例。演示服务每秒发送一条事件。data 是字符串，这个接口约定传输 JSON，因此需要手动解析。">Run this in a Node.js 22+ project with @npora/request installed. The demo sends one event per second. The data field is a string. Parse it here because this endpoint sends JSON.</p>
+        <pre class="docs-code">import { createClient } from '@npora/request/core'
+
+const api = createClient({ baseURL: 'https://request.npora.live/api' })
+const events = await api.sse('/sse', {
+  streamIdleTimeout: 5000,
+  totalTimeout: 20000
+})
+let sentence = ''
+for await (const event of events) {
+  sentence += JSON.parse(event.data).text
+  console.log(event.id, sentence)
+}</pre>
+        <p class="docs-note" data-zh="最后一次输出为「3 Hello, streaming world.」。浏览器中请使用同源 /api 或已允许跨域访问的服务。">The final line reads “3 Hello, streaming world.” In browsers, use a same-origin /api or a service allowing your origin via CORS.</p>
+      </section>
+      <section class="docs-card" id="ndjson">
+        <h2 data-zh="按消费速度解析 NDJSON">Read NDJSON at the consumer’s pace</h2>
+        <p data-zh="沿用上面的 api。每行对应一个 JSON 值。服务端会发送六行，这里读完两行后提前退出，释放读取器。需要运行时校验时，给 itemSchema 传入兼容 Standard Schema 的校验器。">Reuse api above. Each line carries a JSON value. The demo sends six records. Break after two to release the reader early. Pass a Standard Schema validator as itemSchema to check each value at runtime.</p>
+        <pre class="docs-code">const records = await api.ndjson('/ndjson', {
+  maxStreamLineSize: 64 * 1024
+})
+let count = 0
+for await (const record of records) {
+  console.log(record)
+  if (++count === 2) break
+}</pre>
+        <p data-zh="逐条 await 写入操作可避免在应用中堆积大量并发任务。校验失败时，通过 isSchemaValidationError 检查 itemIndex 和 lineNumber 定位出错记录。">Await writes inside the loop to bound concurrent work. For validation failures, narrow with isSchemaValidationError and inspect itemIndex and lineNumber to locate the record.</p>
+      </section>
+      <section class="docs-card" id="resume">
+        <h2 data-zh="用事件 ID 恢复连接">Resume from the last event ID</h2>
+        <p data-zh="只有 sse() 的单次调用支持 reconnect。下面的浏览器示例针对支持续传的自有 /api/events 服务，初次连接后最多再连三次。客户端通过 Last-Event-ID 发送最后的事件 ID。服务端要支持从此位置续传，业务层还应按 ID 去重。">Set reconnect on an individual sse() call. This browser example assumes your own resumable /api/events service and allows three additional connections. The client sends Last-Event-ID. Have the server resume from that point and deduplicate by ID in the application.</p>
+        <pre class="docs-code">const live = createClient({ baseURL: '/api' })
+const feed = await live.sse('/events', {
+  reconnect: { maxAttempts: 3, delay: 1000, maxDelay: 10000 },
+  onStateChange: state =&gt; console.log(state)
+})
+for await (const event of feed) console.log(event.id, event.data)</pre>
+        <p data-zh="服务端合法的 retry 字段会覆盖 delay，maxDelay 限制等待上限。每次连接分别计算 totalTimeout，取消信号也能中断重连等待。本站 /sse 演示是有限流，结束后就已完整接收，不需要重连。">A valid server retry field overrides delay, subject to maxDelay. Each connection gets its own totalTimeout. Aborting the request also stops a pending reconnect. The demo /sse stream is finite and needs no reconnection after the last event.</p>
+      </section>
+      <section class="docs-card" id="cancel">
+        <h2 data-zh="在请求与读取期间都处理取消">Handle cancellation throughout consumption</h2>
+        <p data-zh="请求返回迭代器后，读取期间仍可能失败。将创建请求和消费循环放入同一个 try 块。这里第一条数据到达就取消，实际应用中可在停止按钮或组件卸载时调用 abort()。">A read can fail after the request resolves. Wrap the request and its loop in one try block. This example aborts after one item. A Stop button or component cleanup can call abort() instead.</p>
+        <pre class="docs-code">import { isRequestError } from '@npora/request/core'
+
+const controller = new AbortController()
+try {
+  const rows = await api.ndjson('/ndjson', { signal: controller.signal })
+  for await (const row of rows) {
+    console.log(row)
+    controller.abort()
+  }
+} catch (error) {
+  if (!isRequestError(error) || error.code !== 'ABORT_ERROR') throw error
+}</pre>
+        <div class="docs-tabs"><a href="/migration/axios/#vue" data-zh="Vue 组件清理">Vue cleanup</a><a href="/migration/axios/#react" data-zh="React 组件清理">React cleanup</a></div>
+      </section>
+      <section class="docs-card" id="limits">
+        <h2 data-zh="分别限制等待时间和数据量">Bound time and bytes separately</h2>
+        <p data-zh="streamIdleTimeout 限制等下一块数据的时间，totalTimeout 覆盖整个消费周期，单位均为毫秒。持续运行的订阅应根据心跳间隔设置空闲超时。">streamIdleTimeout bounds the wait for a data chunk. totalTimeout covers the whole lifecycle including consumption. Both use milliseconds. For a live subscription, choose an idle limit above the heartbeat interval.</p>
+        <p data-zh="maxStreamLineSize 限制一行，maxSseEventSize 限制单个 SSE 事件，maxResponseSize 限制整个解码后的响应体。单位为字节，超出限制时检查 RESPONSE_TOO_LARGE。">maxStreamLineSize bounds one line, maxSseEventSize bounds one SSE event and maxResponseSize bounds the full decoded body. Limits use bytes. Handle RESPONSE_TOO_LARGE when a limit is exceeded.</p>
+      </section>
+    </div>
+  </div>
+</main><!--footer--></body>
+</html>

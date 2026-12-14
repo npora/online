@@ -39,7 +39,7 @@ const snippets = {
   ndjson: `const records = await api.ndjson('/ndjson', {\n  itemSchema: recordSchema,\n  signal: controller.signal\n})\n\nfor await (const record of records) {\n  console.log(record.id, record.action)\n}\n// 每条独立解析与校验，不等待完整响应`,
   retry: `const api = createClient({ baseURL: '/api' })\n  .use(retryPlugin({\n    retries: 2,\n    delay: 350,\n    onRetry: ({ attempt, delay }) => {\n      console.log('retry', attempt, delay)\n    }\n  }))\n\nawait api.get('/retry', { query: { run: runId } })\n// 503 → 503 → 200`,
   timeout: `const api = createClient({\n  baseURL: '/api', timeout: 1000\n}).use(circuitBreakerPlugin({\n  failureThreshold: 2,\n  resetTimeout: 30000\n}))\n\n// 服务端等待 10 秒\n// 前两次：TIMEOUT_ERROR\n// 第三次：CIRCUIT_OPEN，不发网络请求`,
-  transfer: `const api = createClient({ baseURL: '/api' })\n  .use(uploadPlugin()).use(downloadPlugin())\n\n// 1 MiB 文件，按 64 KiB 分片顺序发送\nfor (let start = 0; start < file.size; start += 65536) {\n  const data = new FormData()\n  data.append('file', file.slice(start, start + 65536))\n  await api.post('/upload', { extensions: {\n    upload: { data, onProgress: updatePart }\n  } })\n}\n\nconst blob = await api.get('/download', {\n  extensions: { download: {\n    onProgress: updateDownload\n  } }\n})`,
+  transfer: `const api = createClient({ baseURL: '/api' })\n  .use(uploadPlugin()).use(downloadPlugin())\n\n// 1 MiB 文件，按 64 KiB 分片顺序发送\nfor (let start = 0; start < file.size; start += 65536) {\n  const data = new FormData()\n  data.append('file', file.slice(start, start + 65536))\n  await api.post('/upload', { extensions: {\n    upload: { data, onProgress: updatePart }\n  } })\n}\n\nconst blob = await api.get('/download', {\n  totalTimeout: 120000,\n  extensions: { download: {\n    onProgress: updateDownload\n  } }\n})`,
   auth: `// refreshApi 不安装 authPlugin，避免递归刷新\nconst api = refreshApi.extend().use(authPlugin({\n  storage: inMemoryTokenStorage,\n  async refreshToken() {\n    const session = await refreshApi.post('/refresh')\n    return session.accessToken\n  }\n}))\n\nawait Promise.all([api.get('/auth'), api.get('/auth')])\n// 401 → 共享一次刷新 → 自动重放原请求`,
   traffic: `const api = createClient({ baseURL: '/api' })\n  .use(concurrencyPlugin({ maxConcurrent: 2 }))\n  .use(rateLimitPlugin({\n    maxRequests: 4, interval: 1000\n  }))\n  .use(retryPlugin({ retries: 1 }))\n\nawait Promise.all(urls.map(url => api.get(url)))\n// 429: HTTP_ERROR；重试遵从 Retry-After\n// 本地队列拒绝: RATE_LIMIT`
 }
@@ -113,7 +113,7 @@ export const scenarios = [
       }
       check(confirmed === file.size, 'Uploaded file byte count mismatch')
       ctx.log({ upload: { parts: file.size / partSize, bytes: confirmed, receivedBytes } })
-      const blob = await api.get('/download', { extensions: { download: { onProgress: value => ctx.progress('download', value) } } })
+      const blob = await api.get('/download', { totalTimeout: 120000, extensions: { download: { onProgress: value => ctx.progress('download', value) } } })
       check(blob.size === 1024 * 1024, 'Downloaded byte count mismatch'); ctx.log({ download: { bytes: blob.size, type: blob.type } })
     } },
   { id: 'auth', name: '无感 Token 刷新', tag: 'AUTH / SINGLE FLIGHT', description: '两个请求携带过期凭证，收到 401 后共享一次刷新，再自动重放。Token 仅为演示凭证，保存在当前运行内存。',

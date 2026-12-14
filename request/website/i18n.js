@@ -6,7 +6,7 @@ export const getLanguage = () => language
 export function setLanguage(value) {
   language = value === 'zh-CN' ? value : 'en'
   const prefix = language === 'zh-CN' ? '/zh-cn' : ''
-  for (const link of document.querySelectorAll('a[href^="/"]')) {
+  for (const link of document.querySelectorAll('a[href^="/"]:not([download])')) {
     const href = link.getAttribute('href')
     link.setAttribute('href', prefix + href.replace(/^\/zh-cn\//, '/'))
   }

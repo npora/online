@@ -228,8 +228,6 @@ for (const [key, value] of Object.entries({
   "defaults to console;": "默认为 console，",
   "defaults to a plugin-local counter. Callback failures do not replace request results.": "默认使用插件内部计数器。回调失败不会替换请求结果。",
   "Benchmark methodology and limits": "基准测试方法与局限",
-  "This dated snapshot compares @npora/request 1.23.3, Axios 1.21.1, Ky 2.2.0, ofetch 1.5.1 and native Fetch. The run used an Apple M3, macOS arm64, Node.js 24.18.0, six rotated-order rounds, 250 warmups, 2,500 measured operations per client per round, and concurrency 32. JSON responses were validated; retries and configurable timeouts were disabled.": "本次快照对比 @npora/request 1.23.3、Axios 1.21.1、Ky 2.2.0、ofetch 1.5.1 和原生 Fetch。在 Apple M3、macOS arm64、Node.js 24.18.0 环境下轮换顺序执行六轮测试，每轮各客户端预热 250 次、测量 2500 次，并发数为 32。测试校验 JSON 响应，并禁用重试和可配置超时。",
-  "Median throughput in requests per second: GET JSON — native Fetch 15,335, Npora 14,510, Axios HTTP 8,347, Axios Fetch 8,214, Ky 11,604, ofetch 14,624. For 64 KiB JSON, the values were 4,215, 4,269, 3,370, 3,308, 3,930 and 3,859 respectively. Browser gzip sizes were 102 bytes for native Fetch runtime (excluded), 14,798 for Npora, 22,323 for Axios, 11,711 for Ky and 4,080 for ofetch.": "GET JSON 吞吐量中位数（次/秒）分别为原生 Fetch 15,335、Npora 14,510、Axios HTTP 8,347、Axios Fetch 8,214、Ky 11,604、ofetch 14,624。64 KiB JSON 按相同顺序分别为 4,215、4,269、3,370、3,308、3,930 和 3,859。浏览器 gzip 大小分别为原生 Fetch 102 字节（不含运行时）、Npora 14,798、Axios 22,323、Ky 11,711、ofetch 4,080 字节。",
   "Features ·": "功能 ·",
   "Main navigation": "主导航",
   "Npora Request home": "Npora Request 首页"

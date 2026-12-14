@@ -1,0 +1,267 @@
+{
+  "date": "2026-12-14",
+  "candidate": {
+    "gitCommit": "90f58a48b557664705f3ce6acc29952808040162",
+    "gitDirty": false,
+    "buildSha256": "4ecfb915943a42667fe7c4f16fc7d05adff5fa0b9185f616caa732d1b007757c",
+    "dependencyLockSha256": "84457290a18abca428c22b95187e33f1e49033ab1cc6cad679fcce4186bf024f",
+    "manifestVersion": "1.23.5",
+    "tarballSha256": "99adb5a62906b3aba391a0a23d56b45317a1ed4bdfb1e5c0ab81998833384daf",
+    "fixtureSha256": "16b33399900bf1e2962c8d2d66cc8a98ae16b46607a29decde7d9675a5b5ace2"
+  },
+  "environment": {
+    "node": "v24.22.0",
+    "platform": "darwin",
+    "architecture": "arm64",
+    "cpuModel": "Apple M3",
+    "logicalCpus": 8,
+    "chrome": "158.0.8127.108",
+    "esbuild": "0.28.2"
+  },
+  "runs": [
+    "2026-12-14T07:21:20.921Z",
+    "2026-12-14T07:21:52.401Z",
+    "2026-12-14T07:22:23.822Z"
+  ],
+  "methods": {
+    "http": {
+      "rounds": 12,
+      "concurrency": 32,
+      "warm": 100,
+      "n": 800
+    },
+    "browser": {
+      "rounds": 9,
+      "concurrency": 6,
+      "warm": 30,
+      "n": 180
+    }
+  },
+  "notes": [
+    "Each array holds one median in requests per second for each loopback run in chronological order. The table displays the median of the three values rounded to an integer.",
+    "The candidate tarball uses a pre-release manifest. Identify it by commit and build hash. Its core entry point was measured.",
+    "Undici uses request(). Axios uses the HTTP adapter in Node. A missing metric was not measured. Browser gzip counts bytes for a minified ES2020 GET bundle, level 9.",
+    "Small JSON on one machine. These results do not predict WAN latency or production performance."
+  ],
+  "clients": [
+    {
+      "name": "@npora/request",
+      "nodeGet": [
+        22377,
+        22090,
+        22726
+      ],
+      "nodePost": [
+        14972,
+        15020,
+        15419
+      ],
+      "chromeGet": [
+        7003.89,
+        6451.61,
+        6617.65
+      ],
+      "gzipBytes": 14406
+    },
+    {
+      "name": "fetch",
+      "nodeGet": [
+        24120,
+        25233,
+        24404
+      ],
+      "nodePost": [
+        16150,
+        16724,
+        16442
+      ],
+      "chromeGet": [
+        7317.07,
+        6844.11,
+        6923.08
+      ]
+    },
+    {
+      "name": "axios",
+      "nodeGet": [
+        12271,
+        12396,
+        12879
+      ],
+      "nodePost": [
+        11543,
+        11958,
+        11799
+      ],
+      "version": "1.22.0",
+      "chromeGet": [
+        6185.57,
+        5901.64,
+        5625
+      ],
+      "gzipBytes": 22624
+    },
+    {
+      "name": "ky",
+      "nodeGet": [
+        17976,
+        17752,
+        18644
+      ],
+      "nodePost": [
+        12027,
+        12625,
+        12243
+      ],
+      "version": "2.3.0",
+      "chromeGet": [
+        6741.57,
+        6498.19,
+        6498.19
+      ],
+      "gzipBytes": 11742
+    },
+    {
+      "name": "ofetch",
+      "nodeGet": [
+        23220,
+        22396,
+        23921
+      ],
+      "nodePost": [
+        15269,
+        15589,
+        15921
+      ],
+      "version": "1.5.1",
+      "chromeGet": [
+        7200,
+        6545.45,
+        6666.67
+      ],
+      "gzipBytes": 4076
+    },
+    {
+      "name": "alova",
+      "nodeGet": [
+        14747,
+        14200,
+        15417
+      ],
+      "nodePost": [
+        11281,
+        12257,
+        12239
+      ],
+      "version": "3.5.5",
+      "chromeGet": [
+        6741.57,
+        6766.92,
+        6593.41
+      ],
+      "gzipBytes": 5691
+    },
+    {
+      "name": "openapi-fetch",
+      "nodeGet": [
+        21049,
+        22126,
+        23111
+      ],
+      "nodePost": [
+        13955,
+        14011,
+        14495
+      ],
+      "version": "0.17.0",
+      "chromeGet": [
+        7114.62,
+        6896.55,
+        6844.11
+      ],
+      "gzipBytes": 2651
+    },
+    {
+      "name": "superagent",
+      "nodeGet": [
+        12753,
+        12535,
+        12143
+      ],
+      "nodePost": [
+        11165,
+        11647,
+        11616
+      ],
+      "version": "10.4.2",
+      "chromeGet": [
+        7287.45,
+        6949.81,
+        6818.18
+      ],
+      "gzipBytes": 26444
+    },
+    {
+      "name": "wretch",
+      "nodeGet": [
+        20101,
+        20198,
+        20995
+      ],
+      "nodePost": [
+        14004,
+        13904,
+        14596
+      ],
+      "version": "3.1.0",
+      "chromeGet": [
+        6498.19,
+        6666.67,
+        6498.19
+      ],
+      "gzipBytes": 1846
+    },
+    {
+      "name": "got",
+      "nodeGet": [
+        11140,
+        11464,
+        11670
+      ],
+      "nodePost": [
+        10782,
+        11145,
+        11077
+      ],
+      "version": "16.3.2"
+    },
+    {
+      "name": "node-fetch",
+      "nodeGet": [
+        15128,
+        14293,
+        14968
+      ],
+      "nodePost": [
+        11495,
+        11654,
+        11915
+      ],
+      "version": "3.3.2"
+    },
+    {
+      "name": "undici",
+      "nodeGet": [
+        41249,
+        40319,
+        41422
+      ],
+      "nodePost": [
+        31774,
+        31511,
+        32349
+      ],
+      "version": "8.14.1"
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test'
 
-for (const route of ['/docs/', '/api/', '/features/']) {
+for (const route of ['/docs/', '/api/', '/features/', '/migration/axios/', '/streaming/']) {
   test(`${route} language selection works without reload loops`, async ({ page }) => {
     let documentNavigations = 0
     page.on('request', request => {
@@ -34,4 +34,21 @@ test('filter configuration sections in Chinese and reset', async ({ page }) => {
   await field.clear()
   await expect(page.locator('#core')).toBeVisible()
   await expect(page.locator('.docs-empty')).toBeHidden()
+})
+
+test('guide links preserve language, metadata and selected scenario', async ({ page }) => {
+  await page.goto('/')
+  await page.locator('#language').selectOption('zh-CN')
+  await page.locator('.lab-links a[href="/zh-cn/migration/axios/"]').click()
+  await expect(page.locator('h1')).toContainText('从 Axios 迁移')
+  await expect(page.locator('#vue')).toContainText('onUnmounted')
+  await expect(page.locator('#react')).toContainText('useEffect')
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+  await page.locator('.docs-actions a[href="/zh-cn/streaming/"]').click()
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://request.npora.live/zh-cn/streaming/')
+  await expect(page.locator('link[hreflang="en"]')).toHaveAttribute('href', 'https://request.npora.live/streaming/')
+  await expect(page.locator('h1')).toContainText('逐条读取')
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+  await page.locator('.docs-actions a[href$="?scenario=ndjson"]').click()
+  await expect(page.locator('[data-scenario="ndjson"]')).toHaveAttribute('aria-pressed', 'true')
 })

@@ -108,7 +108,18 @@ th,td { border-bottom:1px solid var(--line); padding:14px 18px; vertical-align:t
 thead { color:var(--muted); background:#f0f3f9; font-size:13px }
 tbody tr:last-child>* { border:none }
 tbody tr:hover { background:#f8faff }
-.comparison-table { min-width:680px; font-variant-numeric:tabular-nums }
+.comparison-table { min-width:790px; font-variant-numeric:tabular-nums; white-space:nowrap }
+.comparison-table :is(td,th:not(:first-child)) { text-align:right }
+.comparison-links { display:flex; gap:0 24px; flex-wrap:wrap }
+.comparison-hint { display:none }
+@media(max-width:850px) {
+  .comparison-hint { display:block; margin-bottom:10px; font-size:13px; color:var(--muted) }
+  .comparison-table { font-size:13px; min-width:670px }
+  .comparison-table :is(td,th) { padding:12px }
+  .comparison-table th:first-child { position:sticky; left:0; background:white; white-space:normal; min-width:138px; max-width:155px; box-shadow:1px 0 var(--line) }
+  .comparison-table thead th:first-child { background:#f0f3f9 }
+  .comparison-table tbody tr:first-child th { background:#f5f7ff }
+}
 .comparison-table tbody tr:first-child { color:var(--blue); background:#f5f7ff }
 .principles { display:grid; grid-template-columns:repeat(3,1fr); gap:40px; margin-top:42px }
 .principles div { border-top:2px solid var(--blue); padding-top:20px }

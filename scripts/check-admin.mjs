@@ -65,6 +65,10 @@ try {
       if (!live) {
         assert.equal(page.url(), origin + '/dashboard?resume=1#check')
         const button = name => page.getByRole('button',{name,exact:true}).first()
+        // The login notification can cover toolbar buttons until it closes.
+        const notice = page.getByText('登录成功', {exact:true}).first()
+        await notice.waitFor({state:'visible'})
+        await notice.waitFor({state:'hidden'})
         await button('切换深色模式').click()
         await button('切换浅色模式').click()
         await button('锁定屏幕').click()

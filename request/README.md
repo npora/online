@@ -6,7 +6,7 @@
 
 英文首页、配置、API 参考、功能页和调试台分别使用 `/`、`/docs/`、`/api/`、`/features/` 和 `/playground/`。专项指南提供 `/migration/axios/` 和 `/streaming/`，覆盖 Axios 迁移、Vue 与 React 的请求取消和流式响应。简体中文地址统一添加 `/zh-cn` 前缀。构建从同一套路由和翻译生成十四份静态 HTML、互相对应的 hreflang、独立 canonical 和 `/sitemap.xml`，分享图为 `/request-card.png`。调试台切换语言保留正在运行的请求，首页切换语言保留录制脚本。调试台可通过 `?scenario=sse` 指定场景，用户点击运行才会发出测试请求。API 文档使用末尾斜杠，控制台请求仍使用原有 `/api/*` 服务地址。
 
-中文入口可直接访问[配置文档](https://request.npora.live/zh-cn/docs/)、[API 参考](https://request.npora.live/zh-cn/api/)、[功能指南](https://request.npora.live/zh-cn/features/)和[在线调试台](https://request.npora.live/zh-cn/playground/)。站点 SVG 调整的构建与检查见[前端维护说明](website/README.md#svg-icons)。请求库版本由候选源码决定，独立于后台模板的 1.1.0 版本。
+中文入口可直接访问[配置文档](https://request.npora.live/zh-cn/docs/)、[API 参考](https://request.npora.live/zh-cn/api/)、[功能指南](https://request.npora.live/zh-cn/features/)和[在线调试台](https://request.npora.live/zh-cn/playground/)。站点 SVG 调整的构建与检查见[前端维护说明](website/README.md#svg-icons)。请求库版本由候选源码决定，独立于后台模板的版本。
 
 ## 构建与预览
 
@@ -16,18 +16,18 @@
 bash scripts/build-site.sh request
 bash request/pages.sh check .build/request.EXAMPLE
 bash request/pages.sh preview .build/request.EXAMPLE
-node request/check-compat.mjs 2.0.0 http://127.0.0.1:8787
+node request/check-compat.mjs 2.1.0 http://127.0.0.1:8787
 ```
 
 本地预览启动 Pages Functions 和本地状态 Worker。版本参数取候选检出的 `.online/request/website/dist/build.json`。预检包含 Functions 构建及状态 Worker dry-run。静态产物保留 `_headers`、`_routes.json`、`404.html` 和 `build.json`，Pages 从候选检出的 `.online/request/website/` 读取 `functions/` 和 `wrangler.jsonc`。
 
 ## 部署与旧入口兼容
 
-获准部署后，使用已核对的 Pages 项目和分支，先发预览分支，再按授权发布生产分支。对保留的 Git 集成项目，接管时先协调源仓库自动构建触发设置，避免两条流程覆盖同站点 release。生产继续核对 `DEMO_STATE` 连接 `npora-request-demo-state` Worker 的 `DemoState` 类及现有 SQLite 类迁移状态，预览使用独立状态。 [Cloudflare Git 集成说明](https://developers.cloudflare.com/pages/configuration/git-integration/#disable-automatic-deployments) · [本地接口说明](website/cloudflare.md)
+获准部署后，使用已核对的 Pages 项目和分支，先发预览分支，再按授权发布生产分支。Pages 项目保留 Git 关联，已关闭源仓库生产与预览分支的自动部署，清空旧的构建命令与根目录。站点由本仓库的 `request/pages.sh` 使用固定提交构建并上传。发布 npm 包不会更新站点。生产继续核对 `DEMO_STATE` 连接 `npora-request-demo-state` Worker 的 `DemoState` 类及现有 SQLite 类迁移状态，预览使用独立状态。 [Cloudflare Git 集成说明](https://developers.cloudflare.com/pages/configuration/git-integration/#disable-automatic-deployments) · [本地接口说明](website/cloudflare.md)
 
 ```sh
 bash request/pages.sh deploy .build/request.EXAMPLE npora request-migration
-node request/check-compat.mjs 2.0.0 https://request.npora.live https://www.npora.live
+node request/check-compat.mjs 2.1.0 https://request.npora.live https://www.npora.live
 ```
 
 `request.npora.live` 使用本目录的 Worker，自定义域名转发到固定的 Pages 源站 `npora.pages.dev`，保留 Functions 和状态绑定，`www.npora.live` 由总官网接管。旧 `www.npora.live/#playground` 由官网页面读取浏览器片段，跳到独立调试台。请求库旧 `/#playground` 和 `/zh-cn/#playground` 也分别跳至对应语言的调试台。旧 `www.npora.live/api` 与 `/api/*` 由官网 Worker 转发到固定的请求库域名，保留 HTTP 方法、请求体、状态、响应头和响应流。兼容脚本在主站验证页面版本与锚点，在每个给定域名验证状态绑定、非 GET 请求体和 SSE。

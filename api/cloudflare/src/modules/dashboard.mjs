@@ -35,7 +35,7 @@ export async function dashboard(request, env) {
         )?.name ?? null,
       isSuperAdmin: state.user.is_super_admin === 1
     },
-    accessiblePages: 3 + countPages(dynamicRoutes(state.access))
+    accessiblePages: 2 + countPages(dynamicRoutes(state.access))
   }
   if (capabilities.users) {
     const data = await env.DB.batch([

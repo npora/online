@@ -1,5 +1,6 @@
 import { HttpError } from '../http.mjs'
 import { isProtectedDemoAccount } from '../config/auth.mjs'
+import { pageComponents } from '../config/pages.mjs'
 import { readAccess } from '../repositories/auth.mjs'
 
 export async function authorization(db, user) {
@@ -16,6 +17,8 @@ export function calculateAccess(user, { roles, menus, links }) {
     let current = menu
     while (current) {
       if (seen.has(current.id) || current.deleted_at != null || current.status !== 1) return false
+      // Keep legacy rows in D1, but never authorize an unmountable page or its buttons.
+      if (current.type === 2 && !pageComponents.has(current.component)) return false
       seen.add(current.id)
       if (current.parent_id === null) return true
       current = byId.get(current.parent_id)

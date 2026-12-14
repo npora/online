@@ -14,7 +14,7 @@ import {
   parentChain
 } from './validation.mjs'
 import { tree, menuDto } from './dto.mjs'
-import { pageComponents, staticNames, staticPaths } from '../config/pages.mjs'
+import { availableMenus, pageComponents, staticNames, staticPaths } from '../config/pages.mjs'
 
 const join = (parent, path) =>
   (path.startsWith('/') ? path : `${parent.replace(/\/$/, '')}/${path}`).replace(/\/$/, '') || '/'
@@ -204,7 +204,7 @@ export async function menus(request, env, routeId) {
     state.access,
     `system:menu:${{ GET: 'list', POST: 'create', PUT: 'update', DELETE: 'delete' }[request.method]}`
   )
-  if (request.method === 'GET') return success(tree(state.menus, menuDto))
+  if (request.method === 'GET') return success(tree(availableMenus(state.menus), menuDto))
   const existing = routeId ? find(state.menus, routeId, '菜单') : undefined
   if (request.method === 'DELETE') {
     if (state.menus.some((row) => row.parent_id === routeId && row.deleted_at == null))

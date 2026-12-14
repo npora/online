@@ -1,3 +1,4 @@
+import { availableMenus } from '../config/pages.mjs'
 import { readJson, success } from '../http.mjs'
 import { auditOperation } from './audit-logs.mjs'
 import { authenticate } from './auth.mjs'
@@ -41,13 +42,14 @@ async function roleRequest(request, env, routeId, operation, actor, auditSuccess
   }
   if (operation === 'menu-options' || operation === 'menus') {
     requirePermission(state.access, 'system:role:grant')
-    if (operation === 'menu-options') return success(tree(state.menus, menuDto))
+    const menus = availableMenus(state.menus)
+    if (operation === 'menu-options') return success(tree(menus, menuDto))
     find(state.roles, routeId, '角色')
     const existingIds = state.roleMenus
       .filter(
         (link) =>
           link.role_id === routeId &&
-          state.menus.some((row) => row.id === link.menu_id && row.deleted_at == null)
+          menus.some((row) => row.id === link.menu_id && row.deleted_at == null)
       )
       .map((link) => link.menu_id)
     if (request.method === 'GET') return success(existingIds)
@@ -56,10 +58,10 @@ async function roleRequest(request, env, routeId, operation, actor, auditSuccess
     if (!Array.isArray(input.menuIds) || input.menuIds.length > 1000) invalid('授权 ID 列表不正确')
     const menuIds = new Set(ids([...new Set(input.menuIds)]))
     for (const menuId of [...menuIds]) {
-      let node = find(state.menus, menuId, '菜单')
-      parentChain(state.menus, node.parent_id, node.id)
+      let node = find(menus, menuId, '菜单')
+      parentChain(menus, node.parent_id, node.id)
       while (node.parent_id !== null) {
-        node = find(state.menus, node.parent_id, '父级')
+        node = find(menus, node.parent_id, '父级')
         menuIds.add(node.id)
       }
     }

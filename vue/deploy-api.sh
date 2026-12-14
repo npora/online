@@ -12,15 +12,27 @@ case "$candidate" in
   "$root"/.build/vue-api.*) ;;
   *) printf 'Pass the candidate produced by node vue/prepare-api.mjs.\n' >&2; exit 2 ;;
 esac
-if [[ ! -f "$candidate/worker.mjs" || ! -f "$candidate/wrangler.jsonc" || ! -f "$candidate/demo-seed.sql" ]]; then
+if [[ ! -f "$candidate/worker.mjs" || ! -f "$candidate/wrangler.jsonc" ]]; then
   printf 'Vue API candidate is incomplete.\n' >&2
   exit 2
 fi
 
 args=(--config "$candidate/wrangler.jsonc" --no-autoconfig)
+if [[ ! -f "$candidate/demo-seed.sql" ]]; then
+  node --input-type=module -e '
+    import { readFileSync } from "node:fs"
+    const c = JSON.parse(readFileSync(process.argv[1], "utf8"))
+    const [d] = c.d1_databases
+    if (c.name !== "npora-online-vue-api" || c.d1_databases.length !== 1 ||
+        d?.binding !== "DB" || d?.database_name !== "npora-online-vue-data" ||
+        !d.database_id || /^0{8}-/.test(d.database_id) ||
+        !c.secrets?.required?.includes("AUTH_PEPPER")) throw Error("Invalid code-only candidate")
+  ' "$candidate/wrangler.jsonc"
+  args+=(--keep-vars --no-x-auto-create)
+fi
 if [[ "${2:-}" != "--deploy" ]]; then
   args+=(--dry-run)
-else
+elif [[ -f "$candidate/demo-seed.sql" ]]; then
   if [[ ! "${AUTH_PEPPER:-}" =~ ^[0-9a-fA-F]{64}$ ]]; then
     printf 'Set the same 32-byte hexadecimal AUTH_PEPPER used to generate this candidate.\n' >&2
     exit 2

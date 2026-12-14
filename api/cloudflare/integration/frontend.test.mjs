@@ -16,12 +16,12 @@ import {
   createTestServer,
   createStubRouter,
   installMemoryStorage
-} from '../../../tests/helpers/environment.mjs'
+} from '../../../../admin-template/tests/helpers/environment.mjs'
 
 test('real frontend client/session round-trip against Worker HTTP handlers and SQLite', async (t) => {
   const f = await service(t)
   installMemoryStorage()
-  const server = await createTestServer({ demo: true })
+  const server = await createTestServer()
   t.after(() => server.close())
   const originalFetch = globalThis.fetch
   const paths = []
@@ -42,8 +42,6 @@ test('real frontend client/session round-trip against Worker HTTP handlers and S
     globalThis.fetch = originalFetch
   })
   const load = (path) => server.ssrLoadModule(`/src/${path}`)
-  const { appConfig } = await load('config/app.ts')
-  assert.equal(appConfig.demoEnabled, true)
   const { dynamicViewPaths } = await load('router/utils/dynamic-route.ts')
   assert.deepEqual(dynamicViewPaths, [...pageComponents].sort())
   const { constantRoutes } = await load('router/routes/constant.ts')
@@ -55,6 +53,8 @@ test('real frontend client/session round-trip against Worker HTTP handlers and S
   await session.signIn({ username: 'admin', password })
   assert.deepEqual(paths, ['/auth/login', '/auth/session'])
   assert.equal(router.hasRoute('SystemUser'), true)
+  assert.equal(router.hasRoute('SystemDownload'), false)
+  assert.equal(router.hasRoute('SystemTable'), false)
   const sessions = await load('api/modules/session.ts')
   const { getPermissionPreview } = await load('api/modules/permission-preview.ts')
   const ownSessions = await sessions.getOwnSessions()
@@ -78,7 +78,8 @@ test('real frontend client/session round-trip against Worker HTTP handlers and S
   const { getAuditLogs } = await load('api/modules/audit-log.ts')
   const departments = await load('api/modules/department.ts')
   const menus = await load('api/modules/menu.ts')
-  const { getDashboardOverview } = await server.ssrLoadModule('/examples/api/dashboard.ts')
+  const { request } = await load('api/client.ts')
+  const getDashboardOverview = () => request.get('/system/dashboard')
   assert.equal((await getDashboardOverview()).users.total, 3)
   const created = await users.createUser(userInput())
   assert.equal((await users.getUsers({ page: 1, pageSize: 10, keyword: 'new_user' })).total, 1)

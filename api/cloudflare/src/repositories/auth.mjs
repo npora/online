@@ -16,9 +16,18 @@ export const findSession = (db, tokenHash, now) =>
     .bind(tokenHash, now)
     .first()
 
-export async function saveSession(db, user, tokenHash, fingerprint, now, ttl, totpSecret = '') {
+export async function saveSession(
+  db,
+  user,
+  tokenHash,
+  fingerprint,
+  now,
+  ttl,
+  totpSecret = '',
+  demoAttempt
+) {
   const timestamp = now
-  const results = await db.batch([
+  const statements = [
     db.prepare('DELETE FROM sys_auth_session WHERE expires_at <= ?1').bind(now),
     db
       .prepare(
@@ -49,7 +58,25 @@ export async function saveSession(db, user, tokenHash, fingerprint, now, ttl, to
       WHERE id = ?2 AND password_hash = ?3 AND status = 1 AND deleted_at IS NULL`
       )
       .bind(timestamp, user.id, user.password_hash)
-  ])
+  ]
+  if (demoAttempt) {
+    // Refund only this successful login in its original account/IP window.
+    // DELETE first because sys_auth_attempt requires attempts > 0. Keep the IP cap.
+    const condition = `bucket = ?1 AND expires_at = ?2 AND EXISTS (
+      SELECT 1 FROM sys_auth_session WHERE token_hash = ?3 AND user_id = ?4
+    )`
+    const args = [demoAttempt.bucket, demoAttempt.expiresAt, tokenHash, user.id]
+    statements.push(
+      db.prepare(`DELETE FROM sys_auth_attempt WHERE ${condition} AND attempts = 1`).bind(...args),
+      db
+        .prepare(
+          `UPDATE sys_auth_attempt SET attempts = attempts - 1
+        WHERE ${condition} AND attempts > 1`
+        )
+        .bind(...args)
+    )
+  }
+  const results = await db.batch(statements)
   return results[2].meta.changes === 1
 }
 export const deleteSession = (db, tokenHash) =>

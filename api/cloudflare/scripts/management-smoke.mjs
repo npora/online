@@ -94,7 +94,7 @@ try {
     title: '线上联调临时页面',
     name: `Smoke_${tag}`,
     path: `/smoke-${tag}`,
-    component: 'examples/cache/index',
+    component: 'system/user/index',
     redirect: null,
     routeQuery: { from: 'smoke' },
     activeMenu: null,

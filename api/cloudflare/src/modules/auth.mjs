@@ -10,7 +10,7 @@ import {
   findEnabledTotp
 } from '../repositories/auth.mjs'
 import { decryptTotp, verifyTotp } from '../security/totp.mjs'
-import { resolveAuthConfig } from '../config/auth.mjs'
+import { isProtectedDemoAccount, resolveAuthConfig } from '../config/auth.mjs'
 
 function bearer(request) {
   const match = /^Bearer ([a-f0-9]{64})$/i.exec(request.headers.get('Authorization') || '')
@@ -38,7 +38,7 @@ export async function login(request, env) {
     (input.rememberMe !== undefined && typeof input.rememberMe !== 'boolean')
   )
     throw new HttpError(400, '用户名或密码格式错误')
-  await limitLogin(request, env.DB, input.username, Date.now())
+  const attempt = await limitLogin(request, env.DB, input.username, Date.now())
   const user = await findLoginUser(env.DB, input.username)
   const valid = await verifyPassword(
     input.password,
@@ -76,7 +76,8 @@ export async function login(request, env) {
     await digest(user.password_hash),
     Date.now(),
     ttl,
-    binding?.secret_encrypted ?? ''
+    binding?.secret_encrypted ?? '',
+    isProtectedDemoAccount(user, env) ? attempt : undefined
   )
   if (!saved) throw new HttpError(401, '用户名或密码错误', 10001)
   return success({ accessToken, expiresAt: Date.now() + ttl })

@@ -41,4 +41,5 @@ async function limitAttempts(request, db, username, now, reset) {
     )
     throw new HttpError(429, '尝试次数过多，请稍后再试', 429, { 'Retry-After': String(seconds) })
   }
+  return { bucket: keys[1], expiresAt: rows[2].results[0].expires_at }
 }

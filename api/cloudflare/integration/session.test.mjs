@@ -7,12 +7,12 @@ import {
   createStubRouter,
   installMemoryStorage,
   waitFor
-} from '../../../tests/helpers/environment.mjs'
+} from '../../../../admin-template/tests/helpers/environment.mjs'
 
 test('HTTP error lifecycle preserves sessions, retries once and isolates late 401 responses', async (t) => {
   const f = await service(t)
   installMemoryStorage()
-  const server = await createTestServer({ demo: true })
+  const server = await createTestServer()
   t.after(() => server.close())
   const originalFetch = globalThis.fetch
   const handlers = new Map()

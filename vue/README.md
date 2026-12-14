@@ -20,7 +20,18 @@ bash scripts/build-site.sh vue
 
 Vue/React 演示 API 的 Cloudflare Worker 实现及 D1 编号迁移统一维护在 [`../api/cloudflare/`](../api/cloudflare/)。两个前端共用 `npora-online-vue-api` Worker 和 `npora-online-vue-data` D1；React 前端通过服务绑定调用同一个 API。D1 迁移与 Vue/React 模板的 MySQL SQL 是不同数据库版本，不能互相执行。
 
-### 部署共用 API
+### 仅更新已有共享 API 的代码
+
+已有演示环境可复用经核实的上一版候选配置。在仓库根目录执行以下命令。核对上一版配置与 Cloudflare 当前 Worker、D1 绑定、演示账号保护、清理基线及 Cron 一致，记录当前部署版本。
+
+```sh
+node vue/prepare-api.mjs --reuse-config "<上一版 API 候选目录>/wrangler.jsonc"
+bash vue/deploy-api.sh "<新 API 候选目录>"
+```
+
+此模式不生成数据库迁移、种子或密钥文件。部署脚本保留环境变量并禁用数据库自动创建，Wrangler 通过 `secrets.required` 继承已有的 `AUTH_PEPPER`。缺少该 Secret 时停止部署。确认 dry-run 目标和版本后，按授权为第二条命令添加 `--deploy`。不要在仅更新代码时重新初始化 D1。两套前端均需验证登录、会话恢复、动态菜单和角色授权。
+
+### 首次部署共用 API
 
 首次部署前，在 Cloudflare 创建空数据库 `npora-online-vue-data`，并准备 32 字节随机 `AUTH_PEPPER`。不要把 pepper 写入仓库或 shell 历史。准备候选时通过环境变量传入数据库 UUID 和 pepper；不设置 `VUE_DEMO_PASSWORD` 时，种子账户为 `admin` / `123456`。Vue 和 React 演示共用此 API 与数据库。
 

@@ -6,12 +6,12 @@ import { test } from 'node:test'
 const migration = (name) => readFileSync(new URL(`../migrations/${name}`, import.meta.url), 'utf8')
 const sqliteDictionary = migration('0005_dictionaries.sql')
 const mysqlDictionary = readFileSync(
-  new URL('../../../database/mysql/03-dictionaries.sql', import.meta.url),
+  new URL('../../../../admin-template/database/mysql/03-dictionaries.sql', import.meta.url),
   'utf8'
 )
 // Repository-only fixture: the formal core seed has the same menu model without demo nodes.
 const coreSeed = readFileSync(
-  new URL('../../../database/mysql/02-seed.sql', import.meta.url),
+  new URL('../../../../admin-template/database/mysql/02-seed.sql', import.meta.url),
   'utf8'
 )
   .replace('SET NAMES utf8mb4;', '')

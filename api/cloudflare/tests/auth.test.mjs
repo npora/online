@@ -229,6 +229,75 @@ test('login rate limits persist in SQL, share case-insensitive buckets and reset
   assert.equal(result.response.status, 200)
 })
 
+test('demo logins share an IP cap but successful sign-ins do not spend failed attempts', async (t) => {
+  const { env, call, signIn, sqlite } = fixture(t)
+  env.AUTH_DEMO_PROTECTED_USERNAME = 'admin'
+  const fail = () =>
+    call('/auth/login', {
+      method: 'POST',
+      json: { username: 'admin', password: 'incorrect' }
+    })
+  for (let i = 0; i < 4; i++) assert.equal((await fail()).response.status, 401)
+  for (let i = 0; i < 6; i++) assert.equal((await signIn('ADMIN')).response.status, 200)
+  assert.deepEqual(
+    sqlite
+      .prepare('SELECT attempts FROM sys_auth_attempt ORDER BY attempts')
+      .all()
+      .map((r) => r.attempts),
+    [4, 10]
+  )
+  assert.equal((await fail()).response.status, 401)
+  const limited = await signIn('admin')
+  assert.equal(limited.response.status, 429)
+  assert.ok(Number(limited.response.headers.get('Retry-After')) > 0)
+  for (let i = 0; i < 5; i++) assert.equal((await signIn('viewer')).response.status, 200)
+  assert.equal((await signIn('viewer')).response.status, 429)
+})
+
+test('repeated successful demo sessions still hit the IP-wide budget', async (t) => {
+  const { env, signIn, sqlite } = fixture(t)
+  env.AUTH_DEMO_PROTECTED_USERNAME = 'admin'
+  assert.equal((await signIn('admin')).response.status, 200)
+  const key = await digest('ip:192.0.2.1')
+  const attempts = sqlite.prepare('SELECT attempts FROM sys_auth_attempt WHERE bucket=?')
+  assert.equal(attempts.get(key).attempts, 1)
+  sqlite.prepare('UPDATE sys_auth_attempt SET attempts=29 WHERE bucket=?').run(key)
+  assert.equal((await signIn('admin')).response.status, 200)
+  assert.equal((await signIn('admin')).response.status, 429)
+  assert.equal((await signIn('viewer')).response.status, 429)
+})
+
+test('only installed pages are returned, including custom menus inside old demo folders', async (t) => {
+  const { call, signIn, sqlite } = fixture(t)
+  const token = (await signIn('admin')).body.data.accessToken
+  const session = (await call('/auth/session', { token })).body.data
+  assert.deepEqual(
+    session.routes.map((route) => route.path),
+    ['/system']
+  )
+  assert.equal((await call('/system/dashboard', { token })).body.data.accessiblePages, 8)
+  const lists = ['/system/menus', '/system/roles/menu-options']
+  for (const path of lists) {
+    const menus = (await call(path, { token })).body.data
+    assert.ok(!menus.some((row) => row.id === 40))
+  }
+  sqlite.exec(`INSERT INTO sys_menu(parent_id, type, title, name, path, component)
+    VALUES (40, 2, 'Custom', 'CustomPage', 'custom', 'system/user/index')`)
+  const routes = (await call('/auth/routes', { token })).body.data
+  assert.deepEqual(
+    routes.find((r) => r.path === '/system/operation').children.map((r) => r.name),
+    ['CustomPage']
+  )
+  for (const path of lists) {
+    const menus = (await call(path, { token })).body.data
+    assert.deepEqual(
+      menus.find((row) => row.id === 40).children.map((row) => row.name),
+      ['CustomPage']
+    )
+  }
+  assert.equal((await call('/system/dashboard', { token })).body.data.accessiblePages, 9)
+})
+
 test('IP-wide limits prevent rotating usernames from bypassing the login budget', async (t) => {
   const { call } = fixture(t)
   for (let index = 0; index < 30; index++)

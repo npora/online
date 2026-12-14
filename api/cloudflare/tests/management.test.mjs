@@ -276,6 +276,7 @@ test('menu CRUD validates hierarchy, component allowlist, reserved paths, redire
     menuInput({ name: 'Profile' }),
     menuInput({ path: '/profile' }),
     menuInput({ name: 'Other', component: 'internal/unknown/index' }),
+    menuInput({ name: 'Retired', component: 'examples/table/index' }),
     menuInput({ type: 1, name: null, component: null, path: '/redirect', redirect: '/redirect' }),
     menuInput({ path: '//evil' }),
     menuInput({ path: '/../evil' }),

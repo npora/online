@@ -41,3 +41,7 @@ bash scripts/build-site.sh request
 | Preview command | `npm run preview:vue` |
 
 根目录的 `package.json` 只提供 Cloudflare Builds 入口。构建脚本会按 `vue/source.env` 获取固定的 Vue 模板提交、构建静态资源并运行清理回归；部署脚本随后将该候选版本发到 `admin-demo`。预览 URL 已关闭，生产站点保持公网可访问，不配置 IP 白名单或 Cloudflare Access。构建脚本按 `vue/source.env` 生成候选版本并发布到绑定 `vue.npora.live` 的 `admin-demo` Worker；同源 API 转发到 Vue 与 React 共用的 `npora-online-vue-api`，两套前端共用 `npora-online-vue-data` D1；清理 Cron 仅由该 API Worker 持有。旧 `npora-admin-api-test` 与独立清理 Worker 在新站验证成功后退役，旧 D1 暂作回滚保留。
+
+## 双端验收
+
+[Vue 与 React 页面、组件和功能对照](admin-parity.md)列出隔离浏览器测试、共用 API 验收方式和生产检查范围。

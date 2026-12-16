@@ -126,3 +126,68 @@ test('navigation icons match their destinations in both languages', () => {
     assert.ok(home.includes(name), name)
   }
 })
+
+test('published pages link to existing files and section IDs in both languages', () => {
+  const pages = new Map()
+  const links = []
+  for (const url of urls) {
+    const path = new URL(url).pathname
+    const ids = new Set()
+    function visit(node) {
+      const attr = name => node.attrs?.find(a => a.name === name)?.value
+      const id = attr('id')
+      if (id) {
+        assert.ok(!ids.has(id), path + ' repeats #' + id)
+        ids.add(id)
+      }
+      for (const field of ['href', 'src']) {
+        const value = attr(field)
+        if (value) links.push({ from: path, target: new URL(value, url) })
+      }
+      node.childNodes?.forEach(visit)
+    }
+    visit(parse(read(path + 'index.html')))
+    pages.set(path, ids)
+  }
+  const errors = []
+  for (const { from, target } of links) {
+    if (target.origin !== origin) continue
+    const path = target.pathname
+    if (pages.has(path)) {
+      if (!target.hash || pages.get(path).has(decodeURIComponent(target.hash.slice(1)))) continue
+    } else if (!path.endsWith('/')) {
+      read(path)
+      continue
+    }
+    errors.push(from + ' -> ' + path + target.hash)
+  }
+  assert.deepEqual(errors, [])
+})
+
+test('the pinned runtime version is independent of the historical benchmark', async () => {
+  const { version } = JSON.parse(read('/build.json'))
+  for (const prefix of ['', '/zh-cn']) {
+    for (const route of ['/', '/playground/']) {
+      assert.ok(read(prefix + route + 'index.html').includes('<span data-version="">' + version + '</span>'))
+    }
+    const home = read(prefix + '/index.html')
+    assert.ok(home.includes(prefix ? '历史基准' : 'Historical benchmark'))
+    const { candidate, environment } = JSON.parse(read('/benchmark-2.1.0.json'))
+    assert.equal(candidate.manifestVersion, '2.1.0')
+    assert.ok(home.includes('Npora ' + candidate.manifestVersion))
+    for (const page of [home, read(prefix + '/features/index.html')]) {
+      assert.ok(page.includes('Chrome ' + environment.chrome.split('.')[0]))
+    }
+    const migration = read(prefix + '/migration/v2/index.html')
+    assert.ok(migration.includes(prefix ? '1.x 和更早版本已停止维护' : 'Support has ended for 1.x'))
+    assert.ok(migration.includes('href="' + prefix + '/docs/#metrics"'))
+    const docs = read(prefix + '/docs/index.html')
+    assert.ok(docs.includes(prefix ? 'npora（默认）' : 'npora (default)'))
+    for (const metric of ['http.client.request.duration', 'npora.client.request.duration']) {
+      assert.ok(docs.includes(metric))
+    }
+    const snippet = snippets(prefix + '/docs/').find(code => code.includes('openTelemetryMetricsPlugin'))
+    assert.ok(snippet?.includes("semconv: 'both'"))
+    await transform(snippet, { loader: 'ts', format: 'esm' })
+  }
+})

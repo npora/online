@@ -61,9 +61,18 @@
 <!-- content -->
 <div class="actions"><a class="btn" href="https://request.npora.live/zh-cn/playground/"><svg class="action-icon" aria-hidden="true" focusable="false"><use href="/assets/actions.svg#console"></use></svg>在线调试</a><a class="btn outline" href="https://request.npora.live/zh-cn/docs/">阅读请求库文档</a></div>
 <h2 id="install">安装与调用</h2>
-<p><code>@npora/request</code> 在原生 Fetch 之上提供类型提示和一致的错误对象，无运行时依赖。在已有的 TypeScript 项目中安装包，用核心入口创建一个客户端。</p>
-<pre><code>npm install @npora/request</code></pre>
-<p>以下示例适用于浏览器，假设你的同源服务在 <code>/api/user</code> 返回含有 name 的用户对象。</p>
+<p><code>@npora/request</code> 在原生 Fetch 之上提供类型提示和一致的错误对象，无运行时依赖。当前维护 2.x 系列。下面的示例使用 2.1.1，已有 1.x 项目请先阅读<a href="https://request.npora.live/zh-cn/migration/v2/">升级指南</a>。</p>
+<pre><code>npm install @npora/request@2.1.1</code></pre>
+<p>使用 Node.js 22 或更高版本时，将下面的代码保存为 <code>first-request.mjs</code>，在项目目录运行 <code>node first-request.mjs</code>。演示接口返回的用户名为 <code>Ada Lovelace</code>。</p>
+<pre><code>import { createClient } from '@npora/request/core'
+
+const api = createClient({
+  baseURL: 'https://request.npora.live/api',
+  timeout: 5000
+})
+const user = await api.get('/user')
+console.log(user.name)</code></pre>
+<p>在浏览器的 TypeScript 项目中，改用自己的同源接口。下例假定 <code>/api/user</code> 直接返回含有 <code>name</code> 字段的用户对象。</p>
 <pre><code>import { createClient } from '@npora/request/core'
 
 const api = createClient({ baseURL: '/api', timeout: 10_000 })
@@ -72,11 +81,12 @@ console.log(user.name)</code></pre>
 <p>普通调用直接得到响应数据。需要 HTTP 状态或响应头时，改用 <code>getResponse()</code>，从 <code>raw</code> 读取原始响应。泛型约束编译时类型，接口字段来自外部时可配合运行时校验。</p>
 <h2 id="tasks">按场景选择能力</h2>
 <dl>
-<dt>列表筛选</dt><dd>使用 <code>query</code> 传入搜索条件，切换关键词时传入新的 AbortSignal，取消旧请求。<a href="/blog/#cancel">查看取消示例</a></dd>
+<dt>列表筛选</dt><dd>使用 <code>query</code> 传入搜索条件，切换关键词时先调用旧控制器的 <code>abort()</code>，再为新请求传入独立的 <code>signal</code>。<a href="/blog/#cancel">查看取消示例</a></dd>
 <dt>提交表单</dt><dd>使用 <code>json</code> 提交对象，为写入操作保留单次请求语义。需要重试时先与服务端约定幂等机制。</dd>
 <dt>逐步输出</dt><dd>对事件流使用 <code>sse()</code>，用异步迭代逐条读取。切换页面时取消订阅，释放连接。</dd>
 <dt>共享策略</dt><dd>在客户端注册认证、重试、并发控制或缓存插件。将需要登录的业务请求与公开请求分开配置。</dd>
 </dl>
+<p>使用 OpenTelemetry 指标插件时，<code>semconv</code> 默认为 <code>npora</code>，可沿用现有监控面板。迁移期间选择 <code>both</code> 同时记录两套指标，迁移完成后选择 <code>stable</code>，按秒记录每次实际 HTTP 请求的耗时。</p>
 <h2 id="connect">接入两套后台</h2>
 <p>Vue 和 React 的 <code>src/api/client.ts</code> 在响应钩子中判断业务状态并提取 data。新增接口时把泛型写成 data 的形状，避免再访问一次 <code>.data</code>。文件、流和第三方服务可使用单独的客户端。</p>
 <p><a href="https://request.npora.live/zh-cn/features/"><svg class="action-icon" aria-hidden="true" focusable="false"><use href="/assets/actions.svg#plugin"></use></svg>功能与插件</a>　<a href="https://request.npora.live/zh-cn/api/"><svg class="action-icon" aria-hidden="true" focusable="false"><use href="/assets/actions.svg#api"></use></svg>完整 API</a>　<a href="https://github.com/npora/request"><svg class="action-icon" aria-hidden="true" focusable="false"><use href="/assets/actions.svg#code"></use></svg>项目源码</a></p>

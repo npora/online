@@ -9,8 +9,14 @@
 <section class="docs-hero"><div class="eyebrow">NPORA / 2.X</div>
 <h1 data-zh="从 1.x 升级到 2.x">Upgrade from 1.x to 2.x</h1>
 <p data-zh="保留原有核心入口、拦截器和插件 extensions 配置。在测试环境选择一个只读接口，保存旧清单和锁文件。">Keep core imports, interceptors and plugin extensions. Pick a read endpoint on staging and save your manifest and lockfile.</p></section>
-<div class="docs-grid"><aside class="docs-sidebar"><a href="#install" data-zh="安装与比对">Install</a><a href="#adapters" data-zh="可选入口">Optional clients</a><a href="#check" data-zh="验收与回滚">Verify</a></aside>
+<div class="docs-grid"><aside class="docs-sidebar"><a href="#support" data-zh="版本支持">Version support</a><a href="#install" data-zh="安装与比对">Install</a><a href="#adapters" data-zh="可选入口">Optional clients</a><a href="#check" data-zh="验收与回滚">Verify</a></aside>
 <div class="docs-content">
+<section id="support" class="docs-card">
+<h2 data-zh="版本支持">Version support</h2>
+<p data-zh="最新的 2.x 版本接收安全修复。1.x 和更早版本已停止维护。升级前先检查项目的锁文件和运行环境。">The latest 2.x release receives security fixes. Support has ended for 1.x and earlier versions. Check your lockfile and runtime before upgrading.</p>
+<p data-zh="2.1.1 是文档补丁，明确了支持范围和 OpenTelemetry 指标的默认约定。已有项目无需修改配置。">The 2.1.1 documentation patch clarifies version support and the default OpenTelemetry metrics convention. Existing configurations still work.</p>
+<a href="/docs/#metrics" data-zh="查看指标单位和迁移设置">Check metric units and migration settings</a>
+</section>
 <section id="install" class="docs-card"><h2 data-zh="安装与比对">Install and compare</h2>
 <p data-zh="执行 npm install @npora/request@^2 并运行类型检查。对比地址、查询参数、响应结构和错误码。">Run npm install @npora/request@^2 and your type checker. Compare the URL, query, decoded result and error codes.</p>
 <pre class="docs-code">import { createClient } from '@npora/request'

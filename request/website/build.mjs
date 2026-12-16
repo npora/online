@@ -26,7 +26,7 @@ for (const name of ['benchmark-90f58a4.json', 'benchmark-2.1.0.json', 'tools.js'
   await copyFile(new URL(name, root), new URL(name, output))
 }
 await writeFile(new URL('404.html', output), renderIcons(await readFile(new URL('404.html', root), 'utf8')))
-await renderPages(root, output)
+await renderPages(root, output, version)
 await build({ entryPoints: {
     home: fileURLToPath(new URL('home.js', root)),
     app: fileURLToPath(new URL('app.js', root)),

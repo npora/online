@@ -82,4 +82,6 @@ response advances the clock without changing the rest of the console DOM.
 
 ## Comparison snapshot
 
+Use the version in the pinned build’s `dist/build.json` for deployment checks. The latest 2.x release receives security fixes. Direct 1.x users to the [migration guide](https://request.npora.live/migration/v2/). The historical benchmark stays on 2.1.0 until a new measurement replaces the dataset and its labels together.
+
 The homepage renders [three run medians](benchmark-2.1.0.json) at build time. The JSON download shares the same file across languages. Preserve the measured commit, package and build hashes when updating the pinned playground. The benchmark and playground can refer to different builds. Reproduce with the [matrix fixture](https://github.com/npora/request/tree/main/benchmark/matrix). Keep archived results linked from the feature guide.

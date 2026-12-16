@@ -76,7 +76,7 @@ export function renderIcons(html) {
   })
 }
 
-function render(source, route, lang) {
+function render(source, route, lang, version) {
   const interactive = route === '/' || route === '/playground/'
   const page = parse(source.replace('<!--header-->', header(route, interactive)).replace('<!--footer-->', footer))
   const chinese = lang === 'zh-CN'
@@ -87,6 +87,7 @@ function render(source, route, lang) {
   function visit(node) {
     const attr = name => node.attrs?.find(item => item.name === name)
     if (node.tagName === 'html') attr('lang').value = lang
+    if (attr('data-version')) node.childNodes[0].value = version
     if (node.tagName === 'head') head = node
     if (node.tagName === 'main' && route !== '/playground/') {
       node.attrs.push({ name: 'id', value: 'main-content' }, { name: 'tabindex', value: '-1' })
@@ -151,14 +152,14 @@ function comparisonRows({ candidate, clients }) {
   }).join('\n')
 }
 
-export async function renderPages(root, output) {
+export async function renderPages(root, output, version) {
   const snapshot = JSON.parse(await readFile(new URL('benchmark-2.1.0.json', root), 'utf8'))
   const urls = []
   for (const route of Object.keys(routes)) {
     const source = (await readFile(new URL(route.slice(1) + 'index.html', root), 'utf8'))
       .replace('<!--benchmark-rows-->', () => comparisonRows(snapshot))
     for (const language of ['en', 'zh-CN']) {
-      const { html, path, url } = render(source, route, language)
+      const { html, path, url } = render(source, route, language, version)
       const dir = new URL(path.slice(1), output)
       await mkdir(dir, { recursive: true })
       await writeFile(new URL('index.html', dir), html)

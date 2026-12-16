@@ -15,6 +15,10 @@
 
 Go 和 Node 示例正在开发与契约核对中；在各自 README 列出的接口覆盖和本地运行步骤验收完成前，不把它们宣传为完整可用的后台 API。
 
+## Request 2.1.1
+
+[请求库接入示例](https://www.npora.live/request/)使用 `@npora/request` 2.1.1。这个文档补丁明确了 2.x 的维护状态、[从 1.x 升级的步骤](https://request.npora.live/zh-cn/migration/v2/)和 OpenTelemetry 的默认指标约定。Vue 与 React 模板 1.2.2 的锁文件仍使用 2.1.0。
+
 ## 后台 1.2.2 升级检查
 
 1. 对照 Vue 与 React 的 `v1.2.2` 标签，分别核对两个 `source.env` 的完整提交号。生成器和模板发版不会自动替换已部署的页面。

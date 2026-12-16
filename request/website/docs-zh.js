@@ -90,8 +90,6 @@ for (const [key, value] of Object.entries({
   "; inspect request history; or record a real response and export a fixture. Recording is explicit, redacts common credentials, and does not write files automatically.": "按队列返回响应，也可检查请求历史或录制真实响应并导出测试数据。录制需要手动开启，会隐藏常见凭据且不会自动写入文件。",
   "API reference ·": "API 参考 ·",
   "REFERENCE / CONFIGURATION": "参考 / 请求配置",
-  "These options can be supplied to": "这些选项适用于",
-  ", or an individual request. Per-request values override client defaults.": "或单次请求。单次请求配置优先于客户端默认值。",
   "Request overflow throws": "请求超限抛出",
   "; response overflow throws": "，响应超限抛出",
   ". Timeout errors use": "。超时错误使用",

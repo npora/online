@@ -10,6 +10,6 @@
     "preview:react": "node scripts/preview-admin.mjs react"
   },
   "devDependencies": {
-    "wrangler": "4.172.1"
+    "wrangler": "4.173.1"
   }
 }

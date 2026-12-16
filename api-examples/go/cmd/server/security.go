@@ -9,101 +9,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
-
-	"golang.org/x/crypto/bcrypt"
 )
 
-func (a *app) changePassword(w http.ResponseWriter, r *http.Request) {
-	user, _, err := a.authenticate(r)
-	if err != nil {
-		writeError(w, 401, 401, "Authentication required")
-		return
-	}
-	var in struct {
-		CurrentPassword string `json:"currentPassword"`
-		NewPassword     string `json:"newPassword"`
-		TOTPCode        string `json:"totpCode"`
-	}
-	if !decodeJSON(w, r, &in) || len(in.NewPassword) < 6 || len(in.NewPassword) > 128 || bcrypt.CompareHashAndPassword([]byte(user.PasswordHash), []byte(in.CurrentPassword)) != nil {
-		writeError(w, 400, 400, "Invalid password")
-		return
-	}
-	if a.totpEnabled(r.Context(), user.ID) {
-		writeError(w, 501, 501, "Authenticator password changes are not implemented in this example")
-		return
-	}
-	hash, err := bcrypt.GenerateFromPassword([]byte(in.NewPassword), bcrypt.DefaultCost)
-	if err != nil {
-		writeError(w, 500, 500, "Unable to update password")
-		return
-	}
-	tx, err := a.db.BeginTx(r.Context(), nil)
-	if err != nil {
-		writeError(w, 503, 503, "Unable to update password")
-		return
-	}
-	defer tx.Rollback()
-	now := time.Now().UnixMilli()
-	if _, err := tx.ExecContext(r.Context(), `UPDATE sys_user SET password_hash=?,updated_at=? WHERE id=?`, string(hash), now, user.ID); err != nil {
-		writeError(w, 503, 503, "Unable to update password")
-		return
-	}
-	if _, err := tx.ExecContext(r.Context(), `DELETE FROM sys_auth_session WHERE user_id=?`, user.ID); err != nil {
-		writeError(w, 503, 503, "Unable to revoke sessions")
-		return
-	}
-	if err := tx.Commit(); err != nil {
-		writeError(w, 503, 503, "Unable to update password")
-		return
-	}
-	writeJSON(w, 200, envelope{Code: 0, Message: "success", Data: nil})
-}
-
-func (a *app) resetPassword(w http.ResponseWriter, r *http.Request) {
-	var in struct {
-		Username    string `json:"username"`
-		TOTPCode    string `json:"totpCode"`
-		NewPassword string `json:"newPassword"`
-	}
-	if !decodeJSON(w, r, &in) || len(in.NewPassword) < 6 || len(in.NewPassword) > 128 {
-		writeError(w, 400, 400, "Invalid request")
-		return
-	}
-	// Deliberately do not look up the username until reset is implemented so this endpoint
-	// cannot be used to enumerate accounts.
-	writeError(w, 501, 501, "Password reset is not implemented in this example")
-}
-
-func (a *app) totpStatus(w http.ResponseWriter, r *http.Request) {
-	u, _, err := a.authenticate(r)
-	if err != nil {
-		writeError(w, 401, 401, "Authentication required")
-		return
-	}
-	enabled := a.totpEnabled(r.Context(), u.ID)
-	writeJSON(w, 200, envelope{Code: 0, Message: "success", Data: map[string]any{"available": false, "enabled": enabled}})
-}
-func (a *app) totpNotImplemented(w http.ResponseWriter, r *http.Request) {
-	if _, _, err := a.authenticate(r); err != nil {
-		writeError(w, 401, 401, "Authentication required")
-		return
-	}
-	writeError(w, 501, 501, "Authenticator operations are not implemented in this example")
-}
-func (a *app) totpEnabled(ctx context.Context, id uint64) bool {
-	var enabled int
-	err := a.db.QueryRowContext(ctx, `SELECT COALESCE((SELECT enabled FROM sys_user_totp WHERE user_id=?),0)`, id).Scan(&enabled)
-	return err == nil && enabled == 1
-}
-
-func currentSessionHash(a *app, r *http.Request) (string, error) {
-	token := strings.TrimSpace(strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer "))
-	if token == "" {
-		return "", errors.New("missing token")
-	}
-	sum := sha256.Sum256(append(a.pepper, []byte(token)...))
-	return hex.EncodeToString(sum[:]), nil
-}
 func (a *app) ownSessions(w http.ResponseWriter, r *http.Request) {
 	u, _, err := a.authenticate(r)
 	if err != nil {
@@ -210,4 +117,12 @@ func validSessionID(id string) bool {
 func parsePathID(r *http.Request, key string) (uint64, bool) {
 	id, err := strconv.ParseUint(r.PathValue(key), 10, 64)
 	return id, err == nil && id > 0
+}
+func currentSessionHash(a *app, r *http.Request) (string, error) {
+	token := strings.TrimSpace(strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer "))
+	if token == "" {
+		return "", errors.New("missing token")
+	}
+	sum := sha256.Sum256(append(a.pepper, []byte(token)...))
+	return hex.EncodeToString(sum[:]), nil
 }

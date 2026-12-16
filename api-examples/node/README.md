@@ -37,7 +37,7 @@ Put the same database password in `DB_PASSWORD`. For a remote MySQL host, restri
 Create an empty database first. Get the schema files from the Vue template repository (the SQL is intentionally not duplicated in this API example):
 
 ```sh
-git clone --depth 1 --branch v1.1.0 https://github.com/npora/admin-template.git
+git clone --depth 1 --branch v1.2.0 https://github.com/npora/admin-template.git
 ```
 
 Create the empty MySQL database (the client will prompt for the password):
@@ -105,4 +105,4 @@ The canonical endpoint and DTO contract is documented in `admin-template/docs/ap
 
 The server enforces Bearer sessions, permissions on management operations, scrypt password hashes, TOTP replay checks, persisted login throttling, transactional audited writes, and millisecond timestamps. It records success and authenticated failure events for password reset/change, TOTP enable/disable, role grants, and administrator session revocation. Public password-reset attempts are not recorded because no authenticated actor is available and the response intentionally does not confirm whether an account exists. If the audit table is unavailable during a failed operation, the API preserves the original error and writes a generic server log marker; that audit event cannot be persisted until storage recovers.
 
-Menu writes validate parent types and cycles, route paths and names, button permission codes, route component whitelist, and redirect loops. TOTP code consumption is committed in the same transaction as the related password, binding, session, and success-audit writes. The source still has not been exercised against a live MySQL instance or verified end-to-end against both frontends. Do not use this example as a production backend or claim drop-in compatibility until those checks pass. Node and Go share the SQL migration and should keep their route/DTO coverage lists synchronized.
+Menu writes validate parent types and cycles, route paths and names, button permission codes, route component whitelist, and redirect loops. TOTP code consumption is committed in the same transaction as the related password, binding, session, and success-audit writes. Local MySQL 8.4 checks cover login, sessions, eight Vue and React pages, logout and CRUD on an isolated database. These checks do not certify all error paths or production readiness. See [local integration](../README.md). Node and Go share the SQL migration and should keep their route/DTO coverage lists synchronized.

@@ -5,7 +5,7 @@ import {
   createHmac,
   randomBytes,
   scrypt as scryptCallback,
-  timingSafeEqual
+  timingSafeEqual,
 } from 'node:crypto'
 import { promisify } from 'node:util'
 import { config } from './config.mjs'
@@ -19,7 +19,12 @@ export const now = () => Date.now()
 
 export async function hashPassword(password) {
   const salt = randomBytes(16)
-  const derived = await scrypt(`${password}\0${config.pepper}`, salt, 64, { N: 1 << 15, r: 8, p: 1, maxmem: 64 * 1024 * 1024 })
+  const derived = await scrypt(`${password}\0${config.pepper}`, salt, 64, {
+    N: 1 << 15,
+    r: 8,
+    p: 1,
+    maxmem: 64 * 1024 * 1024,
+  })
   return `scrypt$32768$8$1$${salt.toString('base64url')}$${derived.toString('base64url')}`
 }
 
@@ -29,8 +34,20 @@ export async function verifyPassword(password, encoded) {
   const [, N, r, p, saltText, digestText] = match
   const salt = Buffer.from(saltText, 'base64url')
   const expected = Buffer.from(digestText, 'base64url')
-  if (salt.length !== 16 || expected.length !== 64 || Number(N) !== 32768 || Number(r) !== 8 || Number(p) !== 1) return false
-  const actual = await scrypt(`${password}\0${config.pepper}`, salt, expected.length, { N: 32768, r: 8, p: 1, maxmem: 64 * 1024 * 1024 })
+  if (
+    salt.length !== 16 ||
+    expected.length !== 64 ||
+    Number(N) !== 32768 ||
+    Number(r) !== 8 ||
+    Number(p) !== 1
+  )
+    return false
+  const actual = await scrypt(`${password}\0${config.pepper}`, salt, expected.length, {
+    N: 32768,
+    r: 8,
+    p: 1,
+    maxmem: 64 * 1024 * 1024,
+  })
   return timingSafeEqual(expected, actual)
 }
 
@@ -44,9 +61,16 @@ export function encryptSecret(value) {
 
 export function decryptSecret(value) {
   const [ivText, tagText, ciphertextText] = value.split('.')
-  const decipher = createDecipheriv('aes-256-gcm', Buffer.from(config.totpKey, 'hex'), Buffer.from(ivText, 'base64url'))
+  const decipher = createDecipheriv(
+    'aes-256-gcm',
+    Buffer.from(config.totpKey, 'hex'),
+    Buffer.from(ivText, 'base64url'),
+  )
   decipher.setAuthTag(Buffer.from(tagText, 'base64url'))
-  return Buffer.concat([decipher.update(Buffer.from(ciphertextText, 'base64url')), decipher.final()]).toString('utf8')
+  return Buffer.concat([
+    decipher.update(Buffer.from(ciphertextText, 'base64url')),
+    decipher.final(),
+  ]).toString('utf8')
 }
 
 const base32 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'

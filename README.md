@@ -15,9 +15,9 @@
 
 Go 和 Node 示例正在开发与契约核对中；在各自 README 列出的接口覆盖和本地运行步骤验收完成前，不把它们宣传为完整可用的后台 API。
 
-## 后台 1.1.0 升级检查
+## 后台 1.2.0 升级检查
 
-1. 对照 Vue 与 React 的 `v1.1.0` 标签，分别核对两个 `source.env` 的完整提交号。生成器和模板发版不会自动替换已部署的页面。
+1. 对照 Vue 与 React 的 `v1.2.0` 标签，分别核对两个 `source.env` 的完整提交号。生成器和模板发版不会自动替换已部署的页面。
 2. 构建两套演示，验证缓存淘汰、未保存编辑提示、断网恢复及多标签更新。此轮前端升级不需要重新初始化共享数据库。
 3. 发布前保留与线上 `sw.js` 匹配的原始候选或资源快照。临时构建环境也需要恢复该快照。具体步骤见 [Vue 部署](vue/README.md#跨版本懒加载)和 [React 部署](react/README.md#跨版本懒加载)。
 
@@ -44,10 +44,16 @@ bash scripts/build-site.sh request
 | Root directory | `/` |
 | Build command | `npm run build:vue` |
 | Deploy command | `npm run deploy:vue` |
-| Preview command | `npm run preview:vue` |
+| Preview command | `npm run preview:vue -- "<候选源码目录>"` 或 `npm run preview:react -- "<候选源码目录>"`，使用隔离测试数据 |
 
 根目录的构建命令记录 Vue 候选路径，部署命令读取这份记录。首次切换构建来源时，先停用重复发布任务。在共享 API Worker 上只保留一处演示清理 Cron。
 
 ## 双端验收
 
 [Vue 与 React 页面、组件和功能对照](admin-parity.md)列出隔离浏览器测试、共用 API 验收方式和生产检查范围。
+
+## 本地回归
+
+- [两套后端本地联调](api-examples/README.md)和 [OpenAPI 3.1](api-examples/openapi.json)。仅在一次性空库对本机服务执行写入测试。
+- [容量和长时间运行](scripts/stress-admin.md)与[只读监测](scripts/monitor-cloudflare.md)。
+- `node scripts/check-release.mjs` 对比公开发布、站点构建和源版本固定值，不发起部署。

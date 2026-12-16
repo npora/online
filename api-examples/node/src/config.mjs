@@ -15,14 +15,24 @@ export const config = Object.freeze({
     user: process.env.DB_USER || 'npora',
     password: process.env.DB_PASSWORD || '',
     database: process.env.DB_NAME || 'npora_admin',
-    connectionLimit: number('DB_CONNECTION_LIMIT', 10, 1, 100)
+    connectionLimit: number('DB_CONNECTION_LIMIT', 10, 1, 100),
   },
   pepper: process.env.AUTH_PEPPER || '',
   totpKey: process.env.TOTP_ENCRYPTION_KEY || '',
   defaultTtlMs: number('SESSION_DEFAULT_TTL_MS', 8 * 60 * 60 * 1000, 60_000, 365 * 24 * 60 * 60 * 1000),
-  rememberTtlMs: number('SESSION_REMEMBER_TTL_MS', 30 * 24 * 60 * 60 * 1000, 60_000, 365 * 24 * 60 * 60 * 1000),
+  rememberTtlMs: number(
+    'SESSION_REMEMBER_TTL_MS',
+    30 * 24 * 60 * 60 * 1000,
+    60_000,
+    365 * 24 * 60 * 60 * 1000,
+  ),
   totpEnabled: process.env.AUTH_TOTP_ENABLED === 'true',
-  corsOrigins: new Set((process.env.CORS_ORIGINS || '').split(',').map((v) => v.trim()).filter(Boolean))
+  corsOrigins: new Set(
+    (process.env.CORS_ORIGINS || '')
+      .split(',')
+      .map((v) => v.trim())
+      .filter(Boolean),
+  ),
 })
 
 export function validateSecrets() {

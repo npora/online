@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"strconv"
 	"strings"
+	"time"
 )
 
 func (a *app) auditLogs(w http.ResponseWriter, r *http.Request) {
@@ -26,7 +27,7 @@ func (a *app) auditLogs(w http.ResponseWriter, r *http.Request) {
 			args = append(args, value)
 		}
 	}
-	for key, col := range map[string]string{"actorId": "actor_id", "targetId": "target_id", "createdFrom": "created_at >=", "createdTo": "created_at <"} {
+	for key, col := range map[string]string{"actorId": "actor_id=", "targetId": "target_id=", "createdFrom": "created_at >=", "createdTo": "created_at <"} {
 		value := q.Get(key)
 		if value == "" {
 			continue
@@ -89,4 +90,67 @@ func insertAudit(ctx context.Context, tx *sql.Tx, actorID, targetID uint64, targ
 	}
 	_, err := tx.ExecContext(ctx, `INSERT INTO sys_audit_log(actor_id,target_type,target_id,action,result,status_code,created_at) VALUES(?,?,?,?,?,?,?)`, actorID, targetType, targetID, action, result, status, createdAt)
 	return err
+}
+
+// Success events belong to the business transaction. Failed requests are
+// recorded after rollback and keep the original response if audit storage fails.
+type observedResponse struct {
+	http.ResponseWriter
+	status int
+}
+
+func (w *observedResponse) WriteHeader(status int) {
+	w.status = status
+	w.ResponseWriter.WriteHeader(status)
+}
+func (a *app) auditFailure(next http.HandlerFunc) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		response := &observedResponse{ResponseWriter: w}
+		next(response, r)
+		if response.status < 400 {
+			return
+		}
+		var action, key string
+		kind := "user"
+		switch r.Pattern {
+		case "POST /auth/totp/enable":
+			action = "totp_enable"
+		case "POST /auth/totp/disable":
+			action = "totp_disable"
+		case "POST /system/users/{id}/totp/setup":
+			action, key = "totp_enable", "id"
+		case "POST /system/users/{id}/totp/disable":
+			action, key = "totp_disable", "id"
+		case "POST /system/users/{id}/password":
+			action, key = "password_reset", "id"
+		case "PUT /system/roles/{id}/menus":
+			action, key, kind = "role_grant", "id", "role"
+		case "DELETE /system/users/{userId}/sessions/{sessionId}":
+			action, key = "session_revoke", "userId"
+		default:
+			return
+		}
+		actor, _, err := a.authenticate(r)
+		if err != nil {
+			return
+		}
+		id := actor.ID
+		if key != "" {
+			var ok bool
+			id, ok = parsePathID(r, key)
+			if !ok {
+				return
+			}
+		}
+		ctx, cancel := context.WithTimeout(r.Context(), 2*time.Second)
+		defer cancel()
+		tx, err := a.db.BeginTx(ctx, nil)
+		if err != nil {
+			return
+		}
+		defer tx.Rollback()
+		if insertAudit(ctx, tx, actor.ID, id, kind, action, response.status, time.Now().UnixMilli()) == nil {
+			_ = tx.Commit()
+		}
+	}
 }

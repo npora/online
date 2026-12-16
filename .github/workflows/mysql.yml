@@ -1,0 +1,88 @@
+name: Admin templates with MySQL
+
+on:
+  pull_request:
+    branches: [main]
+    paths: ['api-examples/**', 'api/cloudflare/**', 'request/website/package*.json', 'scripts/check-admin.mjs', '.github/workflows/mysql.yml']
+  push:
+    branches: [main]
+    paths: ['api-examples/**', 'api/cloudflare/**', 'request/website/package*.json', 'scripts/check-admin.mjs', '.github/workflows/mysql.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mysql-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  mysql:
+    name: Vue and React / ${{ matrix.backend }} / MySQL 8.4
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        backend: [node, go]
+    env:
+      BACKEND: ${{ matrix.backend }}
+      TEMPLATE_SQL: ${{ github.workspace }}/templates/vue/database/mysql
+      VUE_DIST: ${{ github.workspace }}/templates/vue/dist
+      REACT_DIST: ${{ github.workspace }}/templates/react/dist
+      VITE_DEMO_ENABLED: 'false'
+      VITE_API_PREFIX: /api
+      VITE_AUTHENTICATOR_ENABLED: 'false'
+      API_PORT: '8080'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: npora/admin-template
+          ref: v1.2.0
+          path: templates/vue
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: npora/admin-template-react
+          ref: v1.2.0
+          path: templates/react
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Verify release pins and SQL parity
+        run: |
+          test "$(git -C templates/vue rev-parse HEAD)" = 55ea7c96ce4944a1ae9a553c3b5d9aff93f20c3f
+          test "$(git -C templates/react rev-parse HEAD)" = 92b699e4713850a34c1a10eaed49e52870f989ca
+          for file in "$TEMPLATE_SQL"/[0-9]*.sql; do
+            cmp "$file" "templates/react/database/mysql/$(basename "$file")"
+          done
+      - name: Install and build the two released templates
+        run: |
+          npm ci --prefix request/website --ignore-scripts
+          for site in vue react; do
+            npm ci --prefix "templates/$site"
+            npm run build --prefix "templates/$site"
+          done
+      - name: Start isolated database and API
+        working-directory: api-examples
+        run: |
+          sh local.sh "$BACKEND"
+          curl --fail --silent --show-error --retry 20 --retry-connrefused --retry-delay 2 --max-time 5 http://127.0.0.1:8080/health
+      - name: Test both templates against the local API in Chrome
+        run: LOCAL_API_PORT=8080 node scripts/check-admin.mjs --clean --mysql
+      - name: Check anonymous access and disposable writes
+        run: |
+          node scripts/check-openapi.mjs --local 8080
+          DISPOSABLE_MYSQL=yes node scripts/check-mysql-writes.mjs 8080
+      - name: Remove disposable MySQL volume and containers
+        if: always()
+        working-directory: api-examples
+        run: |
+          if test -f ".local-$BACKEND.env"; then
+            docker compose --env-file ".local-$BACKEND.env" -p "npora-example-$BACKEND" down --volumes
+          fi

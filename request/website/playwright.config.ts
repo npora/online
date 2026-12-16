@@ -16,6 +16,10 @@ export default defineConfig({
   ],
   webServer: {
     command: 'npm run dev', cwd: fileURLToPath(new URL('./', import.meta.url)),
+    // Both Wrangler children share this run's registry, never a stale local binding.
+    env: { CLOUDFLARE_DEV_REGISTRY_PATH: fileURLToPath(new URL(
+      './.artifacts/dev-registry/' + process.pid + '-' + Date.now(), import.meta.url
+    )) },
     // Static HTML can be ready before the external DO binding has connected.
     url: 'http://127.0.0.1:8787/api/health', timeout: 120000, reuseExistingServer: false,
     stdout: 'pipe', stderr: 'pipe'

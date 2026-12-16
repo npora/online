@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>选择本地后端 | Npora</title>
+  <meta name="description" content="Vue 和 React 使用相同的登录、会话和菜单协议。可以对接已有服务，或在空数据库里试跑 MySQL 示例。">
+  <meta name="theme-color" content="#3455ff">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="canonical" href="https://www.npora.live/backend/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Npora">
+  <meta property="og:title" content="选择本地后端">
+  <meta property="og:description" content="Vue 和 React 使用相同的登录、会话和菜单协议。可以对接已有服务，或在空数据库里试跑 MySQL 示例。">
+  <meta property="og:url" content="https://www.npora.live/backend/">
+  <meta property="og:image" content="https://www.npora.live/assets/npora-card.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://www.npora.live/assets/npora-card.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"选择本地后端","url":"https://www.npora.live/backend/","description":"Vue 和 React 使用相同的登录、会话和菜单协议。可以对接已有服务，或在空数据库里试跑 MySQL 示例。","inLanguage":"zh-CN","publisher":{"@type":"Organization","name":"Npora","url":"https://www.npora.live/","logo":"https://www.npora.live/favicon.svg","sameAs":["https://github.com/npora"]}}</script>
+
+  <script src="/site.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">跳到正文</a>
+  <header class="bar"><nav class="wrap" aria-label="主导航">
+    <a class="brand" href="/"><img src="/favicon.svg" width="36" height="36" alt="">Npora</a>
+    <button class="toggle" aria-label="导航菜单" aria-controls="nav" aria-expanded="false" hidden><svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h18"/></svg></button>
+    <div class="nav" id="nav">
+      <a href="/request/">Npora Request</a>
+      <details><summary>后台模板</summary><div><a href="/vue/">Vue 模板</a>
+<a href="/react/">React 模板</a>
+<a href="/compare/">框架对比</a>
+<a href="/create-admin/">生成器</a>
+<a href="/components/">组件展示</a>
+<a href="/examples/">项目示例</a></div></details>
+      <details><summary>文档</summary><div><a href="/getting-started/">快速开始</a>
+<a href="/architecture/">权限与架构</a>
+<a href="/api-guide/">API 接入</a>
+<a href="/database/">数据库</a>
+<a href="/deployment/">部署指南</a>
+<a href="/backend/" aria-current="page">后端示例</a>
+<a href="/tutorials/">实战教程</a></div></details>
+      <details><summary>演示</summary><div><a href="https://vue.npora.live/"><svg class="action-icon" aria-hidden="true" focusable="false"><use href="/assets/actions.svg#demo"></use></svg>Vue 后台</a><a href="https://react.npora.live/"><svg class="action-icon" aria-hidden="true" focusable="false"><use href="/assets/actions.svg#demo"></use></svg>React 后台</a><a href="https://request.npora.live/zh-cn/playground/"><svg class="action-icon" aria-hidden="true" focusable="false"><use href="/assets/actions.svg#console"></use></svg>请求控制台</a></div></details>
+      <details><summary>资源</summary><div><a href="/blog/">技术文章</a>
+<a href="/faq/">常见问题</a>
+<a href="/changelog/">更新记录</a>
+<a href="/showcase/">使用案例</a>
+<a href="/roadmap/">路线图</a>
+<a href="/status/">服务状态</a>
+<a href="/about/">关于 Npora</a></div></details>
+    </div>
+    <div class="tools"><a class="github" href="https://github.com/npora"><svg viewBox="0 0 24 24" aria-hidden="true" width="19" height="19" fill="currentColor"><path d="M12 1.5a10.7 10.7 0 0 0-3.38 20.85c.53.1.73-.23.73-.52v-2c-2.98.65-3.61-1.28-3.61-1.28-.49-1.24-1.19-1.57-1.19-1.57-.97-.67.08-.65.08-.65 1.08.08 1.65 1.1 1.65 1.1.95 1.64 2.5 1.17 3.12.9.1-.69.37-1.16.68-1.43-2.38-.27-4.88-1.19-4.88-5.29 0-1.17.42-2.13 1.1-2.88-.11-.27-.47-1.36.1-2.84 0 0 .9-.28 2.95 1.1a10.2 10.2 0 0 1 5.36 0c2.04-1.38 2.94-1.1 2.94-1.1.59 1.48.22 2.57.11 2.84a4.14 4.14 0 0 1 1.1 2.88c0 4.11-2.51 5.02-4.9 5.29.39.33.73.99.73 2v2.93c0 .29.2.63.74.52A10.7 10.7 0 0 0 12 1.5Z"/></svg>GitHub</a><a class="btn" href="/getting-started/"><svg class="action-icon" aria-hidden="true" focusable="false"><use href="/assets/actions.svg#start"></use></svg>快速开始</a></div>
+  </nav></header>
+  <main id="main">
+<div class="intro"><div class="wrap"><div class="crumb"><a href="/">Npora</a> / 后端示例</div>
+    <h1>选择本地后端</h1><p>Vue 和 React 使用相同的登录、会话和菜单协议。可以对接已有服务，或在空数据库里试跑 MySQL 示例。</p></div></div>
+<div class="wrap guide"><aside class="toc"><strong>本页目录</strong><a href="#select">选择实现</a>
+<a href="#compose">本机启动</a>
+<a href="#connect">接入前端</a>
+<a href="#contract">验收顺序</a></aside><article>
+<!-- content -->
+<h2 id="select">选择实现</h2>
+<p><a href="https://github.com/npora/online/tree/main/api-examples/node">Node.js 示例</a> 使用 mysql2，<a href="https://github.com/npora/online/tree/main/api-examples/go">Go 示例</a> 使用 database/sql。两者仍在验收中，具体覆盖范围以各自 README 为准。不要交替使用同一个示例账号库，本地示例使用独立的凭据和会话密钥。</p>
+<h2 id="compose">本机启动</h2>
+<p>安装 Docker Compose v2 和 OpenSSL，在 online 仓库的 api-examples 目录中运行以下命令。将模板仓库与 online 放在同一级目录，或者将 TEMPLATE_SQL 指向模板的 database/mysql 绝对路径。</p>
+<pre><code>sh local.sh node
+# 或使用另一个端口启动独立的 Go 实例
+API_PORT=8081 sh local.sh go</code></pre>
+<p>Node.js 默认使用 8080，示例中的 Go 使用 8081。首次启动会在独立卷中执行 SQL，无需重复导入。使用 <code>sh local.sh node down</code> 停止对应服务。<a href="https://github.com/npora/online/blob/main/api-examples/openapi.json">查看 OpenAPI 3.1 契约</a></p>
+<h2 id="connect">接入前端</h2>
+<p>按<a href="/database/">数据库指南</a>初始化空库，应用示例的运行时迁移。将开发环境的 VITE_API_URL 设为后端地址，不重复添加 /api。先检查健康端点，再用本地账号登录。</p>
+<h2 id="contract">验收顺序</h2>
+<p>检查登录是否返回 accessToken，刷新后会话是否带回 user 与 routes，再验证注销后旧会话失效。线上演示使用独立的 Worker 和 D1，请勿在 D1 运行 MySQL 脚本。</p>
+<p><a href="/api-guide/">阅读接口指南</a></p>
+<!-- /content -->
+</article></div>
+  </main>
+  <footer><div class="wrap">
+    <div><a class="brand" href="/"><img src="/favicon.svg" width="36" height="36" alt="">Npora</a><p>TypeScript 开源开发工具</p><a class="github" href="https://github.com/npora"><svg viewBox="0 0 24 24" aria-hidden="true" width="19" height="19" fill="currentColor"><path d="M12 1.5a10.7 10.7 0 0 0-3.38 20.85c.53.1.73-.23.73-.52v-2c-2.98.65-3.61-1.28-3.61-1.28-.49-1.24-1.19-1.57-1.19-1.57-.97-.67.08-.65.08-.65 1.08.08 1.65 1.1 1.65 1.1.95 1.64 2.5 1.17 3.12.9.1-.69.37-1.16.68-1.43-2.38-.27-4.88-1.19-4.88-5.29 0-1.17.42-2.13 1.1-2.88-.11-.27-.47-1.36.1-2.84 0 0 .9-.28 2.95 1.1a10.2 10.2 0 0 1 5.36 0c2.04-1.38 2.94-1.1 2.94-1.1.59 1.48.22 2.57.11 2.84a4.14 4.14 0 0 1 1.1 2.88c0 4.11-2.51 5.02-4.9 5.29.39.33.73.99.73 2v2.93c0 .29.2.63.74.52A10.7 10.7 0 0 0 12 1.5Z"/></svg>GitHub</a></div>
+    <div><strong>开发工具</strong><a href="/request/">Npora Request</a>
+<a href="/vue/">Vue 模板</a>
+<a href="/react/">React 模板</a>
+<a href="/compare/">框架对比</a>
+<a href="/create-admin/">生成器</a>
+<a href="/components/">组件展示</a>
+<a href="/examples/">项目示例</a></div>
+    <div><strong>开发指南</strong><a href="/getting-started/">快速开始</a>
+<a href="/architecture/">权限与架构</a>
+<a href="/api-guide/">API 接入</a>
+<a href="/database/">数据库</a>
+<a href="/deployment/">部署指南</a>
+<a href="/backend/" aria-current="page">后端示例</a>
+<a href="/tutorials/">实战教程</a></div>
+    <div><strong>资源</strong><a href="/blog/">技术文章</a>
+<a href="/faq/">常见问题</a>
+<a href="/changelog/">更新记录</a>
+<a href="/showcase/">使用案例</a>
+<a href="/roadmap/">路线图</a>
+<a href="/status/">服务状态</a>
+<a href="/about/">关于 Npora</a></div>
+    <div><strong>在线演示</strong><a href="https://vue.npora.live/"><svg class="action-icon" aria-hidden="true" focusable="false"><use href="/assets/actions.svg#demo"></use></svg>Vue 后台</a><a href="https://react.npora.live/"><svg class="action-icon" aria-hidden="true" focusable="false"><use href="/assets/actions.svg#demo"></use></svg>React 后台</a><a href="https://request.npora.live/zh-cn/playground/"><svg class="action-icon" aria-hidden="true" focusable="false"><use href="/assets/actions.svg#console"></use></svg>请求控制台</a></div>
+  </div></footer>
+</body>
+</html>

@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test'
 
-for (const route of ['/docs/', '/api/', '/features/', '/migration/axios/', '/streaming/']) {
+for (const route of ['/docs/', '/api/', '/features/', '/migration/axios/', '/streaming/', '/migration/v2/', '/tools/']) {
   test(`${route} language selection works without reload loops`, async ({ page }) => {
     let documentNavigations = 0
     page.on('request', request => {
@@ -51,4 +51,19 @@ test('guide links preserve language, metadata and selected scenario', async ({ p
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
   await page.locator('.docs-actions a[href$="?scenario=ndjson"]').click()
   await expect(page.locator('[data-scenario="ndjson"]')).toHaveAttribute('aria-pressed', 'true')
+})
+
+test('local tools generate code and explain throttling', async ({ page }) => {
+  await page.goto('/zh-cn/tools/')
+  await expect(page.locator('#output')).toContainText('createClient')
+  await page.locator('#mode').selectOption('axios')
+  await expect(page.locator('#output')).toContainText('api.post')
+  await page.locator('#mode').selectOption('openapi')
+  await expect(page.locator('#output')).toContainText('/users/{id}')
+  await page.locator('#mode').selectOption('timing')
+  await expect(page.locator('#output')).toContainText('遵循 Retry-After')
+  await page.locator('#input').fill('{')
+  await page.locator('#generate').click()
+  await expect(page.locator('#output')).toContainText('检查 JSON')
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
 })

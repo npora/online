@@ -1,4 +1,6 @@
 export const messages = {
+  "upgrade": {"en":"Upgrade to 2.x","zh-CN":"升级到 2.x"},
+  "tools": {"en":"Developer tools","zh-CN":"请求工具箱"},
   "guide.axios": {"en": "Migrate from Axios", "zh-CN": "从 Axios 迁移"},
   "guide.stream": {"en": "Streaming guide", "zh-CN": "流式请求指南"},
   "nav.docs": {"en": "Configuration", "zh-CN": "配置指南"},
@@ -16,7 +18,7 @@ export const messages = {
   "comparison.hint": {"en": "Scroll sideways for POST, Chrome and bundle size.", "zh-CN": "左右滑动查看 POST、Chrome 和包体积。"},
   "comparison.eyebrow": {"en": "MEASURED, NOT ASSUMED", "zh-CN": "以实测为依据"},
   "comparison.title": {"en": "Choose the right client.", "zh-CN": "选择适合你的请求库。"},
-  "comparison.description": {"en": "Npora candidate 90f58a4, ten libraries and native Fetch. Three runs on December 14, 2026.", "zh-CN": "2026 年 12 月 14 日，同机实测 Npora 候选构建 90f58a4、十个请求库与原生 Fetch，共三次。"},
+  "comparison.description": {"en": "Npora 2.1.0, ten libraries and native Fetch. Three runs on December 16, 2026.", "zh-CN": "2026 年 12 月 16 日，同机实测 Npora 2.1.0 正式版、十个请求库与原生 Fetch，共三次。"},
   "comparison.client": {"en": "Client / version", "zh-CN": "客户端 / 版本"},
   "comparison.get": {"en": "Node GET · req/s", "zh-CN": "Node GET · 次/秒"},
   "comparison.post": {"en": "Node POST · req/s", "zh-CN": "Node POST · 次/秒"},

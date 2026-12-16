@@ -5,10 +5,47 @@ import { existsSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import assert from 'node:assert/strict'
 const live = process.argv.includes('--live')
+const mysql = process.argv.includes('--mysql')
+assert.ok(!(live && mysql), 'MySQL checks require an isolated local server')
+const apiPort = Number(process.env.LOCAL_API_PORT ?? 34318)
+assert.ok(Number.isInteger(apiPort) && apiPort > 0 && apiPort < 65536)
+const demo = process.argv.includes('--demo')
+const clean = process.argv.includes('--clean')
+assert.ok(!(demo && clean) && !(live && clean), 'Choose one build mode')
+const mobile = {width:390,height:844}
+const desktop = {width:1440,height:900}
+const noOverflow = async page => assert.ok(
+  await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1),
+  'Horizontal overflow at ' + new URL(page.url()).pathname
+)
+async function checkLogin(page) {
+  const credentials = page.getByText(/admin.*123456/)
+  const warning = page.getByText(/请勿填写真实信息/)
+  if (demo) {
+    await credentials.first().waitFor()
+    await warning.first().waitFor()
+  } else if (clean) {
+    assert.equal(await credentials.count(),0)
+    assert.equal(await warning.count(),0)
+  }
+  await noOverflow(page)
+  await page.setViewportSize(mobile)
+  await page.getByRole('button',{name:/切换语言/}).click()
+  await page.getByRole('menuitem',{name:'English'}).click()
+  const english = page.getByRole('button',{name:/Change language/})
+  await english.waitFor()
+  if (demo) await page.getByText(/Do not enter real information/).first().waitFor()
+  await noOverflow(page)
+  await english.click()
+  await page.getByRole('menuitem',{name:'简体中文'}).click()
+  await page.getByRole('button',{name:/切换语言/}).waitFor()
+  await noOverflow(page)
+  await page.setViewportSize(desktop)
+}
 const { chromium } = createRequire(new URL('../request/website/package.json', import.meta.url))('@playwright/test')
 const sites = ['vue','react'].filter(site => !process.argv.includes('--site') || process.argv[process.argv.indexOf('--site')+1] === site)
 assert.ok(sites.length)
-const browser = await chromium.launch({ channel: 'chrome' })
+const browser = await chromium.launch({ channel: process.env.ADMIN_BROWSER_CHANNEL || 'chrome' })
 const pages = ['dashboard','profile','system/user','system/department','system/role','system/menu','system/dict','system/audit-log']
 try {
   for (const site of sites) {
@@ -21,16 +58,27 @@ try {
     let password = '123456'
     if (!live) {
       const helpers = await import('../api/cloudflare/tests/helpers/service.mjs')
-      const fixture = await helpers.service({ after: fn => cleanup.push(fn) })
+      const fixture = mysql ? null : await helpers.service({ after: fn => cleanup.push(fn) })
       const { default: worker } = await import('../api/cloudflare/src/index.mjs')
-      password = helpers.password
-      const root = resolve(import.meta.dirname, '../../admin-template' + (site === 'react' ? '-react' : ''), 'dist')
+      if (!mysql) password = helpers.password
+      const root = process.env[site.toUpperCase() + '_DIST']
+        ? resolve(process.env[site.toUpperCase() + '_DIST'])
+        : resolve(import.meta.dirname, '../../admin-template' + (site === 'react' ? '-react' : ''), demo ? 'dist-demo' : 'dist')
       assert.ok(existsSync(resolve(root, 'index.html')))
       await page.route('**/*', async route => {
         const req = route.request()
         const url = new URL(req.url())
         if (url.origin !== origin) return route.abort()
         if (url.pathname.startsWith('/api/')) {
+          if (mysql) {
+            const response = await fetch('http://127.0.0.1:' + apiPort + url.pathname + url.search, {
+              method: req.method(), redirect: 'error', body: req.postDataBuffer() ?? undefined,
+              headers: Object.fromEntries(Object.entries(await req.allHeaders()).filter(([name]) =>
+                ['authorization','content-type','accept'].includes(name)))
+            })
+            return route.fulfill({status: response.status, headers: {'content-type': 'application/json'},
+              body: Buffer.from(await response.arrayBuffer())})
+          }
           const headers = new Headers(await req.allHeaders())
           headers.delete('origin')
           headers.set('CF-Connecting-IP', '192.0.2.42')
@@ -57,11 +105,15 @@ try {
       await page.goto(origin + '/forgot-password')
       await page.locator('input[autocomplete="one-time-code"]').waitFor()
       await page.goto(origin + (live ? '/login' : '/dashboard?resume=1#check'))
-      await page.locator('input[autocomplete=username],input[type=text]').first().fill('admin')
+      const username = page.locator('input[autocomplete=username],input[type=text]').first()
+      await username.waitFor()
+      if (!live) await checkLogin(page)
+      await username.fill('admin')
       await page.locator('input[type=password]').first().fill(password)
       assert.equal(new URL(page.url()).origin,origin)
       await page.locator('button[type=submit]').click()
       await page.waitForURL(url => url.pathname === '/dashboard')
+      if (demo) await page.getByText(/请勿填写真实信息/).first().waitFor()
       if (!live) {
         assert.equal(page.url(), origin + '/dashboard?resume=1#check')
         const button = name => page.getByRole('button',{name,exact:true}).first()
@@ -89,6 +141,10 @@ try {
       await page.getByRole('button',{name:'搜索菜单'}).first().click()
       const dialog = page.getByRole('dialog').last()
       await dialog.getByText('用户管理',{exact:true}).first().waitFor()
+      await dialog.locator('input').first().fill('npora-no-such-menu')
+      await dialog.getByText('没有匹配的菜单',{exact:true}).waitFor()
+      await dialog.locator('input').first().press('Enter')
+      assert.equal(new URL(page.url()).pathname, '/dashboard')
       await dialog.locator('input').first().fill('部门管理')
       await dialog.locator('input').first().press('Enter')
       await page.waitForURL('**/system/department')
@@ -102,21 +158,31 @@ try {
       await page.getByRole('button',{name:'应用设置'}).first().click()
       await page.getByText('恢复默认',{exact:false}).first().waitFor()
       await page.keyboard.press('Escape')
-      for (const path of pages) {
-        if (path !== 'dashboard') await page.goto(origin + '/' + path)
-        await page.getByRole('button',{name:'搜索菜单'}).first().waitFor()
-        await page.waitForLoadState('networkidle')
-        assert.equal(new URL(page.url()).pathname,'/'+path)
-        assert.equal(await page.locator('input[autocomplete=username]:visible').count(),0)
-        const text = await page.locator('body').innerText()
-        assert.doesNotMatch(text,/页面不存在|无权访问|无权限访问|请求失败|Internal Server Error/)
-        console.log(site,path,await page.title(),text.length)
+      for (const viewport of [desktop, mobile]) {
+        await page.setViewportSize(viewport)
+        for (const path of pages) {
+          await page.goto(origin + '/' + path)
+          await page.getByRole('button',{name:'搜索菜单'}).first().waitFor()
+          await page.waitForLoadState('networkidle')
+          assert.equal(new URL(page.url()).pathname,'/'+path)
+          assert.equal(await page.locator('input[autocomplete=username]:visible').count(),0)
+          const text = await page.locator('body').innerText()
+          assert.doesNotMatch(text,/页面不存在|无权访问|无权限访问|请求失败|Internal Server Error/)
+          await noOverflow(page)
+          console.log(site,viewport.width,path,await page.title(),text.length)
+        }
       }
-      await page.setViewportSize({width:390,height:844})
       await page.goto(origin+'/dashboard')
       await page.getByRole('button',{name:'搜索菜单'}).first().waitFor()
       await page.waitForLoadState('networkidle')
-      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth+1), true)
+      if (clean || (demo && !live)) {
+        const trigger = page.getByRole('button',{name:'打开菜单',exact:true}).first()
+        await trigger.click()
+        await page.getByRole('button',{name:'关闭菜单',exact:true}).first().waitFor()
+        await page.keyboard.press('Escape')
+        await trigger.waitFor()
+        if (site === 'react') assert.ok(await trigger.evaluate(el => el === document.activeElement))
+      }
       if (!live) {
         await page.getByRole('button',{name:'用户菜单'}).first().click()
         await page.getByText('退出登录',{exact:true}).first().click()

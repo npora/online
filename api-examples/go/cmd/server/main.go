@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bytes"
 	"context"
 	"crypto/rand"
 	"crypto/sha256"
@@ -9,12 +10,14 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"log"
 	"net/http"
 	"os"
 	"strconv"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	_ "github.com/go-sql-driver/mysql"
 	"golang.org/x/crypto/bcrypt"
@@ -27,18 +30,22 @@ type envelope struct {
 }
 
 type app struct {
-	db      *sql.DB
-	origins map[string]struct{}
-	pepper  []byte
+	db          *sql.DB
+	origins     map[string]struct{}
+	pepper      []byte
+	totpKey     []byte
+	totpEnabled bool
 }
 
 type loginInput struct {
 	Username   string `json:"username"`
 	Password   string `json:"password"`
-	RememberMe bool   `json:"rememberMe"`
+	TOTPCode   string
+	RememberMe bool `json:"rememberMe"`
 }
 
 type userInfo struct {
+	grants       []*menuGrant
 	ID           uint64   `json:"id"`
 	Username     string   `json:"username"`
 	DisplayName  string   `json:"displayName"`
@@ -97,17 +104,30 @@ func main() {
 		log.Fatal("TOKEN_PEPPER must be replaced with exactly 64 hexadecimal characters (32 random bytes)")
 	}
 	a := &app{db: db, origins: origins, pepper: pepper}
+	a.totpEnabled = os.Getenv("AUTH_TOTP_ENABLED") == "true"
+	a.totpKey, err = hex.DecodeString(os.Getenv("TOTP_ENCRYPTION_KEY"))
+	if err != nil || len(a.totpKey) != 32 || bytes.Equal(a.totpKey, pepper) {
+		if a.totpEnabled {
+			log.Fatal("Set an independent TOTP_ENCRYPTION_KEY (64 hex digits)")
+		}
+		a.totpKey = nil
+	}
+	addr := os.Getenv("APP_ADDR")
+	if addr == "" {
+		addr = ":8080"
+	}
+	log.Printf("Npora Go API listening on %s", addr)
+	log.Fatal(http.ListenAndServe(addr, a.handler()))
+}
+
+func (a *app) handler() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /health", a.health)
-	mux.HandleFunc("GET /api/health", a.health)
 	mux.HandleFunc("POST /auth/login", a.login)
 	mux.HandleFunc("POST /auth/logout", a.logout)
-	mux.HandleFunc("POST /auth/password/change", a.changePassword)
-	mux.HandleFunc("POST /auth/password/reset", a.resetPassword)
-	mux.HandleFunc("GET /auth/totp", a.totpStatus)
-	mux.HandleFunc("POST /auth/totp/setup", a.totpNotImplemented)
-	mux.HandleFunc("POST /auth/totp/enable", a.totpNotImplemented)
-	mux.HandleFunc("POST /auth/totp/disable", a.totpNotImplemented)
+	for _, path := range []string{"POST /auth/password/change", "POST /auth/password/reset", "GET /auth/totp", "POST /auth/totp/setup", "POST /auth/totp/enable", "POST /auth/totp/disable", "GET /system/users/{id}/totp", "POST /system/users/{id}/totp/setup", "POST /system/users/{id}/totp/disable", "POST /system/users/{id}/password"} {
+		mux.HandleFunc(path, a.auditFailure(a.credentials))
+	}
 	mux.HandleFunc("GET /auth/sessions", a.ownSessions)
 	mux.HandleFunc("DELETE /auth/sessions/{sessionId}", a.revokeOwnSession)
 	mux.HandleFunc("DELETE /auth/sessions/others", a.revokeOtherSessions)
@@ -119,12 +139,10 @@ func main() {
 	mux.HandleFunc("PUT /system/users/{id}", a.updateUser)
 	mux.HandleFunc("DELETE /system/users/{id}", a.deleteUser)
 	a.registerSystem(mux)
-	addr := os.Getenv("APP_ADDR")
-	if addr == "" {
-		addr = ":8080"
-	}
-	log.Printf("Npora Go API listening on %s", addr)
-	log.Fatal(http.ListenAndServe(addr, a.cors(mux)))
+	root := http.NewServeMux()
+	root.Handle("/api/", http.StripPrefix("/api", mux))
+	root.Handle("/", mux)
+	return a.cors(root)
 }
 
 // ensureDefaultAdmin initializes only an empty database. The demo password is intentionally
@@ -187,8 +205,11 @@ func (a *app) health(w http.ResponseWriter, r *http.Request) {
 
 func (a *app) login(w http.ResponseWriter, r *http.Request) {
 	var input loginInput
-	if !decodeJSON(w, r, &input) || len(input.Username) < 3 || len(input.Username) > 64 || len(input.Password) < 1 || len(input.Password) > 128 {
+	if !decodeJSON(w, r, &input) || len(input.Username) < 3 || len(input.Username) > 64 || len(input.Password) < 1 || utf8.RuneCountInString(input.Password) > 128 {
 		writeError(w, http.StatusBadRequest, 400, "Invalid request")
+		return
+	}
+	if !a.admit(w, r, "login", input.Username) {
 		return
 	}
 	var userID uint64
@@ -199,19 +220,27 @@ func (a *app) login(w http.ResponseWriter, r *http.Request) {
 	var departmentID sql.NullInt64
 	err := a.db.QueryRowContext(r.Context(), `SELECT id, password_hash, display_name, status, is_super_admin, department_id
 		FROM sys_user WHERE username = ? AND deleted_at IS NULL`, input.Username).Scan(&userID, &passwordHash, &displayName, &status, &superAdmin, &departmentID)
-	if err != nil || status != 1 || bcrypt.CompareHashAndPassword([]byte(passwordHash), []byte(input.Password)) != nil {
+	if err != nil || status != 1 || !a.passwordOK(passwordHash, input.Password) {
 		writeError(w, http.StatusUnauthorized, 401, "Invalid username or password")
 		return
 	}
-	// Fail closed while the optional TOTP flow is not implemented in this example.
-	// Never issue a session that bypasses an enabled second factor.
-	var totpEnabled int
-	if err := a.db.QueryRowContext(r.Context(), `SELECT COALESCE((SELECT enabled FROM sys_user_totp WHERE user_id=?),0)`, userID).Scan(&totpEnabled); err != nil {
-		writeError(w, http.StatusServiceUnavailable, 503, "Unable to verify authenticator status")
+	tx, err := a.db.BeginTx(r.Context(), nil)
+	if err != nil {
+		unavailable(w)
 		return
 	}
-	if totpEnabled == 1 {
-		writeError(w, http.StatusNotImplemented, 501, "Authenticator login is not implemented in this example")
+	defer tx.Rollback()
+	var latest string
+	if err = tx.QueryRowContext(r.Context(), "SELECT password_hash FROM sys_user WHERE id=? AND status=1 AND deleted_at IS NULL FOR UPDATE", userID).Scan(&latest); err != nil || latest != passwordHash {
+		writeError(w, 401, 401, "Invalid credentials")
+		return
+	}
+	f, err := binding(r.Context(), tx, userID)
+	if err != nil {
+		unavailable(w)
+		return
+	}
+	if f.enabled && !a.consume(w, r, tx, userID, f, input.TOTPCode) {
 		return
 	}
 	tokenBytes := make([]byte, 32)
@@ -233,13 +262,19 @@ func (a *app) login(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusInternalServerError, 500, "Authentication failed")
 		return
 	}
-	_, err = a.db.ExecContext(r.Context(), `INSERT INTO sys_auth_session(token_hash, public_id, user_id, credential_fingerprint, created_at, expires_at)
+	_, err = tx.ExecContext(r.Context(), `INSERT INTO sys_auth_session(token_hash, public_id, user_id, credential_fingerprint, created_at, expires_at)
 		VALUES (?, ?, ?, ?, ?, ?)`, hex.EncodeToString(tokenHash[:]), hex.EncodeToString(publicIDBytes), userID, fingerprint, now, expiresAt)
 	if err != nil {
 		writeError(w, http.StatusServiceUnavailable, 503, "Authentication service unavailable")
 		return
 	}
-	_, _ = a.db.ExecContext(r.Context(), `UPDATE sys_user SET last_login_at = ?, updated_at = ? WHERE id = ?`, now, now, userID)
+	_, err = tx.ExecContext(r.Context(), `UPDATE sys_user SET last_login_at = ?, updated_at = ? WHERE id = ?`, now, now, userID)
+	if err != nil || tx.Commit() != nil {
+		unavailable(w)
+		return
+	}
+	a.releaseAttempt(r, "login", input.Username)
+	w.Header().Set("Cache-Control", "no-store")
 	writeJSON(w, http.StatusOK, envelope{Code: 0, Message: "success", Data: map[string]any{"accessToken": token, "expiresAt": expiresAt}})
 }
 
@@ -300,7 +335,7 @@ func (a *app) getSession(w http.ResponseWriter, r *http.Request) {
 		writeError(w, 503, 503, "Unable to load user")
 		return
 	}
-	routes, err := a.routes(r.Context(), info)
+	routes, err := dynamicRoutes(info.grants)
 	if err != nil {
 		writeError(w, 503, 503, "Unable to load routes")
 		return
@@ -319,7 +354,7 @@ func (a *app) getRoutes(w http.ResponseWriter, r *http.Request) {
 		writeError(w, 503, 503, "Unable to load user")
 		return
 	}
-	routes, err := a.routes(r.Context(), info)
+	routes, err := dynamicRoutes(info.grants)
 	if err != nil {
 		writeError(w, 503, 503, "Unable to load routes")
 		return
@@ -337,7 +372,7 @@ func (a *app) userInfo(ctx context.Context, user authContext) (userInfo, error) 
 		id := uint64(user.DepartmentID.Int64)
 		info.DepartmentID = &id
 	}
-	rows, err := a.db.QueryContext(ctx, `SELECT r.name FROM sys_user_role ur JOIN sys_role r ON r.id = ur.role_id
+	rows, err := a.db.QueryContext(ctx, `SELECT r.code FROM sys_user_role ur JOIN sys_role r ON r.id = ur.role_id
 		WHERE ur.user_id = ? AND r.status = 1 AND r.deleted_at IS NULL ORDER BY r.sort_order, r.id`, user.ID)
 	if err != nil {
 		return info, err
@@ -353,94 +388,20 @@ func (a *app) userInfo(ctx context.Context, user authContext) (userInfo, error) 
 	if err := rows.Err(); err != nil {
 		return info, err
 	}
-	rows, err = a.db.QueryContext(ctx, `SELECT DISTINCT m.permission FROM sys_user_role ur
-		JOIN sys_role r ON r.id = ur.role_id AND r.status = 1 AND r.deleted_at IS NULL
-		JOIN sys_role_menu rm ON rm.role_id = r.id JOIN sys_menu m ON m.id = rm.menu_id
-		WHERE ur.user_id = ? AND m.type = 3 AND m.permission IS NOT NULL AND m.status = 1 AND m.deleted_at IS NULL ORDER BY m.permission`, user.ID)
+	info.grants, err = a.access(ctx, user.ID, user.IsSuperAdmin)
 	if err != nil {
 		return info, err
 	}
-	defer rows.Close()
-	for rows.Next() {
-		var permission string
-		if err := rows.Scan(&permission); err != nil {
-			return info, err
-		}
-		info.Permissions = append(info.Permissions, permission)
-	}
-	return info, rows.Err()
-}
-
-func (a *app) routes(ctx context.Context, info userInfo) ([]map[string]any, error) {
-	rows, err := a.db.QueryContext(ctx, `SELECT DISTINCT m.id, m.parent_id, m.type, m.title, m.name, m.path,
-		m.component, m.redirect, m.route_query, m.active_menu, m.icon, m.visible, m.always_show, m.keep_alive, m.fixed_tab
-		FROM sys_menu m LEFT JOIN sys_role_menu rm ON rm.menu_id = m.id
-		LEFT JOIN sys_user_role ur ON ur.role_id = rm.role_id
-		LEFT JOIN sys_role r ON r.id = ur.role_id AND r.status = 1 AND r.deleted_at IS NULL
-		WHERE m.type IN (1,2) AND m.status = 1 AND m.deleted_at IS NULL AND ( ? OR ur.user_id = ? )
-		ORDER BY m.sort_order, m.id`, info.IsSuperAdmin, info.ID)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	type routeRow struct {
-		id                                            uint64
-		parent                                        sql.NullInt64
-		kind                                          int
-		title                                         string
-		name, path, component, redirect, active, icon sql.NullString
-		query                                         []byte
-		visible, always, keep, fixed                  bool
-	}
-	var list []routeRow
-	for rows.Next() {
-		var x routeRow
-		if err := rows.Scan(&x.id, &x.parent, &x.kind, &x.title, &x.name, &x.path, &x.component, &x.redirect, &x.query, &x.active, &x.icon, &x.visible, &x.always, &x.keep, &x.fixed); err != nil {
-			return nil, err
-		}
-		list = append(list, x)
-	}
-	if err := rows.Err(); err != nil {
-		return nil, err
-	}
-	byID := map[uint64]map[string]any{}
-	roots := []map[string]any{}
-	for _, x := range list {
-		meta := map[string]any{"title": x.title, "hidden": !x.visible, "alwaysShow": x.always, "keepAlive": x.keep, "fixedTab": x.fixed}
-		if x.icon.Valid {
-			meta["icon"] = x.icon.String
-		}
-		route := map[string]any{"meta": meta, "children": []map[string]any{}}
-		if x.name.Valid {
-			route["name"] = x.name.String
-		}
-		if x.path.Valid {
-			route["path"] = x.path.String
-		}
-		if x.component.Valid {
-			route["component"] = x.component.String
-		}
-		if x.redirect.Valid {
-			route["redirect"] = x.redirect.String
-		}
-		if x.active.Valid {
-			meta["activeMenu"] = x.active.String
-		}
-		if len(x.query) > 0 {
-			var q any
-			if json.Unmarshal(x.query, &q) == nil {
-				route["query"] = q
+	if user.IsSuperAdmin {
+		info.Permissions = []string{"*"}
+	} else {
+		for _, m := range info.grants {
+			if m.kind == 3 {
+				info.Permissions = append(info.Permissions, m.permission.String)
 			}
 		}
-		byID[x.id] = route
-		if x.parent.Valid && byID[uint64(x.parent.Int64)] != nil {
-			p := byID[uint64(x.parent.Int64)]
-			p["children"] = append(p["children"].([]map[string]any), route)
-		} else {
-			roots = append(roots, route)
-		}
 	}
-	return roots, nil
+	return info, nil
 }
 
 func (a *app) listUsers(w http.ResponseWriter, r *http.Request) {
@@ -513,50 +474,12 @@ func (a *app) listUsers(w http.ResponseWriter, r *http.Request) {
 		writeError(w, 503, 503, "Unable to query users")
 		return
 	}
-	queryArgs := append(append([]any{}, args...), size, (page-1)*size)
-	rows, err := a.db.QueryContext(r.Context(), `SELECT u.id,u.username,u.display_name,u.avatar,u.department_id,u.status,u.is_super_admin,u.last_login_at,u.created_at,u.updated_at,d.name,u.email,u.mobile
-		FROM sys_user u LEFT JOIN sys_department d ON d.id=u.department_id AND d.deleted_at IS NULL
-		WHERE `+clause+` ORDER BY u.created_at DESC,u.id DESC LIMIT ? OFFSET ?`, queryArgs...)
+	list, err := a.managedUsers(r.Context(), clause, append(args, size, (page-1)*size)...)
 	if err != nil {
 		writeError(w, 503, 503, "Unable to query users")
 		return
 	}
-	defer rows.Close()
-	list := []map[string]any{}
-	for rows.Next() {
-		var id uint64
-		var username, display string
-		var avatar, deptName, email, mobile sql.NullString
-		var deptID, last, created, updated sql.NullInt64
-		var status uint8
-		var super bool
-		if err := rows.Scan(&id, &username, &display, &avatar, &deptID, &status, &super, &last, &created, &updated, &deptName, &email, &mobile); err != nil {
-			writeError(w, 503, 503, "Unable to query users")
-			return
-		}
-		roles, roleIDs, roleErr := a.userRoleDTO(r.Context(), id)
-		if roleErr != nil {
-			writeError(w, 503, 503, "Unable to query user roles")
-			return
-		}
-		var totpEnabled int
-		_ = a.db.QueryRowContext(r.Context(), `SELECT COALESCE((SELECT enabled FROM sys_user_totp WHERE user_id=?),0)`, id).Scan(&totpEnabled)
-		obj := map[string]any{"id": id, "username": username, "displayName": display, "avatar": nullString(avatar), "departmentId": nullInt(deptID), "departmentName": nullString(deptName), "status": status, "isSuperAdmin": super, "authenticatorEnabled": totpEnabled == 1, "lastLoginAt": nullInt(last), "createdAt": created.Int64, "updatedAt": updated.Int64, "email": nullString(email), "mobile": nullString(mobile), "roleIds": roleIDs, "roles": roles}
-		list = append(list, obj)
-	}
-	if err := rows.Err(); err != nil {
-		writeError(w, 503, 503, "Unable to query users")
-		return
-	}
 	writeJSON(w, 200, envelope{Code: 0, Message: "success", Data: map[string]any{"list": list, "total": total}})
-}
-
-func (a *app) hasPermission(ctx context.Context, userID uint64, permission string) bool {
-	var found int
-	err := a.db.QueryRowContext(ctx, `SELECT 1 FROM sys_user_role ur JOIN sys_role r ON r.id=ur.role_id AND r.status=1 AND r.deleted_at IS NULL
-		JOIN sys_role_menu rm ON rm.role_id=r.id JOIN sys_menu m ON m.id=rm.menu_id
-		WHERE ur.user_id=? AND m.permission=? AND m.type=3 AND m.status=1 AND m.deleted_at IS NULL LIMIT 1`, userID, permission).Scan(&found)
-	return err == nil
 }
 
 func nullString(v sql.NullString) any {
@@ -580,7 +503,7 @@ func decodeJSON(w http.ResponseWriter, r *http.Request, out any) bool {
 	defer r.Body.Close()
 	dec := json.NewDecoder(r.Body)
 	dec.DisallowUnknownFields()
-	return dec.Decode(out) == nil
+	return dec.Decode(out) == nil && dec.Decode(new(any)) == io.EOF
 }
 func writeError(w http.ResponseWriter, status, code int, message string) {
 	writeJSON(w, status, envelope{Code: code, Message: message, Data: nil})
@@ -602,6 +525,7 @@ func (a *app) cors(next http.Handler) http.Handler {
 			}
 			w.Header().Set("Access-Control-Allow-Origin", origin)
 			w.Header().Set("Vary", "Origin")
+			w.Header().Set("Access-Control-Expose-Headers", "Retry-After")
 			w.Header().Set("Access-Control-Allow-Headers", "Authorization, Content-Type")
 			w.Header().Set("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS")
 		}

@@ -1,0 +1,26 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Upgrade to 2.x · Npora Request</title>
+<meta name="description" content="Move from 1.x to 2.x and verify error mapping, cancellation and plugin behavior.">
+<link rel="canonical" href="https://request.npora.live/migration/v2/">
+<link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/docs.css">
+<script type="module" src="/docs.js"></script></head>
+<body><!--header--><main class="docs-shell wrap">
+<section class="docs-hero"><div class="eyebrow">NPORA / 2.X</div>
+<h1 data-zh="从 1.x 升级到 2.x">Upgrade from 1.x to 2.x</h1>
+<p data-zh="保留原有核心入口、拦截器和插件 extensions 配置。在测试环境选择一个只读接口，保存旧清单和锁文件。">Keep core imports, interceptors and plugin extensions. Pick a read endpoint on staging and save your manifest and lockfile.</p></section>
+<div class="docs-grid"><aside class="docs-sidebar"><a href="#install" data-zh="安装与比对">Install</a><a href="#adapters" data-zh="可选入口">Optional clients</a><a href="#check" data-zh="验收与回滚">Verify</a></aside>
+<div class="docs-content">
+<section id="install" class="docs-card"><h2 data-zh="安装与比对">Install and compare</h2>
+<p data-zh="执行 npm install @npora/request@^2 并运行类型检查。对比地址、查询参数、响应结构和错误码。">Run npm install @npora/request@^2 and your type checker. Compare the URL, query, decoded result and error codes.</p>
+<pre class="docs-code">import { createClient } from '@npora/request'
+const api = createClient({ baseURL: '/api', timeout: 5000 })
+const users = await api.get('/users', { query: { page: 1 } })</pre></section>
+<section id="adapters" class="docs-card"><h2 data-zh="按需引入 2.0 的新入口">Select optional 2.0 imports</h2>
+<p data-zh="现有调用可保持不变。若采用 OpenAPI 或分页客户端，请核对继承的请求体和状态码策略，两者都会覆盖这些默认值。验证空页和重复游标。">Keep existing calls. OpenAPI and pagination replace inherited bodies and HTTP policies. Check empty pages and repeated cursors.</p>
+<a href="/api/#openapi">OpenAPI</a> · <a href="/api/#pagination" data-zh="分页">Pagination</a> · <a href="/api/#lite">Lite</a></section>
+<section id="check" class="docs-card"><h2 data-zh="验证 2.1 的异步处理">Verify 2.1 settlement</h2>
+<p data-zh="异步错误映射和回退完成后才会通知 settled。验证页面最终错误、流式取消、切换账号后的过期请求和插件卸载。">Settled observers run after async error mapping and fallback. Verify the displayed error, stream cancellation, stale requests after switching accounts and plugin teardown.</p>
+<p data-zh="先灰度只读请求。不要重复提交生产写操作。回滚时一并恢复清单和锁文件，再重新安装依赖。">Roll out reads first. Avoid replaying production writes. To revert, restore both manifest and lockfile and reinstall.</p>
+<a href="/tools/" data-zh="打开工具箱">Developer tools</a></section>
+</div></div></main><!--footer--></body></html>

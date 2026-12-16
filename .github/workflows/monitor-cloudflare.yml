@@ -1,0 +1,32 @@
+name: Optional Cloudflare analytics
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '26 * * * *'
+
+permissions:
+  contents: read
+
+jobs:
+  analytics:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || vars.ENABLE_CF_MONITOR == 'true')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: node --test scripts/monitor-cloudflare.test.mjs
+      - name: Query read-only analytics
+        env:
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          CF_ANALYTICS_TOKEN: ${{ secrets.CF_ANALYTICS_TOKEN }}
+          WORKER_ERROR_PERCENT: ${{ vars.WORKER_ERROR_PERCENT }}
+          D1_ROWS_READ_ALERT: ${{ vars.D1_ROWS_READ_ALERT }}
+          D1_ROWS_WRITTEN_ALERT: ${{ vars.D1_ROWS_WRITTEN_ALERT }}
+        run: node scripts/monitor-cloudflare.mjs

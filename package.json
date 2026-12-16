@@ -6,7 +6,8 @@
     "build:vue": "bash scripts/build-site.sh vue",
     "deploy:vue": "bash vue/deploy.sh latest --deploy",
     "prepare:vue-api": "node vue/prepare-api.mjs",
-    "preview:vue": "wrangler preview --config vue/wrangler.jsonc"
+    "preview:vue": "node scripts/preview-admin.mjs vue",
+    "preview:react": "node scripts/preview-admin.mjs react"
   },
   "devDependencies": {
     "wrangler": "4.172.1"

@@ -82,4 +82,4 @@ response advances the clock without changing the rest of the console DOM.
 
 ## Comparison snapshot
 
-The homepage renders [three run medians](benchmark-90f58a4.json) at build time. The JSON download shares the same file across languages. Preserve the measured commit, package and build hashes when updating the pinned playground. The benchmark and playground can refer to different builds. Reproduce with the [matrix fixture](https://github.com/npora/request/tree/90f58a48b557664705f3ce6acc29952808040162/benchmark/matrix). Keep archived results linked from the feature guide.
+The homepage renders [three run medians](benchmark-2.1.0.json) at build time. The JSON download shares the same file across languages. Preserve the measured commit, package and build hashes when updating the pinned playground. The benchmark and playground can refer to different builds. Reproduce with the [matrix fixture](https://github.com/npora/request/tree/main/benchmark/matrix). Keep archived results linked from the feature guide.

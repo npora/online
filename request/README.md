@@ -4,7 +4,7 @@
 
 ## 多语言和搜索入口
 
-英文首页、配置、API 参考、功能页和调试台分别使用 `/`、`/docs/`、`/api/`、`/features/` 和 `/playground/`。专项指南提供 `/migration/axios/` 和 `/streaming/`，覆盖 Axios 迁移、Vue 与 React 的请求取消和流式响应。简体中文地址统一添加 `/zh-cn` 前缀。构建从同一套路由和翻译生成十四份静态 HTML、互相对应的 hreflang、独立 canonical 和 `/sitemap.xml`，分享图为 `/request-card.png`。调试台切换语言保留正在运行的请求，首页切换语言保留录制脚本。调试台可通过 `?scenario=sse` 指定场景，用户点击运行才会发出测试请求。API 文档使用末尾斜杠，控制台请求仍使用原有 `/api/*` 服务地址。
+英文首页、配置、API 参考、功能页和调试台分别使用 `/`、`/docs/`、`/api/`、`/features/` 和 `/playground/`。新增 2.x 升级页 `/migration/v2/` 和本地工具 `/tools/`。专项指南提供 `/migration/axios/` 和 `/streaming/`，覆盖 Axios 迁移、Vue 与 React 的请求取消和流式响应。简体中文地址统一添加 `/zh-cn` 前缀。构建从同一套路由和翻译生成十八份静态 HTML、互相对应的 hreflang、独立 canonical 和 `/sitemap.xml`，分享图为 `/request-card.png`。调试台切换语言保留正在运行的请求，首页切换语言保留录制脚本。调试台可通过 `?scenario=sse` 指定场景，用户点击运行才会发出测试请求。API 文档使用末尾斜杠，控制台请求仍使用原有 `/api/*` 服务地址。
 
 中文入口可直接访问[配置文档](https://request.npora.live/zh-cn/docs/)、[API 参考](https://request.npora.live/zh-cn/api/)、[功能指南](https://request.npora.live/zh-cn/features/)和[在线调试台](https://request.npora.live/zh-cn/playground/)。站点 SVG 调整的构建与检查见[前端维护说明](website/README.md#svg-icons)。请求库版本由候选源码决定，独立于后台模板的版本。
 

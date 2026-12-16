@@ -1,0 +1,99 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Developer tools · Npora Request</title>
+<meta name="description" content="Generate request code, map Axios options and inspect response timings locally.">
+<link rel="canonical" href="https://request.npora.live/tools/">
+<link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/docs.css">
+<script type="module" src="/docs.js"></script></head>
+<body><!--header--><main class="docs-shell wrap">
+<section class="docs-hero"><div class="eyebrow">NPORA / DEVTOOLS</div>
+<h1 data-zh="请求工具箱">Developer tools</h1>
+<p data-zh="仅在本页处理示例 JSON。请先删除真实凭据和个人信息。不会执行代码或发送请求。">Use synthetic JSON without credentials or personal data. All processing stays local. No code execution or network calls.</p></section>
+<div class="docs-grid"><aside class="docs-sidebar"><a href="#convert" data-zh="生成与分析">Generate and inspect</a><a href="#guide" data-zh="选型与实践">Client guide</a><a href="#diagnostics" data-zh="诊断事件">Diagnostics</a><a href="#upload" data-zh="断点续传">Resume uploads</a><a href="#queue" data-zh="缓存与并发">Cache and queues</a></aside>
+<div class="docs-content"><section class="docs-card" id="convert"><h2 data-zh="生成与分析">Generate and inspect</h2>
+<label for="mode" data-zh="工具">Tool</label>
+<select id="mode" class="docs-search">
+<option value="config" data-zh="生成客户端配置">Client configuration</option>
+<option value="axios" data-zh="转换 Axios JSON 配置">Convert Axios JSON</option>
+<option value="openapi" data-zh="生成 OpenAPI 3 路由调用">OpenAPI 3 route calls</option>
+<option value="timing" data-zh="分析延迟与状态码">Latency and HTTP errors</option>
+</select>
+<p data-zh="切换工具会重置输入。Axios 仅支持 JSON 和普通查询参数。OpenAPI 需另用 openapi-typescript 生成 paths 类型，调用时按类型提供参数。耗时以毫秒为单位。">Changing tools resets the example. Axios accepts JSON and simple query parameters. Generate paths with openapi-typescript separately and supply typed parameters to OpenAPI calls. Use milliseconds for timings.</p>
+<label for="input" data-zh="示例输入">Example input</label>
+<textarea id="input" class="docs-search" rows="8" spellcheck="false"></textarea>
+<button class="docs-copy" type="button" id="generate" data-zh="生成结果">Run</button>
+<pre class="docs-code" id="output" aria-live="polite"></pre>
+</section>
+<section class="docs-card" id="guide"><h2 data-zh="如何选择客户端">Choose a client</h2>
+<p data-zh="原生 Fetch 适合单次调用，先检查 response.ok 再解析 JSON。Ky 用户可对照 searchParams 和 query，迁移时先明确重试策略。Axios 的 params、data 分别映射到 query、json，文件上传请保留 FormData。">For a single Fetch call, check response.ok before parsing JSON. Map Ky searchParams to query and review retries before switching. Map Axios params and data to query and json. Preserve FormData for uploads.</p>
+<p data-zh="以下四种方法分别读取同一页 JSON。只调用你正在评估的方法。先用 200 核对结果，再模拟 404，检查 HTTP 异常和取消处理。">These alternatives load the same page of JSON. Call only the method under test. Verify a 200 result, then simulate 404 and test cancellation.</p>
+<pre class="docs-code">import axios from 'axios'
+import ky from 'ky'
+import { createClient } from '@npora/request/core'
+
+const api = createClient()
+export const readPage = {
+  async fetch(url: string, signal: AbortSignal) {
+    const target = new URL(url)
+    target.searchParams.set('page', '2')
+    const response = await fetch(target, { signal })
+    if (!response.ok) throw Error(String(response.status))
+    return response.json()
+  },
+  async axios(url: string, signal: AbortSignal) {
+    return (await axios.get(url, { params: { page: 2 }, signal })).data
+  },
+  ky(url: string, signal: AbortSignal) {
+    return ky.get(url, { searchParams: { page: 2 }, retry: 0, signal }).json()
+  },
+  npora(url: string, signal: AbortSignal) {
+    return api.get(url, { query: { page: 2 }, signal })
+  }
+}</pre>
+<p data-zh="传入不带查询参数的绝对地址和新的 AbortController().signal。对照时关闭 Ky 的重试，并使用相同的超时设置。">Supply an absolute URL without a query string and a fresh AbortController().signal. Disable retries in Ky and align timeout settings before comparing performance.</p>
+<p data-zh="在 Node 中用绝对 baseURL，按请求创建含用户信息的客户端。Vue 和 React 在组件卸载时取消请求。对于 AI 流式输出，逐条处理 SSE，用户停止时中止读取。">Use an absolute baseURL in Node and scope user-specific clients to one request. Cancel on Vue and React unmount. Consume AI output one SSE event at a time and abort on stop.</p>
+<a href="/migration/axios/" data-zh="迁移与组件取消">Migration and cleanup</a> · <a href="/streaming/">SSE / NDJSON</a> · <a href="/features/#benchmarks" data-zh="性能报告">Benchmarks</a>
+</section>
+<section class="docs-card" id="diagnostics"><h2 data-zh="从请求诊断事件分析延迟">Inspect diagnostics events</h2>
+<p data-zh="在本地测试环境运行下例，把输出的 JSON 数组粘贴到「分析延迟与状态码」。最多保留最近 100 条。状态 0 表示没有可用的 HTTP 状态码。">Run on a local fixture, then paste the JSON array into Latency and HTTP errors. Keep at most 100 samples. A zero means the HTTP status was unavailable.</p>
+<pre class="docs-code">import { createClient } from '@npora/request/core'
+import { diagnosticsPlugin } from '@npora/request/diagnostics'
+
+const rows: { status: number, ms: number }[] = []
+const client = createClient().use(diagnosticsPlugin(event =&gt; {
+  rows.push({ status: event.status ?? 0, ms: event.durationMs })
+  if (rows.length &gt; 100) rows.shift()
+}))
+export async function inspect(url: string) {
+  try { return await client.get(url) }
+  finally { console.log(JSON.stringify(rows)) }
+}</pre>
+<p data-zh="先核对状态分布，再看 P50 和 P95。流式耗时截至请求处理结束，不能等同于读取完整响应。通过 retries、cacheHit 与 errorCode 可进一步区分重试、缓存命中和失败原因。">Check status counts before P50 and P95. Stream timing ends at pipeline settlement, before complete consumption. Inspect retries, cacheHit and errorCode to distinguish retries, cache hits and failures.</p>
+</section>
+<section class="docs-card" id="upload"><h2 data-zh="大文件上传与恢复">Resume interrupted uploads</h2>
+<p data-zh="为每个用户的每份文件创建独立会话。服务端通过 HEAD 返回 Upload-Length 和 Upload-Offset。PATCH 必须原子核对偏移量，写入后返回 204 和新偏移量。">Use one session per user and file. HEAD returns Upload-Length and Upload-Offset. PATCH must validate the offset atomically and return 204 with the committed offset.</p>
+<pre class="docs-code">import { uploadResumable } from '@npora/request/resumable'
+
+export function send(url: string, file: Blob, signal: AbortSignal) {
+  return uploadResumable(url, file, {
+    signal, chunkSize: 4 * 1024 * 1024,
+    onCommit(offset) { console.log(offset) }
+  })
+}</pre>
+<p data-zh="中断后用原文件和原会话地址再次调用，先重新查询进度。提交字节数只反映存储进度，文件发布需另行确认。">Retry with the same session URL and file to query progress again. Confirm asset publication separately from committed bytes.</p>
+</section>
+<section class="docs-card" id="queue"><h2 data-zh="缓存与并发控制">Cache and concurrency</h2>
+<p data-zh="下面的示例限制同源请求并发。仅缓存公共目录读取，修改目录后清空缓存。多用户服务端按用户隔离缓存实例。">Limit simultaneous requests per origin. Cache public catalog reads and clear them after mutations. Isolate cache instances per user on shared servers.</p>
+<pre class="docs-code">import { createClient } from '@npora/request/core'
+import { cachePlugin } from '@npora/request/plugins/cache'
+import { concurrencyPlugin } from '@npora/request/plugins/concurrency'
+
+const cache = cachePlugin()
+const api = createClient({ baseURL: '/api' })
+  .use(cache)
+  .use(concurrencyPlugin({ maxConcurrent: 4, maxQueue: 100 }))
+export function catalog() {
+  return api.get('/catalog', { extensions: { cache: { enabled: true } } })
+}
+export function invalidate() { return cache.clear() }</pre>
+</section></div></div></main><!--footer--><script type="module" src="/tools.js"></script></body></html>

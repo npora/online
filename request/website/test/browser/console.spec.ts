@@ -3,13 +3,17 @@ import { readFileSync } from 'node:fs'
 const { version } = JSON.parse(readFileSync(new URL('../../dist/build.json', import.meta.url), 'utf8'))
 
 test('comparison snapshot is accessible, dated and bilingual', async ({ page }, testInfo) => {
+  const { clients: [first] } = await (await page.request.get('/benchmark-2.1.0.json')).json()
   await page.goto('/')
   const section = page.locator('#comparison')
   await expect(section.getByRole('heading')).toHaveText('Choose the right client.')
   await expect(section.locator('tbody tr')).toHaveCount(12)
   await expect(section.getByRole('table')).toContainText('Axios 1.22.0')
-  await expect(section.locator('tbody tr').first().locator('td')).toHaveText(['22,377', '15,020', '6,618', '14,406'])
-  await expect(section).toContainText('candidate 90f58a4')
+  await expect(section.locator('tbody tr').first().locator('td')).toHaveText([
+    ...['nodeGet','nodePost','chromeGet'].map(key => Math.round([...first[key]].sort((a,b) => a-b)[1]).toLocaleString('en-US')),
+    first.gzipBytes.toLocaleString('en-US')
+  ])
+  await expect(section).toContainText('Npora 2.1.0')
   await expect(section).toContainText('do not predict production')
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
   // Section captures extend beyond the viewport. Keep sticky page chrome out of the image.
@@ -18,8 +22,8 @@ test('comparison snapshot is accessible, dated and bilingual', async ({ page }, 
   await expect(section.getByRole('heading')).toHaveText('选择适合你的请求库。')
   await expect(section).toContainText('结果不能预测生产环境延迟')
   await expect(section).toContainText('原生 Fetch')
-  await expect(section.locator('a[download]')).toHaveAttribute('href', '/benchmark-90f58a4.json')
-  const data = await page.request.get('/benchmark-90f58a4.json')
+  await expect(section.locator('a[download]')).toHaveAttribute('href', '/benchmark-2.1.0.json')
+  const data = await page.request.get('/benchmark-2.1.0.json')
   expect((await data.json()).clients).toHaveLength(12)
   await section.locator('tbody tr').first().scrollIntoViewIfNeeded()
   await section.locator('.comparison-scroll').evaluate(el => { el.scrollLeft = el.scrollWidth })
@@ -27,7 +31,7 @@ test('comparison snapshot is accessible, dated and bilingual', async ({ page }, 
   await expect(section.locator('tbody tr').first().locator('td').last()).toBeInViewport()
   await section.locator('a[href="/zh-cn/features/#benchmarks"]').click()
   await expect(page.locator('#benchmarks')).toContainText('历史报告 · 1.23.3')
-  await expect(page.locator('#benchmarks a[download]')).toHaveAttribute('href', '/benchmark-90f58a4.json')
+  await expect(page.locator('#benchmarks a[download][href*="2.1.0"]')).toHaveAttribute('href', '/benchmark-2.1.0.json')
 })
 
 test('all ten real scenarios complete and report actual network activity', async ({ page }, testInfo) => {

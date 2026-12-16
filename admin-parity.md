@@ -14,6 +14,12 @@ node scripts/check-admin.mjs --live
 node scripts/check-admin.mjs --live --site react
 ```
 
+在两个模板目录分别运行 `VITE_DEMO_ENABLED=false npm run build` 和 `VITE_DEMO_ENABLED=true npx vite build --outDir dist-demo`，再从本仓库运行 `node scripts/check-admin.mjs --clean` 和 `node scripts/check-admin.mjs --demo`。前者确认纯净版隐藏演示账号与提示，后者核对登录页中英文提示和后台共享数据说明。两种模式都检查移动端侧栏的 Esc 关闭。可用 `VUE_DIST`、`REACT_DIST` 指定其他构建目录。
+
+`.github/workflows/admin.yml` 使用各站 `source.env` 固定版本构建，在隔离环境中检查双端、官网及共享 [OpenAPI 3.1 契约](api-examples/openapi.json)。定时和手动运行还会执行 `node scripts/check-release.mjs`，需将上述两个目录变量设为固定候选的 dist。只读检查覆盖五个 HTTPS 入口、两份 npm latest、四个 GitHub Release、各站源码引用、Request 发布信息、两个后台的入口脚本以及官网更新记录。入口脚本差异可能来自构建环境，失败时先比对构建日志，不触发自动部署。
+
+`node scripts/check-openapi.mjs` 校验共享契约、Go 路由声明和 Node README 的方法路径清单。对一次性本地测试服务可追加 `--local 端口号` 验证匿名请求会被拒绝。这些检查无法证明授权后 DTO、权限和业务行为完全相同。
+
 默认模式通过内存 SQLite 驱动真实 Worker 请求处理器，使用独立浏览器上下文，拦截其他来源。线上模式只用公开演示账号登录和查看数据，不提交管理表单。若返回 429，以日志中的 Retry-After 为准。测试会话之间不共享浏览器存储。
 
 ## 页面与组件对照
@@ -45,4 +51,4 @@ node scripts/check-admin.mjs --live --site react
 
 ## 验收边界
 
-线上脚本覆盖登录、忘记密码入口、搜索跳转、设置、工作台、个人中心、六个系统管理页、移动工作台及 404。默认模式额外核对带查询和锚点的回跳、深浅主题、锁屏刷新和解锁、刷新权限、标签右键和退出。表格中其余检查点需要配合源码检查、单元测试或隔离交互测试。不要在公共站点更改演示密码、绑定验证器、撤销其他访客会话或执行破坏性操作。React 本地资料使用用户 ID 与用户名共同区分，不会自动读取仅按 ID 保存的旧资料。
+线上脚本覆盖登录、忘记密码入口、搜索跳转、设置、工作台、个人中心、六个系统管理页、上述八页的 1440 和 390 像素宽布局及 404。默认模式额外核对移动登录页语言切换、带查询和锚点的回跳、深浅主题、锁屏刷新和解锁、刷新权限、标签右键和退出。表格中其余检查点需要配合源码检查、单元测试或隔离交互测试。不要在公共站点更改演示密码、绑定验证器、撤销其他访客会话或执行破坏性操作。React 本地资料使用用户 ID 与用户名共同区分，不会自动读取仅按 ID 保存的旧资料。

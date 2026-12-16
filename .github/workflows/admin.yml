@@ -1,0 +1,51 @@
+name: Admin demos and website
+
+on:
+  pull_request:
+    branches: [main]
+    paths: ['www/**', 'api/**', 'api-examples/**', 'vue/**', 'react/**', 'scripts/**', '.github/workflows/admin.yml']
+  push:
+    branches: [main]
+    paths: ['www/**', 'api/**', 'api-examples/**', 'vue/**', 'react/**', 'scripts/**', '.github/workflows/admin.yml']
+  workflow_dispatch:
+  schedule:
+    - cron: '17 2 * * *'
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Website and demo Worker tests
+        run: node --test www/*.test.mjs react/worker.test.mjs scripts/prepare-admin-assets.test.mjs scripts/preview-admin.test.mjs
+      - name: Shared API contract
+        run: node scripts/check-openapi.mjs
+      - name: Build pinned candidates
+        shell: bash
+        run: |
+          set -euo pipefail
+          for site in vue react; do
+            log="$RUNNER_TEMP/$site.log"
+            bash scripts/build-site.sh "$site" | tee "$log"
+            candidate="$(sed -n 's/^Candidate checkout: //p' "$log")"
+            test -f "$candidate/dist/index.html"
+            printf '%s_DIST=%s/dist\n' "${site^^}" "$candidate" >> "$GITHUB_ENV"
+          done
+      - name: Verify HTTPS, releases, npm and deployed builds
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        run: node scripts/check-release.mjs
+      - name: Isolated Chrome checks with in-memory SQLite
+        run: |
+          npm ci --prefix request/website --ignore-scripts
+          node scripts/check-admin.mjs --demo
+          node scripts/check-www.mjs

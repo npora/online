@@ -59,16 +59,20 @@ async function check(site) {
     const a = await login()
     const b = await login()
     await a.locator('input').first().fill('keep-my-input')
-    version++
-    await b.evaluate(async () => (await navigator.serviceWorker.ready).update())
-    await b.getByRole('button', { name: '刷新网页' }).waitFor()
-    await Promise.all([b.waitForEvent('load'), b.getByRole('button', { name: '刷新网页' }).click()])
-    await b.getByText('忘记密码？').waitFor()
-    await a.bringToFront()
-    await a.getByRole('button', { name: '刷新网页' }).waitFor()
-    assert.equal(await a.locator('input').first().inputValue(), 'keep-my-input')
-    assert.deepEqual(await a.evaluate(() => caches.keys()), [])
-    console.log(site, 'missing module, manual reload, two-tab activation, retained input OK')
+    // Keep one tab dirty while a second tab installs ten successive workers.
+    for (let cycle = 1; cycle <= 10; cycle++) {
+      await b.bringToFront()
+      version++
+      await b.evaluate(async () => (await navigator.serviceWorker.ready).update())
+      await b.getByRole('button', { name: '刷新网页' }).waitFor()
+      await Promise.all([b.waitForEvent('load'), b.getByRole('button', { name: '刷新网页' }).click()])
+      await b.getByText('忘记密码？').waitFor()
+      await a.bringToFront()
+      await a.getByRole('button', { name: '刷新网页' }).waitFor()
+      assert.equal(await a.locator('input').first().inputValue(), 'keep-my-input')
+      assert.deepEqual(await a.evaluate(() => caches.keys()), [])
+    }
+    console.log(site, 'missing module, manual reload, 10 two-tab activations, retained input OK')
   } finally {
     await context.close()
     server.close()

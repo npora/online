@@ -10,7 +10,7 @@ export const pool = mysql.createPool({
   timezone: 'Z',
   supportBigNumbers: true,
   bigNumberStrings: false,
-  decimalNumbers: true
+  decimalNumbers: true,
 })
 
 export async function query(sql, values = []) {
@@ -24,7 +24,7 @@ export async function transaction(fn) {
     await connection.beginTransaction()
     const result = await fn({
       execute: (sql, values = []) => connection.execute(sql, values),
-      query: async (sql, values = []) => (await connection.execute(sql, values))[0]
+      query: async (sql, values = []) => (await connection.execute(sql, values))[0],
     })
     await connection.commit()
     return result

@@ -44,3 +44,7 @@
   .docs-card { padding:24px 0 }
   .docs-actions a,.docs-tabs a { padding-inline:10px; font-size:13px }
 }
+
+#convert .docs-search { display:block; width:100%; max-width:100%; margin:8px 0 18px; }
+#convert textarea.docs-search { height:auto; min-height:12em; resize:vertical; font-family:monospace; }
+#convert #output { white-space:pre-wrap; overflow-wrap:anywhere; }

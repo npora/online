@@ -19,6 +19,13 @@ const pages = [
   ['blog', '技术文章', '开发手记 · Npora 实践教程', '跟随示例实现可取消的查询，定位登录后菜单缺失，理解后台毫秒时间戳和时区转换。'],
   ['changelog', '更新记录', '版本更新记录', '查看生成器、请求库和在线站点的变化，了解旧命令、文档链接和线上入口的迁移方式。'],
   ['about', '关于 Npora', '关于 Npora · 开源开发工具', '了解 Npora 的请求库、生成器、后台模板与在线演示各自的职责、源码与反馈入口。'],
+  ["examples", "项目示例", "从查询到权限控制", "把请求、菜单和权限接到同一个业务页面。以用户目录为例，分别说明前端和服务端各自要完成的工作。"],
+  ["backend", "后端示例", "选择本地后端", "Vue 和 React 使用相同的登录、会话和菜单协议。可以对接已有服务，或在空数据库里试跑 MySQL 示例。"],
+  ["components", "组件展示", "同一操作，两套组件库", "对照 Element Plus 和 Ant Design 的实现。以下链接会进入公开演示，两站共享数据，请勿填写真实信息。"],
+  ["tutorials", "实战教程", "从生成项目到首次登录", "用一个本地后端验证两套模板，按请求出现的顺序逐步定位接入问题。"],
+  ["showcase", "使用案例", "Npora 项目中的实际应用", "从公开演示了解请求库、后台模板和在线控制台如何组合。所有案例均来自 Npora 自有项目。"],
+  ["roadmap", "路线图", "项目路线图", "按可验证的结果跟踪开发方向。计划中的能力可能调整，安装时请核对已发布版本。"],
+  ["status", "服务状态", "站点连通性", "从官网边缘节点检查四个入口的 HTTP 响应。检测不提交登录信息，也不代表每个地区的访问质量或数据库可用性。"],
   ['404', '404', '页面未找到', '返回 Npora 官网或浏览快速开始。']
 ]
 const path = key => key ? '/' + key + '/' : '/'
@@ -26,7 +33,7 @@ const logo = '<a class="brand" href="/"><img src="/favicon.svg" width="36" heigh
 const repo = 'https://github.com/npora'
 const demos = '<a href="https://vue.npora.live/"><svg class="action-icon" aria-hidden="true" focusable="false"><use href="/assets/actions.svg#demo"></use></svg>Vue 后台</a><a href="https://react.npora.live/"><svg class="action-icon" aria-hidden="true" focusable="false"><use href="/assets/actions.svg#demo"></use></svg>React 后台</a><a href="https://request.npora.live/zh-cn/playground/"><svg class="action-icon" aria-hidden="true" focusable="false"><use href="/assets/actions.svg#console"></use></svg>请求控制台</a>'
 const github = '<a class="github" href="' + repo + '"><svg viewBox="0 0 24 24" aria-hidden="true" width="19" height="19" fill="currentColor"><path d="M12 1.5a10.7 10.7 0 0 0-3.38 20.85c.53.1.73-.23.73-.52v-2c-2.98.65-3.61-1.28-3.61-1.28-.49-1.24-1.19-1.57-1.19-1.57-.97-.67.08-.65.08-.65 1.08.08 1.65 1.1 1.65 1.1.95 1.64 2.5 1.17 3.12.9.1-.69.37-1.16.68-1.43-2.38-.27-4.88-1.19-4.88-5.29 0-1.17.42-2.13 1.1-2.88-.11-.27-.47-1.36.1-2.84 0 0 .9-.28 2.95 1.1a10.2 10.2 0 0 1 5.36 0c2.04-1.38 2.94-1.1 2.94-1.1.59 1.48.22 2.57.11 2.84a4.14 4.14 0 0 1 1.1 2.88c0 4.11-2.51 5.02-4.9 5.29.39.33.73.99.73 2v2.93c0 .29.2.63.74.52A10.7 10.7 0 0 0 12 1.5Z"/></svg>GitHub</a>'
-const groups = [['开发工具', 'request', 'vue', 'react', 'compare', 'create-admin'], ['开发指南', 'getting-started', 'architecture', 'api-guide', 'database', 'deployment'], ['资源', 'blog', 'faq', 'changelog', 'about']]
+const groups = [['开发工具', 'request', 'vue', 'react', 'compare', 'create-admin', 'components', 'examples'], ['开发指南', 'getting-started', 'architecture', 'api-guide', 'database', 'deployment', 'backend', 'tutorials'], ['资源', 'blog', 'faq', 'changelog', 'showcase', 'roadmap', 'status', 'about']]
 const routeLinks = (keys, current) => keys.map(key => '<a href="' + path(key) + '"' + (key === current ? ' aria-current="page"' : '') + '>' + pages.find(p => p[0] === key)[1] + '</a>').join('\n')
 const file = name => fileURLToPath(new URL('./public/' + name, import.meta.url))
 function save(name, html) {

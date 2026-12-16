@@ -31,16 +31,23 @@
       <details><summary>后台模板</summary><div><a href="/vue/">Vue 模板</a>
 <a href="/react/">React 模板</a>
 <a href="/compare/">框架对比</a>
-<a href="/create-admin/">生成器</a></div></details>
+<a href="/create-admin/">生成器</a>
+<a href="/components/">组件展示</a>
+<a href="/examples/">项目示例</a></div></details>
       <details><summary>文档</summary><div><a href="/getting-started/">快速开始</a>
 <a href="/architecture/">权限与架构</a>
 <a href="/api-guide/">API 接入</a>
 <a href="/database/">数据库</a>
-<a href="/deployment/">部署指南</a></div></details>
+<a href="/deployment/">部署指南</a>
+<a href="/backend/">后端示例</a>
+<a href="/tutorials/">实战教程</a></div></details>
       <details><summary>演示</summary><div><a href="https://vue.npora.live/"><svg class="action-icon" aria-hidden="true" focusable="false"><use href="/assets/actions.svg#demo"></use></svg>Vue 后台</a><a href="https://react.npora.live/"><svg class="action-icon" aria-hidden="true" focusable="false"><use href="/assets/actions.svg#demo"></use></svg>React 后台</a><a href="https://request.npora.live/zh-cn/playground/"><svg class="action-icon" aria-hidden="true" focusable="false"><use href="/assets/actions.svg#console"></use></svg>请求控制台</a></div></details>
       <details><summary>资源</summary><div><a href="/blog/">技术文章</a>
 <a href="/faq/">常见问题</a>
 <a href="/changelog/" aria-current="page">更新记录</a>
+<a href="/showcase/">使用案例</a>
+<a href="/roadmap/">路线图</a>
+<a href="/status/">服务状态</a>
 <a href="/about/">关于 Npora</a></div></details>
     </div>
     <div class="tools"><a class="github" href="https://github.com/npora"><svg viewBox="0 0 24 24" aria-hidden="true" width="19" height="19" fill="currentColor"><path d="M12 1.5a10.7 10.7 0 0 0-3.38 20.85c.53.1.73-.23.73-.52v-2c-2.98.65-3.61-1.28-3.61-1.28-.49-1.24-1.19-1.57-1.19-1.57-.97-.67.08-.65.08-.65 1.08.08 1.65 1.1 1.65 1.1.95 1.64 2.5 1.17 3.12.9.1-.69.37-1.16.68-1.43-2.38-.27-4.88-1.19-4.88-5.29 0-1.17.42-2.13 1.1-2.88-.11-.27-.47-1.36.1-2.84 0 0 .9-.28 2.95 1.1a10.2 10.2 0 0 1 5.36 0c2.04-1.38 2.94-1.1 2.94-1.1.59 1.48.22 2.57.11 2.84a4.14 4.14 0 0 1 1.1 2.88c0 4.11-2.51 5.02-4.9 5.29.39.33.73.99.73 2v2.93c0 .29.2.63.74.52A10.7 10.7 0 0 0 12 1.5Z"/></svg>GitHub</a><a class="btn" href="/getting-started/"><svg class="action-icon" aria-hidden="true" focusable="false"><use href="/assets/actions.svg#start"></use></svg>快速开始</a></div>
@@ -56,7 +63,7 @@
 <p>官网将 Request、Vue、React 与生成器分成独立产品页，新增框架对比、架构说明、部署指南和开发手记。请求库控制台现在可以通过<a href="https://request.npora.live/zh-cn/playground/">独立页面</a>打开。</p>
 <p>旧版 Vue 演示的 <code>admin.npora.live</code> 入口已迁移至 <a href="https://vue.npora.live/">vue.npora.live</a>。两个后台的数据库与 API 指南统一由官网提供，旧链接保留跳转。</p>
 <h2 id="cli">项目生成器</h2>
-<dl><dt>1.1.1</dt><dd>Vue 和 React 模板升级至 <code>@npora/request</code> 2.1.0。切换账号时会取消旧会话请求，登录遇到限流时按服务端提供的时间提示重试。</dd>
+<dl><dt>1.2.0</dt><dd>生成器新增 doctor 环境诊断、模板完整性校验和网络重试。Vue 与 React 开发代理默认保留 <code>/api</code> 前缀。</dd><dt>1.1.1</dt><dd>Vue 和 React 模板升级至 <code>@npora/request</code> 2.1.0。切换账号时会取消旧会话请求，登录遇到限流时按服务端提供的时间提示重试。</dd>
 <dt>1.1.0</dt><dd>Vue 与 React 默认最多保留 10 个非活动页面实例，支持未保存编辑提醒、多标签协调检查更新和资源加载失败后的手动刷新。</dd>
 <dt>1.0.30</dt><dd>交互仅保留项目名称与框架选择。生成完成后自行安装依赖，并在项目中配置开发 API。</dd>
 <dt>1.0.29</dt><dd>同步两套后台模板的路由、权限和账号管理功能。</dd>
@@ -78,15 +85,22 @@
 <a href="/vue/">Vue 模板</a>
 <a href="/react/">React 模板</a>
 <a href="/compare/">框架对比</a>
-<a href="/create-admin/">生成器</a></div>
+<a href="/create-admin/">生成器</a>
+<a href="/components/">组件展示</a>
+<a href="/examples/">项目示例</a></div>
     <div><strong>开发指南</strong><a href="/getting-started/">快速开始</a>
 <a href="/architecture/">权限与架构</a>
 <a href="/api-guide/">API 接入</a>
 <a href="/database/">数据库</a>
-<a href="/deployment/">部署指南</a></div>
+<a href="/deployment/">部署指南</a>
+<a href="/backend/">后端示例</a>
+<a href="/tutorials/">实战教程</a></div>
     <div><strong>资源</strong><a href="/blog/">技术文章</a>
 <a href="/faq/">常见问题</a>
 <a href="/changelog/" aria-current="page">更新记录</a>
+<a href="/showcase/">使用案例</a>
+<a href="/roadmap/">路线图</a>
+<a href="/status/">服务状态</a>
 <a href="/about/">关于 Npora</a></div>
     <div><strong>在线演示</strong><a href="https://vue.npora.live/"><svg class="action-icon" aria-hidden="true" focusable="false"><use href="/assets/actions.svg#demo"></use></svg>Vue 后台</a><a href="https://react.npora.live/"><svg class="action-icon" aria-hidden="true" focusable="false"><use href="/assets/actions.svg#demo"></use></svg>React 后台</a><a href="https://request.npora.live/zh-cn/playground/"><svg class="action-icon" aria-hidden="true" focusable="false"><use href="/assets/actions.svg#console"></use></svg>请求控制台</a></div>
   </div></footer>

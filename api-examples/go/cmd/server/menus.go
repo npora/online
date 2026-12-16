@@ -32,8 +32,14 @@ func (a *app) menuCreate(w http.ResponseWriter, r *http.Request) {
 	if _, ok := a.guard(w, r, "system:menu:create"); !ok {
 		return
 	}
+	tx, err := a.db.BeginTx(r.Context(), nil)
+	if err != nil {
+		unavailable(w)
+		return
+	}
+	defer tx.Rollback()
 	var in menuInput
-	if !decodeJSON(w, r, &in) || !validateMenu(r, &in, 0, a.db) {
+	if !decodeJSON(w, r, &in) || !validateMenu(r, &in, 0, tx) {
 		writeError(w, 400, 400, "Invalid menu")
 		return
 	}
@@ -42,14 +48,18 @@ func (a *app) menuCreate(w http.ResponseWriter, r *http.Request) {
 	if len(in.RouteQuery) > 0 && string(in.RouteQuery) != "null" {
 		query = string(in.RouteQuery)
 	}
-	res, err := a.db.ExecContext(r.Context(), `INSERT INTO sys_menu(parent_id,type,title,name,path,component,redirect,route_query,active_menu,icon,permission,visible,always_show,keep_alive,fixed_tab,sort_order,status,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`, in.ParentID, in.Type, strings.TrimSpace(in.Title), in.Name, in.Path, in.Component, in.Redirect, query, in.ActiveMenu, in.Icon, in.Permission, in.Visible, in.AlwaysShow, in.KeepAlive, in.FixedTab, in.SortOrder, in.Status, now, now)
+	res, err := tx.ExecContext(r.Context(), `INSERT INTO sys_menu(parent_id,type,title,name,path,component,redirect,route_query,active_menu,icon,permission,visible,always_show,keep_alive,fixed_tab,sort_order,status,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`, in.ParentID, in.Type, strings.TrimSpace(in.Title), in.Name, in.Path, in.Component, in.Redirect, query, in.ActiveMenu, in.Icon, in.Permission, in.Visible, in.AlwaysShow, in.KeepAlive, in.FixedTab, in.SortOrder, in.Status, now, now)
 	if err != nil {
 		writeError(w, 409, 409, "Menu route name, path, or permission conflicts")
 		return
 	}
 	id, _ := res.LastInsertId()
+	if tx.Commit() != nil {
+		unavailable(w)
+		return
+	}
 	out := menuObject(uint64(id), in, now, now)
-	writeJSON(w, 201, envelope{Code: 0, Message: "success", Data: out})
+	writeJSON(w, 200, envelope{Code: 0, Message: "success", Data: out})
 }
 
 func (a *app) menuUpdate(w http.ResponseWriter, r *http.Request) {
@@ -61,8 +71,14 @@ func (a *app) menuUpdate(w http.ResponseWriter, r *http.Request) {
 		writeError(w, 400, 400, "Invalid menu id")
 		return
 	}
+	tx, err := a.db.BeginTx(r.Context(), nil)
+	if err != nil {
+		unavailable(w)
+		return
+	}
+	defer tx.Rollback()
 	var in menuInput
-	if !decodeJSON(w, r, &in) || !validateMenu(r, &in, id, a.db) {
+	if !decodeJSON(w, r, &in) || !validateMenu(r, &in, id, tx) {
 		writeError(w, 400, 400, "Invalid menu")
 		return
 	}
@@ -71,7 +87,7 @@ func (a *app) menuUpdate(w http.ResponseWriter, r *http.Request) {
 	if len(in.RouteQuery) > 0 && string(in.RouteQuery) != "null" {
 		query = string(in.RouteQuery)
 	}
-	res, err := a.db.ExecContext(r.Context(), `UPDATE sys_menu SET parent_id=?,type=?,title=?,name=?,path=?,component=?,redirect=?,route_query=?,active_menu=?,icon=?,permission=?,visible=?,always_show=?,keep_alive=?,fixed_tab=?,sort_order=?,status=?,updated_at=? WHERE id=? AND deleted_at IS NULL`, in.ParentID, in.Type, strings.TrimSpace(in.Title), in.Name, in.Path, in.Component, in.Redirect, query, in.ActiveMenu, in.Icon, in.Permission, in.Visible, in.AlwaysShow, in.KeepAlive, in.FixedTab, in.SortOrder, in.Status, now, id)
+	res, err := tx.ExecContext(r.Context(), `UPDATE sys_menu SET parent_id=?,type=?,title=?,name=?,path=?,component=?,redirect=?,route_query=?,active_menu=?,icon=?,permission=?,visible=?,always_show=?,keep_alive=?,fixed_tab=?,sort_order=?,status=?,updated_at=? WHERE id=? AND deleted_at IS NULL`, in.ParentID, in.Type, strings.TrimSpace(in.Title), in.Name, in.Path, in.Component, in.Redirect, query, in.ActiveMenu, in.Icon, in.Permission, in.Visible, in.AlwaysShow, in.KeepAlive, in.FixedTab, in.SortOrder, in.Status, now, id)
 	if err != nil {
 		writeError(w, 409, 409, "Menu route name, path, or permission conflicts")
 		return
@@ -81,7 +97,12 @@ func (a *app) menuUpdate(w http.ResponseWriter, r *http.Request) {
 		writeError(w, 404, 404, "Menu not found")
 		return
 	}
-	writeJSON(w, 200, envelope{Code: 0, Message: "success", Data: menuObject(id, in, 0, now)})
+	var created int64
+	if tx.QueryRowContext(r.Context(), "SELECT created_at FROM sys_menu WHERE id=?", id).Scan(&created) != nil || tx.Commit() != nil {
+		unavailable(w)
+		return
+	}
+	writeJSON(w, 200, envelope{Code: 0, Message: "success", Data: menuObject(id, in, created, now)})
 }
 
 func (a *app) menuDelete(w http.ResponseWriter, r *http.Request) {
@@ -130,58 +151,50 @@ func (a *app) menuDelete(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, 200, envelope{Code: 0, Message: "success", Data: nil})
 }
 
-func validateMenu(r *http.Request, in *menuInput, id uint64, db *sql.DB) bool {
-	if !validName(in.Title) || in.Type < 1 || in.Type > 3 || in.Status > 1 {
+func validateMenu(r *http.Request, in *menuInput, id uint64, db *sql.Tx) bool {
+	if !validName(in.Title) || in.Status > 1 || !validQuery(in.RouteQuery) {
 		return false
 	}
-	if len(in.RouteQuery) > 0 && string(in.RouteQuery) != "null" && !json.Valid(in.RouteQuery) {
+	if in.ActiveMenu != nil && (!validPath(*in.ActiveMenu) || !strings.HasPrefix(*in.ActiveMenu, "/")) {
 		return false
 	}
-	if in.Type == 3 {
-		if in.ParentID == nil || in.Permission == nil || !validCode(*in.Permission) || in.Name != nil || in.Path != nil || in.Component != nil || in.Redirect != nil {
-			return false
-		}
-	} else {
-		if in.Permission != nil {
-			return false
-		}
-		if in.Type == 2 && (in.Name == nil || !validCode(*in.Name) || in.Path == nil || *in.Path == "" || in.Component == nil || !validComponent(*in.Component)) {
-			return false
-		}
-		if in.Type == 1 && in.Component != nil {
+	if in.Redirect != nil {
+		target, _, _ := strings.Cut(*in.Redirect, "?")
+		target, _, _ = strings.Cut(target, "#")
+		if !validPath(target) || !strings.HasPrefix(target, "/") || strings.ContainsAny(*in.Redirect, "\\% \r\n\t") {
 			return false
 		}
 	}
-	if in.ParentID != nil {
-		if *in.ParentID == id {
-			return false
-		}
-		var typ uint8
-		if err := db.QueryRowContext(r.Context(), `SELECT type FROM sys_menu WHERE id=? AND deleted_at IS NULL`, *in.ParentID).Scan(&typ); err != nil {
-			return false
-		}
-		if (in.Type == 1 || in.Type == 2) && typ != 1 {
-			return false
-		}
-		if in.Type == 3 && typ != 2 {
-			return false
-		}
-		if id > 0 {
-			var count int
-			if err := db.QueryRowContext(r.Context(), `WITH RECURSIVE descendants AS (SELECT id FROM sys_menu WHERE parent_id=? AND deleted_at IS NULL UNION ALL SELECT m.id FROM sys_menu m JOIN descendants d ON m.parent_id=d.id WHERE m.deleted_at IS NULL) SELECT COUNT(*) FROM descendants WHERE id=?`, id, *in.ParentID).Scan(&count); err != nil || count > 0 {
-				return false
-			}
-		}
-	}
-	if in.Type == 3 && (in.Visible || in.AlwaysShow || in.KeepAlive || in.FixedTab) {
+	if in.Type != 3 && (in.Path == nil || !validPath(*in.Path) || in.Permission != nil) {
 		return false
 	}
-	return true
+	switch in.Type {
+	case 1:
+		if in.Component != nil || in.Name != nil {
+			return false
+		}
+	case 2:
+		if in.Redirect != nil || in.Name == nil || reservedName.MatchString(*in.Name) || !routeName.MatchString(*in.Name) || in.Component == nil || !validComponent(*in.Component) {
+			return false
+		}
+	case 3:
+		if in.ParentID == nil || in.Permission == nil || len(*in.Permission) > 150 || !permissionPattern.MatchString(*in.Permission) || in.ActiveMenu != nil || in.Name != nil || in.Redirect != nil || in.Path != nil || in.Component != nil || len(in.RouteQuery) > 0 && string(in.RouteQuery) != "null" {
+			return false
+		}
+	default:
+		return false
+	}
+	return checkPaths(r.Context(), db, in, id)
 }
 
 func validComponent(s string) bool {
-	return s != "" && !strings.Contains(s, "..") && !strings.HasPrefix(s, "/") && !strings.ContainsAny(s, "\\\x00") && len(s) <= 255
+	switch s {
+	case "dashboard/index", "profile/index", "system/user/index", "system/role/index", "system/menu/index", "system/department/index", "system/dict/index", "system/audit-log/index":
+		return true
+	}
+	return false
 }
+
 func menuObject(id uint64, in menuInput, created, updated int64) map[string]any {
 	return map[string]any{"id": id, "parentId": in.ParentID, "type": in.Type, "title": strings.TrimSpace(in.Title), "name": in.Name, "path": in.Path, "component": in.Component, "redirect": in.Redirect, "routeQuery": jsonValue(in.RouteQuery), "activeMenu": in.ActiveMenu, "icon": in.Icon, "permission": in.Permission, "visible": in.Visible, "alwaysShow": in.AlwaysShow, "keepAlive": in.KeepAlive, "fixedTab": in.FixedTab, "sortOrder": in.SortOrder, "status": in.Status, "createdAt": created, "updatedAt": updated, "children": []any{}}
 }

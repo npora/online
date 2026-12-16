@@ -1,5 +1,29 @@
+async function checkEntrances(request, env, context) {
+  if (request.method !== 'GET') return new Response(null, { status: 405, headers: { Allow: 'GET' } })
+  const cache = globalThis.caches?.default
+  const key = new Request(new URL('/_status', request.url))
+  const hit = await cache?.match(key)
+  if (hit) return hit
+  const entries = await Promise.all(['www', 'request', 'vue', 'react'].map(async name => {
+    try {
+      const probe = new Request('https://' + name + '.npora.live/', {
+        method: 'HEAD', redirect: 'manual', signal: AbortSignal.timeout(5000)
+      })
+      const result = name === 'www' ? await env.ASSETS.fetch(probe) : await fetch(probe)
+      return [name, result.status]
+    } catch {
+      return [name, null]
+    }
+  }))
+  const response = Response.json({ time: Date.now(), services: Object.fromEntries(entries) }, {
+    headers: { 'Cache-Control': 'public, max-age=60', 'X-Robots-Tag': 'noindex' }
+  })
+  if (cache && context) context.waitUntil(cache.put(key, response.clone()))
+  return response
+}
+
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, context) {
     const upstream = new URL(request.url);
     const legacy = upstream.hostname === "admin.npora.live";
     const guide = /^\/(database|api-guide)(?:\/index\.html|\.html|\/)?$/.exec(upstream.pathname);
@@ -16,6 +40,7 @@ export default {
         return Response.redirect(target.href, ["GET", "HEAD"].includes(request.method) ? 301 : 308);
       }
     }
+    if (upstream.pathname === '/_status') return checkEntrances(request, env, context)
     if (upstream.pathname !== "/api" && !upstream.pathname.startsWith("/api/")) {
       return env.ASSETS.fetch(request);
     }

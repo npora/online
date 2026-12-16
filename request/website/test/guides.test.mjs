@@ -10,7 +10,7 @@ const urls = [...read('/sitemap.xml').matchAll(/<loc>(.*?)<\/loc>/g)].map(match 
 
 test('public pages use distinct titles, reciprocal locales and direct canonical links', () => {
   const titles = new Set()
-  for (const route of ['/', '/api/', '/docs/', '/features/', '/playground/', '/migration/axios/', '/streaming/']) {
+  for (const route of ['/', '/api/', '/docs/', '/features/', '/playground/', '/migration/axios/', '/streaming/', '/migration/v2/', '/tools/']) {
     for (const prefix of ['', '/zh-cn']) {
       const url = origin + prefix + route
       const page = read(prefix + route + 'index.html')
@@ -36,10 +36,10 @@ function snippets(path) {
 }
 
 test('both language editions keep the same copyable TypeScript examples', async () => {
-  for (const route of ['/migration/axios/', '/streaming/']) {
-    const blocks = snippets(route)
+  for (const route of ['/migration/axios/', '/streaming/', '/migration/v2/', '/tools/']) {
+    const blocks = snippets(route).filter(Boolean)
     assert.ok(blocks.length > 0)
-    assert.deepEqual(snippets('/zh-cn' + route), blocks)
+    assert.deepEqual(snippets('/zh-cn' + route).filter(Boolean), blocks)
     for (const code of blocks) {
       await transform(code, { loader: 'ts', format: 'esm' })
     }
@@ -64,7 +64,7 @@ test('2.0 subpaths stay isolated from the stable quick start', async () => {
 })
 
 test('both homepages show all measured medians and link the same downloadable snapshot', () => {
-  const file = '/benchmark-90f58a4.json'
+  const file = '/benchmark-2.1.0.json'
   const snapshot = JSON.parse(read(file))
   assert.equal(snapshot.clients.length, 12)
   assert.equal(snapshot.runs.length, 3)

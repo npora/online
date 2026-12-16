@@ -54,14 +54,14 @@ func (a *app) registerSystem(mux *http.ServeMux) {
 	mux.HandleFunc("GET /system/roles/options", a.roleOptions)
 	mux.HandleFunc("GET /system/roles/menu-options", a.menuOptions)
 	mux.HandleFunc("GET /system/roles/{id}/menus", a.roleMenuList)
-	mux.HandleFunc("PUT /system/roles/{id}/menus", a.roleMenuReplace)
+	mux.HandleFunc("PUT /system/roles/{id}/menus", a.auditFailure(a.roleMenuReplace))
 	mux.HandleFunc("GET /system/departments", a.departmentList)
 	mux.HandleFunc("GET /system/departments/options", a.departmentOptions)
 	mux.HandleFunc("POST /system/departments", a.departmentCreate)
 	mux.HandleFunc("PUT /system/departments/{id}", a.departmentUpdate)
 	mux.HandleFunc("DELETE /system/departments/{id}", a.departmentDelete)
 	mux.HandleFunc("GET /system/users/{userId}/sessions", a.adminUserSessions)
-	mux.HandleFunc("DELETE /system/users/{userId}/sessions/{sessionId}", a.adminRevokeSession)
+	mux.HandleFunc("DELETE /system/users/{userId}/sessions/{sessionId}", a.auditFailure(a.adminRevokeSession))
 	mux.HandleFunc("GET /system/dict-types", a.dictTypesList)
 	mux.HandleFunc("POST /system/dict-types", a.dictTypeCreate)
 	mux.HandleFunc("PUT /system/dict-types/{id}", a.dictTypeUpdate)
@@ -90,7 +90,7 @@ func (a *app) adminUserSessions(w http.ResponseWriter, r *http.Request) {
 		writeError(w, 404, 404, "User not found")
 		return
 	}
-	if super && !actor.IsSuperAdmin {
+	if super && actor.ID != id {
 		writeError(w, 403, 403, "Protected user")
 		return
 	}
@@ -125,7 +125,7 @@ func (a *app) adminRevokeSession(w http.ResponseWriter, r *http.Request) {
 		writeError(w, 404, 404, "User not found")
 		return
 	}
-	if super && !actor.IsSuperAdmin {
+	if super && actor.ID != userID {
 		writeError(w, 403, 403, "Protected user")
 		return
 	}
@@ -135,7 +135,12 @@ func (a *app) adminRevokeSession(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	defer tx.Rollback()
-	res, err := tx.ExecContext(r.Context(), `DELETE FROM sys_auth_session WHERE user_id=? AND public_id=? AND expires_at>?`, userID, sessionID, time.Now().UnixMilli())
+	current, err := currentSessionHash(a, r)
+	if err != nil {
+		writeError(w, 401, 401, "Authentication required")
+		return
+	}
+	res, err := tx.ExecContext(r.Context(), `DELETE FROM sys_auth_session WHERE user_id=? AND public_id=? AND expires_at>? AND token_hash<>?`, userID, sessionID, time.Now().UnixMilli(), current)
 	if err != nil {
 		writeError(w, 503, 503, "Unable to revoke session")
 		return
@@ -238,7 +243,7 @@ func (a *app) roleCreate(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	id, _ := res.LastInsertId()
-	writeJSON(w, 201, envelope{Code: 0, Message: "success", Data: map[string]any{"id": id, "code": in.Code, "name": in.Name, "description": in.Description, "sortOrder": in.SortOrder, "status": in.Status, "createdAt": now, "updatedAt": now, "userCount": 0}})
+	writeJSON(w, 200, envelope{Code: 0, Message: "success", Data: map[string]any{"id": id, "code": in.Code, "name": in.Name, "description": in.Description, "sortOrder": in.SortOrder, "status": in.Status, "createdAt": now, "updatedAt": now, "userCount": 0}})
 }
 
 func (a *app) roleUpdate(w http.ResponseWriter, r *http.Request) {
@@ -266,7 +271,12 @@ func (a *app) roleUpdate(w http.ResponseWriter, r *http.Request) {
 		writeError(w, 404, 404, "Role not found")
 		return
 	}
-	writeJSON(w, 200, envelope{Code: 0, Message: "success", Data: map[string]any{"id": id, "code": in.Code, "name": in.Name, "description": in.Description, "sortOrder": in.SortOrder, "status": in.Status, "updatedAt": now}})
+	var created, count int64
+	if err := a.db.QueryRowContext(r.Context(), `SELECT created_at,(SELECT COUNT(*) FROM sys_user_role ur JOIN sys_user u ON u.id=ur.user_id WHERE ur.role_id=? AND u.deleted_at IS NULL) FROM sys_role WHERE id=?`, id, id).Scan(&created, &count); err != nil {
+		unavailable(w)
+		return
+	}
+	writeJSON(w, 200, envelope{Code: 0, Message: "success", Data: map[string]any{"createdAt": created, "userCount": count, "id": id, "code": in.Code, "name": in.Name, "description": in.Description, "sortOrder": in.SortOrder, "status": in.Status, "updatedAt": now}})
 }
 
 func (a *app) roleDelete(w http.ResponseWriter, r *http.Request) {
@@ -614,7 +624,7 @@ func (a *app) departmentCreate(w http.ResponseWriter, r *http.Request) {
 	}
 	id, _ := res.LastInsertId()
 	out := map[string]any{"id": id, "parentId": in.ParentID, "name": in.Name, "code": in.Code, "leader": in.Leader, "phone": in.Phone, "email": in.Email, "sortOrder": in.SortOrder, "status": in.Status, "createdAt": now, "updatedAt": now, "userCount": 0, "children": []any{}}
-	writeJSON(w, 201, envelope{Code: 0, Message: "success", Data: out})
+	writeJSON(w, 200, envelope{Code: 0, Message: "success", Data: out})
 }
 func (a *app) departmentUpdate(w http.ResponseWriter, r *http.Request) {
 	if _, ok := a.guard(w, r, "system:department:update"); !ok {
@@ -642,17 +652,22 @@ func (a *app) departmentUpdate(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	now := time.Now().UnixMilli()
-	res, err := a.db.ExecContext(r.Context(), `UPDATE sys_department SET parent_id=?,name=?,code=?,leader=?,phone=?,email=?,sort_order=?,status=?,updated_at=? WHERE id=? AND deleted_at IS NULL`, in.ParentID, in.Name, in.Code, in.Leader, in.Phone, in.Email, in.SortOrder, in.Status, now, id)
+	var created, count int64
+	if err := a.db.QueryRowContext(r.Context(), "SELECT created_at,(SELECT COUNT(*) FROM sys_user WHERE department_id=? AND deleted_at IS NULL) FROM sys_department WHERE id=? AND deleted_at IS NULL", id, id).Scan(&created, &count); err != nil {
+		if err == sql.ErrNoRows {
+			writeError(w, 404, 404, "Department not found")
+		} else {
+			writeError(w, 503, 503, "Unable to query department")
+		}
+		return
+	}
+	_, err := a.db.ExecContext(r.Context(), `UPDATE sys_department SET parent_id=?,name=?,code=?,leader=?,phone=?,email=?,sort_order=?,status=?,updated_at=? WHERE id=? AND deleted_at IS NULL`, in.ParentID, in.Name, in.Code, in.Leader, in.Phone, in.Email, in.SortOrder, in.Status, now, id)
 	if err != nil {
 		writeError(w, 409, 409, "Department code already exists or data is invalid")
 		return
 	}
-	n, _ := res.RowsAffected()
-	if n == 0 {
-		writeError(w, 404, 404, "Department not found")
-		return
-	}
-	writeJSON(w, 200, envelope{Code: 0, Message: "success", Data: map[string]any{"id": id, "parentId": in.ParentID, "name": in.Name, "code": in.Code, "leader": in.Leader, "phone": in.Phone, "email": in.Email, "sortOrder": in.SortOrder, "status": in.Status, "updatedAt": now}})
+
+	writeJSON(w, 200, envelope{Code: 0, Message: "success", Data: map[string]any{"id": id, "parentId": in.ParentID, "name": in.Name, "code": in.Code, "leader": in.Leader, "phone": in.Phone, "email": in.Email, "sortOrder": in.SortOrder, "status": in.Status, "createdAt": created, "userCount": count, "children": []any{}, "updatedAt": now}})
 }
 func (a *app) departmentDelete(w http.ResponseWriter, r *http.Request) {
 	if _, ok := a.guard(w, r, "system:department:delete"); !ok {

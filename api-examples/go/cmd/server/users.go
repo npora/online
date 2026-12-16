@@ -4,11 +4,12 @@ import (
 	"context"
 	"database/sql"
 	"net/http"
+	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
-
-	"golang.org/x/crypto/bcrypt"
+	"unicode/utf8"
 )
 
 type userInput struct {
@@ -23,49 +24,107 @@ type userInput struct {
 	RoleIDs      *[]uint64 `json:"roleIds"`
 }
 
-func (a *app) userRoleDTO(ctx context.Context, userID uint64) ([]map[string]any, []uint64, error) {
-	rows, err := a.db.QueryContext(ctx, `SELECT r.id,r.code,r.name,r.status FROM sys_user_role ur JOIN sys_role r ON r.id=ur.role_id WHERE ur.user_id=? AND r.deleted_at IS NULL ORDER BY r.sort_order,r.id`, userID)
+func (a *app) managedUsers(ctx context.Context, clause string, queryArgs ...any) ([]map[string]any, error) {
+	rows, err := a.db.QueryContext(ctx, `SELECT u.id,u.username,u.display_name,u.avatar,u.department_id,u.status,u.is_super_admin,u.last_login_at,u.created_at,u.updated_at,d.name,u.email,u.mobile,COALESCE(t.enabled,0)
+		FROM sys_user u LEFT JOIN sys_user_totp t ON t.user_id=u.id LEFT JOIN sys_department d ON d.id=u.department_id AND d.deleted_at IS NULL
+		WHERE `+clause+` ORDER BY u.created_at DESC,u.id DESC LIMIT ? OFFSET ?`, queryArgs...)
 	if err != nil {
-		return nil, nil, err
+		return nil, err
 	}
 	defer rows.Close()
-	roles := []map[string]any{}
-	ids := []uint64{}
+	list := []map[string]any{}
+	byID := map[uint64]map[string]any{}
+	ids := []any{}
 	for rows.Next() {
 		var id uint64
-		var code, name string
+		var username, display string
+		var avatar, deptName, email, mobile sql.NullString
+		var deptID, last, created, updated sql.NullInt64
 		var status uint8
-		if err := rows.Scan(&id, &code, &name, &status); err != nil {
-			return nil, nil, err
+		var super bool
+		var totpEnabled int
+		if err := rows.Scan(&id, &username, &display, &avatar, &deptID, &status, &super, &last, &created, &updated, &deptName, &email, &mobile, &totpEnabled); err != nil {
+			return nil, err
 		}
+		obj := map[string]any{"id": id, "username": username, "displayName": display, "avatar": nullString(avatar), "departmentId": nullInt(deptID), "departmentName": nullString(deptName), "status": status, "isSuperAdmin": super, "authenticatorEnabled": totpEnabled == 1, "lastLoginAt": nullInt(last), "createdAt": created.Int64, "updatedAt": updated.Int64, "email": nullString(email), "mobile": nullString(mobile), "roleIds": []uint64{}, "roles": []map[string]any{}}
 		ids = append(ids, id)
-		roles = append(roles, map[string]any{"id": id, "code": code, "name": name, "status": status})
+		byID[id] = obj
+		list = append(list, obj)
 	}
-	return roles, ids, rows.Err()
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+
+	if len(ids) == 0 {
+		return list, nil
+	}
+	marks := strings.TrimSuffix(strings.Repeat("?,", len(ids)), ",")
+	rows, err = a.db.QueryContext(ctx, `SELECT ur.user_id,r.id,r.code,r.name,r.status FROM sys_user_role ur JOIN sys_role r ON r.id=ur.role_id WHERE ur.user_id IN (`+marks+`) AND r.deleted_at IS NULL ORDER BY r.sort_order,r.id`, ids...)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var uid, id uint64
+		var status uint8
+		var name, code string
+		if err := rows.Scan(&uid, &id, &code, &name, &status); err != nil {
+			return nil, err
+		}
+		obj := byID[uid]
+		obj["roleIds"] = append(obj["roleIds"].([]uint64), id)
+		obj["roles"] = append(obj["roles"].([]map[string]any), map[string]any{"id": id, "code": code, "name": name, "status": status})
+	}
+	return list, rows.Err()
+}
+func (a *app) writeManagedUser(w http.ResponseWriter, r *http.Request, id uint64) {
+	list, err := a.managedUsers(r.Context(), "u.id=? AND u.deleted_at IS NULL", id, 1, 0)
+	if err != nil || len(list) != 1 {
+		writeError(w, 503, 503, "Unable to query user")
+		return
+	}
+	writeJSON(w, 200, envelope{Code: 0, Message: "success", Data: list[0]})
 }
 
+var usernamePattern = regexp.MustCompile("^[A-Za-z][A-Za-z0-9_]{2,63}$")
+var emailPattern = regexp.MustCompile(`^[^\s@]+@[^\s@]+\.[^\s@]+$`)
+
+func (in *userInput) valid() bool {
+	in.DisplayName = strings.TrimSpace(in.DisplayName)
+	if !validName(in.DisplayName) || in.Status > 1 || in.RoleIDs == nil || len(*in.RoleIDs) > 128 {
+		return false
+	}
+	slices.Sort(*in.RoleIDs)
+	for i, id := range *in.RoleIDs {
+		if id == 0 || i > 0 && id == (*in.RoleIDs)[i-1] {
+			return false
+		}
+	}
+	if in.Avatar != nil && *in.Avatar != "" {
+		url := strings.ToLower(*in.Avatar)
+		if len(url) > 500 || !strings.HasPrefix(url, "http://") && !strings.HasPrefix(url, "https://") {
+			return false
+		}
+	}
+	return (in.Email == nil || len(*in.Email) <= 255 && emailPattern.MatchString(*in.Email)) && (in.Mobile == nil || len(*in.Mobile) <= 32)
+}
 func (a *app) createUser(w http.ResponseWriter, r *http.Request) {
 	actor, ok := a.guard(w, r, "system:user:create")
 	if !ok {
 		return
 	}
 	var in userInput
-	if !decodeJSON(w, r, &in) || len(in.Password) < 6 || len(in.Password) > 128 || !validName(in.DisplayName) || in.Status > 1 || in.RoleIDs == nil {
+	if !decodeJSON(w, r, &in) || utf8.RuneCountInString(in.Password) < 6 || utf8.RuneCountInString(in.Password) > 128 || !in.valid() || !usernamePattern.MatchString(in.Username) {
 		writeError(w, 400, 400, "Invalid user")
 		return
 	}
-	if !actor.IsSuperAdmin && !a.hasPermission(r.Context(), actor.ID, "system:user:assign-roles") {
+	if len(*in.RoleIDs) > 0 && !actor.IsSuperAdmin && !a.hasPermission(r.Context(), actor.ID, "system:user:assign-roles") {
 		writeError(w, 403, 403, "Role assignment permission required")
 		return
 	}
-	hash, err := bcrypt.GenerateFromPassword([]byte(in.Password), bcrypt.DefaultCost)
+	hash, err := a.passwordHash(in.Password)
 	if err != nil {
 		writeError(w, 500, 500, "Unable to hash password")
-		return
-	}
-	in.Username = strings.TrimSpace(in.Username)
-	if len(in.Username) < 3 || len(in.Username) > 64 {
-		writeError(w, 400, 400, "Invalid username")
 		return
 	}
 	if in.DepartmentID != nil {
@@ -101,8 +160,7 @@ func (a *app) createUser(w http.ResponseWriter, r *http.Request) {
 		writeError(w, 503, 503, "Unable to create user")
 		return
 	}
-	roles, roleIDs, _ := a.userRoleDTO(r.Context(), id)
-	writeJSON(w, 201, envelope{Code: 0, Message: "success", Data: map[string]any{"id": id, "username": in.Username, "displayName": in.DisplayName, "avatar": in.Avatar, "email": in.Email, "mobile": in.Mobile, "departmentId": in.DepartmentID, "status": in.Status, "isSuperAdmin": false, "authenticatorEnabled": false, "roleIds": roleIDs, "roles": roles, "createdAt": now, "updatedAt": now}})
+	a.writeManagedUser(w, r, id)
 }
 
 func (a *app) updateUser(w http.ResponseWriter, r *http.Request) {
@@ -116,20 +174,35 @@ func (a *app) updateUser(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var in userInput
-	if !decodeJSON(w, r, &in) || in.Username != "" || in.Password != "" || !validName(in.DisplayName) || in.Status > 1 {
+	if !decodeJSON(w, r, &in) || in.Username != "" || in.Password != "" || !in.valid() {
 		writeError(w, 400, 400, "Invalid user")
 		return
 	}
 	var currentSuper bool
-	if err := a.db.QueryRowContext(r.Context(), `SELECT is_super_admin FROM sys_user WHERE id=? AND deleted_at IS NULL`, id).Scan(&currentSuper); err != nil {
+	var priorDept sql.NullInt64
+	if err := a.db.QueryRowContext(r.Context(), `SELECT is_super_admin,department_id FROM sys_user WHERE id=? AND deleted_at IS NULL`, id).Scan(&currentSuper, &priorDept); err != nil {
 		writeError(w, 404, 404, "User not found")
 		return
 	}
-	if currentSuper && in.Status == 0 {
-		writeError(w, 403, 403, "Cannot disable a super administrator")
+	if currentSuper && !actor.IsSuperAdmin || (currentSuper || actor.ID == id) && in.Status == 0 {
+		writeError(w, 403, 403, "Protected account")
 		return
 	}
-	if in.DepartmentID != nil {
+	canAssign := actor.IsSuperAdmin || a.hasPermission(r.Context(), actor.ID, "system:user:assign-roles")
+	if !canAssign {
+		prior, err := a.managedUsers(r.Context(), "u.id=?", id, 1, 0)
+		if err != nil || len(prior) != 1 {
+			writeError(w, 503, 503, "Unable to query roles")
+			return
+		}
+		ids := prior[0]["roleIds"].([]uint64)
+		slices.Sort(ids)
+		if !slices.Equal(ids, *in.RoleIDs) {
+			writeError(w, 403, 403, "Role assignment permission required")
+			return
+		}
+	}
+	if in.DepartmentID != nil && (!priorDept.Valid || uint64(priorDept.Int64) != *in.DepartmentID) {
 		var status uint8
 		if err := a.db.QueryRowContext(r.Context(), `SELECT status FROM sys_department WHERE id=? AND deleted_at IS NULL`, *in.DepartmentID).Scan(&status); err != nil || status != 1 {
 			writeError(w, 400, 400, "Invalid department")
@@ -153,8 +226,13 @@ func (a *app) updateUser(w http.ResponseWriter, r *http.Request) {
 		writeError(w, 404, 404, "User not found")
 		return
 	}
-	canAssign := actor.IsSuperAdmin || a.hasPermission(r.Context(), actor.ID, "system:user:assign-roles")
-	if canAssign && in.RoleIDs != nil {
+	if in.Status == 0 {
+		if _, err := tx.ExecContext(r.Context(), "DELETE FROM sys_auth_session WHERE user_id=?", id); err != nil {
+			writeError(w, 503, 503, "Unable to revoke user sessions")
+			return
+		}
+	}
+	if canAssign {
 		if err := replaceUserRoles(r, tx, id, *in.RoleIDs); err != nil {
 			writeError(w, 400, 400, "Invalid role assignment")
 			return
@@ -164,12 +242,12 @@ func (a *app) updateUser(w http.ResponseWriter, r *http.Request) {
 		writeError(w, 503, 503, "Unable to update user")
 		return
 	}
-	roles, roleIDs, _ := a.userRoleDTO(r.Context(), id)
-	writeJSON(w, 200, envelope{Code: 0, Message: "success", Data: map[string]any{"id": id, "displayName": in.DisplayName, "avatar": in.Avatar, "email": in.Email, "mobile": in.Mobile, "departmentId": in.DepartmentID, "status": in.Status, "roleIds": roleIDs, "roles": roles, "updatedAt": now}})
+	a.writeManagedUser(w, r, id)
 }
 
 func (a *app) deleteUser(w http.ResponseWriter, r *http.Request) {
-	if _, ok := a.guard(w, r, "system:user:delete"); !ok {
+	actor, ok := a.guard(w, r, "system:user:delete")
+	if !ok {
 		return
 	}
 	id, ok := pathID(r)
@@ -182,7 +260,7 @@ func (a *app) deleteUser(w http.ResponseWriter, r *http.Request) {
 		writeError(w, 404, 404, "User not found")
 		return
 	}
-	if super {
+	if super || actor.ID == id {
 		writeError(w, 403, 403, "Cannot delete a super administrator")
 		return
 	}
@@ -209,7 +287,7 @@ func (a *app) deleteUser(w http.ResponseWriter, r *http.Request) {
 }
 
 func replaceUserRoles(r *http.Request, tx *sql.Tx, userID uint64, roleIDs []uint64) error {
-	if len(roleIDs) > 100 {
+	if len(roleIDs) > 128 {
 		return sql.ErrNoRows
 	}
 	if _, err := tx.ExecContext(r.Context(), `DELETE FROM sys_user_role WHERE user_id=?`, userID); err != nil {

@@ -86,7 +86,7 @@ func (a *app) dictTypeCreate(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	id, _ := res.LastInsertId()
-	writeJSON(w, 201, envelope{Code: 0, Message: "success", Data: map[string]any{"id": id, "code": in.Code, "name": in.Name, "remark": in.Remark, "sortOrder": in.SortOrder, "status": in.Status, "createdAt": now, "updatedAt": now, "itemCount": 0}})
+	writeJSON(w, 200, envelope{Code: 0, Message: "success", Data: map[string]any{"id": id, "code": in.Code, "name": in.Name, "remark": in.Remark, "sortOrder": in.SortOrder, "status": in.Status, "createdAt": now, "updatedAt": now, "itemCount": 0}})
 }
 func (a *app) dictTypeUpdate(w http.ResponseWriter, r *http.Request) {
 	if _, ok := a.guard(w, r, "system:dict:update"); !ok {
@@ -230,7 +230,7 @@ func (a *app) dictItemCreate(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	itemID, _ := res.LastInsertId()
-	writeJSON(w, 201, envelope{Code: 0, Message: "success", Data: dictItemObject(uint64(itemID), id, in, now, now)})
+	writeJSON(w, 200, envelope{Code: 0, Message: "success", Data: dictItemObject(uint64(itemID), id, in, now, now)})
 }
 func (a *app) dictItemUpdate(w http.ResponseWriter, r *http.Request) {
 	if _, ok := a.guard(w, r, "system:dict-item:update"); !ok {

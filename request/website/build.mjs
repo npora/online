@@ -22,7 +22,7 @@ if (name !== '@npora/request' || typeof version !== 'string') {
 await rm(output, { recursive: true, force: true })
 await mkdir(output, { recursive: true })
 // Explicit allowlist: never upload functions, tooling, credentials or source maps.
-for (const name of ['benchmark-90f58a4.json', 'request-card.png', 'protocol.svg', 'style.css', 'docs.css', 'docs.js', 'favicon.svg', 'robots.txt', '_headers', '_routes.json']) {
+for (const name of ['benchmark-90f58a4.json', 'benchmark-2.1.0.json', 'tools.js', 'request-card.png', 'protocol.svg', 'style.css', 'docs.css', 'docs.js', 'favicon.svg', 'robots.txt', '_headers', '_routes.json']) {
   await copyFile(new URL(name, root), new URL(name, output))
 }
 await writeFile(new URL('404.html', output), renderIcons(await readFile(new URL('404.html', root), 'utf8')))

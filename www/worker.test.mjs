@@ -2,6 +2,25 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import worker from "./worker.mjs";
 
+test("status probes fixed public entrances only, preserving individual failures", async t => {
+  const urls = []
+  async function probe(req) {
+    urls.push(req.url)
+    assert.equal(req.method, "HEAD")
+    assert.equal(req.headers.has("cookie"), false)
+    if (req.url.includes("vue.")) throw Error("offline")
+    return new Response(null, {status: req.url.includes("react.") ? 503 : 200})
+  }
+  t.mock.method(globalThis, "fetch", probe)
+  const env = { ASSETS: { fetch: probe } }
+  const url = "https://www.npora.live/_status?target=example.com"
+  assert.equal((await worker.fetch(new Request(url, {method:"POST"}), env)).status, 405)
+  const res = await worker.fetch(new Request(url, {headers:{cookie:"test=1"}}), env)
+  assert.deepEqual((await res.json()).services, {www:200,request:200,vue:null,react:503})
+  assert.equal(urls.length, 4)
+  assert(urls.every(url => url.endsWith(".npora.live/")))
+})
+
 test("passes only the exact API path boundary to the Request console", async (t) => {
   const assetRoutes = [];
   const env = {

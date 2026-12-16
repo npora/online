@@ -9,14 +9,14 @@ Go + MySQL 后端示例，按 Vue/React 共享接口契约逐步实现。接口�
 - 在新数据库初始化时，从模板仓库取得官方 SQL，并创建空数据库后执行模板初始化脚本：
 
   ```sh
-  git clone --depth 1 --branch v1.2.1 https://github.com/npora/admin-template.git /tmp/npora-admin-template
+  git clone --depth 1 --branch v1.2.2 https://github.com/npora/admin-template.git /tmp/npora-admin-template
   cd /tmp/npora-admin-template
   mysql -u root -p -e "CREATE DATABASE npora_admin CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci"
   sh database/mysql/init.sh --user root --password npora_admin
   mysql --default-character-set=utf8mb4 -u root -p npora_admin < database/mysql/05-authenticator.sql
   ```
 
-  `init.sh` 应用基础初始化及常规索引。Go 登录还要检查验证器绑定状态，因此需执行 `05-authenticator.sql`。执行前请阅读[模板 MySQL 指南](https://github.com/npora/admin-template/blob/v1.2.1/database/mysql/README.md)并确认数据库为空。
+  `init.sh` 应用基础初始化及常规索引。Go 登录还要检查验证器绑定状态，因此需执行 `05-authenticator.sql`。执行前请阅读[模板 MySQL 指南](https://github.com/npora/admin-template/blob/v1.2.2/database/mysql/README.md)并确认数据库为空。
 - 回到 `online-npora/` 仓库根目录执行 `mysql --default-character-set=utf8mb4 -u root -p npora_admin < api-examples/mysql/0001_auth_runtime.sql`，创建会话与限流表。再在模板克隆目录依次执行 `08-audit-logs.sql`、`09-session-management.sql`；Go 角色授权和管理员撤销会话会与审计记录事务提交。`10-audit-lookup-indexes.sql` 是可选查询索引迁移。
 
 模板 SQL 和迁移使用数据库管理员执行；应用本身使用权限较小的专用账号。用强密码创建账号，只授予应用所需的 DML 权限（如果 Go 服务与 MySQL 不在同一台机器，把 `127.0.0.1` host 限定为 Go 服务的固定地址）：

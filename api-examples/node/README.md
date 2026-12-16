@@ -37,7 +37,7 @@ Put the same database password in `DB_PASSWORD`. For a remote MySQL host, restri
 Create an empty database first. Get the schema files from the Vue template repository (the SQL is intentionally not duplicated in this API example):
 
 ```sh
-git clone --depth 1 --branch v1.2.1 https://github.com/npora/admin-template.git
+git clone --depth 1 --branch v1.2.2 https://github.com/npora/admin-template.git
 ```
 
 Create the empty MySQL database (the client will prompt for the password):

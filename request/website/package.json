@@ -12,10 +12,10 @@
     "test:browser": "npm run build && playwright test"
   },
   "devDependencies": {
-    "@playwright/test": "1.65.0",
+    "@playwright/test": "1.66.0",
     "esbuild": "0.28.2",
-    "miniflare": "5.20261207.1",
+    "miniflare": "5.20261208.1",
     "parse5": "7.3.0",
-    "wrangler": "4.172.1"
+    "wrangler": "4.173.1"
   }
 }

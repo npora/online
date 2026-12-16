@@ -5,6 +5,7 @@ export const messages = {
   "guide.stream": {"en": "Streaming guide", "zh-CN": "流式请求指南"},
   "nav.docs": {"en": "Configuration", "zh-CN": "配置指南"},
   "nav.api": {"en": "API reference", "zh-CN": "API 参考"},
+  "nav.skip": {"en": "Skip to main content", "zh-CN": "跳到正文"},
   "nav.home": {"en": "Home", "zh-CN": "首页"},
   "nav.site": {"en": "Npora website", "zh-CN": "Npora 官网"},
   "nav.start": {"en": "Get started", "zh-CN": "快速开始"},

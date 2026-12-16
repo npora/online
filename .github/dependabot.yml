@@ -1,0 +1,39 @@
+version: 2
+
+updates:
+  - package-ecosystem: npm
+    directories:
+      - /
+      - /api-examples/node
+      - /request/website
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      development-minor-and-patch:
+        dependency-type: development
+        update-types:
+          - minor
+          - patch
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      actions:
+        patterns:
+          - '*'
+
+  - package-ecosystem: gomod
+    directory: /api-examples/go
+    schedule:
+      interval: weekly
+
+  - package-ecosystem: docker
+    directories:
+      - /api-examples/go
+      - /api-examples/node
+    schedule:
+      interval: weekly

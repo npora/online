@@ -27,7 +27,9 @@ function header(route, interactive) {
   const menu = links.map(([href, key]) =>
     `<a href="${href}"${route === href ? ' aria-current="page"' : ''}>${label(key)}</a>`
   ).join('')
-  return `<header><div class="nav wrap">${brand}
+  const skip = route === '/playground/' ? '' : '<a class="skip" href="#main-content">' + label('nav.skip') + '</a>'
+  const shortcut = route === '/' ? '<a class="skip" href="/playground/">' + label('copy2') + '</a>' : ''
+  return `${skip}${shortcut}<header><div class="nav wrap">${brand}
     <nav aria-label="Main navigation" data-i18n-aria-label="copy4">${menu}</nav>
     <div class="tools">
       <label class="language-picker"><span class="sr-only" data-i18n="language">Language</span>
@@ -86,6 +88,9 @@ function render(source, route, lang) {
     const attr = name => node.attrs?.find(item => item.name === name)
     if (node.tagName === 'html') attr('lang').value = lang
     if (node.tagName === 'head') head = node
+    if (node.tagName === 'main' && route !== '/playground/') {
+      node.attrs.push({ name: 'id', value: 'main-content' }, { name: 'tabindex', value: '-1' })
+    }
     if (attr('rel')?.value === 'canonical') attr('href').value = url
     if (node.tagName === 'title') {
       if (chinese) node.childNodes[0].value = title

@@ -57,7 +57,7 @@ const origin = 'http://127.0.0.1:' + server.address().port
 let browser
 try {
   browser = await chromium.launch({ channel: process.env.CHROME_CHANNEL ?? 'chrome' })
-  for (const width of [1440, 390]) {
+  for (const width of [1440, 390, 320]) {
     const page = await browser.newPage({ viewport: { width, height: 900 } })
     const errors = [],
       ids = new Map(),

@@ -20,6 +20,10 @@ test('public pages use distinct titles, reciprocal locales and direct canonical 
       assert.ok(page.includes('hreflang="zh-CN" href="' + origin + '/zh-cn' + route + '"'), url)
       const title = page.match(/<title[^>]*>([^<]+)<\/title>/)?.[1]
       assert.ok(title && !titles.has(title), url)
+      const target = route === '/playground/' ? 'playground' : 'main-content'
+      assert.ok(page.indexOf('class="skip" href="#' + target + '"') > 0, url)
+      assert.ok(page.indexOf('class="skip"') < page.indexOf('<header>'), url)
+      assert.ok(page.includes('id="' + target + '" tabindex="-1"'), url)
       titles.add(title)
     }
   }

@@ -13,6 +13,7 @@
 *{box-sizing:border-box}
 body,h1,h2,h3,pre{margin:0}
 a{color:#2649e6;text-decoration:none;font-weight:550}
+p a,li a,dd a,td a{text-decoration:underline;text-underline-offset:.2em}
 a:hover{color:#102dc3;text-decoration:underline;text-underline-offset:.23em}
 button,summary{font:inherit;color:inherit;cursor:pointer}
 button{border:0;background:none;padding:0}
@@ -196,6 +197,8 @@ tbody tr{border-top:1px solid var(--line)}
  .toc a{background:var(--paper);border-radius:6px;padding:5px 9px;font-size:13px}
  .guide h2{font-size:23px;margin-top:34px}
  td,th{min-width:120px;padding:12px}
+ .catalog{table-layout:fixed}
+ .catalog :is(td,th){min-width:0;padding:12px 6px;font-size:14px}
  footer .wrap{grid-template-columns:1fr 1fr;padding-block:34px}
 }
 @media(prefers-reduced-motion:no-preference){

@@ -42,7 +42,17 @@ export default {
     }
     if (upstream.pathname === '/_status') return checkEntrances(request, env, context)
     if (upstream.pathname !== "/api" && !upstream.pathname.startsWith("/api/")) {
-      return env.ASSETS.fetch(request);
+      const asset = await env.ASSETS.fetch(request);
+      // Only promote the asset service's same-site directory redirect.
+      if (asset.status === 307 && ["GET", "HEAD"].includes(request.method) &&
+          /^\/[a-z0-9-]+$/.test(upstream.pathname)) {
+        const location = asset.headers.get("location");
+        if (location === upstream.pathname + "/" || location === upstream.pathname + "/" + upstream.search) {
+          upstream.pathname += "/";
+          return Response.redirect(upstream.href, 308);
+        }
+      }
+      return asset;
     }
 
     upstream.protocol = "https:";

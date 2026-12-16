@@ -4,6 +4,12 @@ const forwardedHeaders = ['accept', 'authorization', 'content-type', 'cf-connect
 export default {
   async fetch(request, env) {
     const url = new URL(request.url)
+    // Crawlers must see the demo HTML's noindex directive.
+    if (url.pathname === '/robots.txt' && (request.method === 'GET' || request.method === 'HEAD')) {
+      return new Response(request.method === 'HEAD' ? null : 'User-agent: *\nAllow: /\n', {
+        headers: { 'Content-Type': 'text/plain; charset=utf-8' }
+      })
+    }
     const guide = /^\/(database|api-guide)(?:\/index\.html|\.html|\/)?$/.exec(url.pathname)
     if (guide && (request.method === 'GET' || request.method === 'HEAD')) {
       return Response.redirect(`https://www.npora.live/${guide[1]}/${url.search}`, 301)

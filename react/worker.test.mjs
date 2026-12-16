@@ -3,6 +3,21 @@ import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import worker from './worker.mjs'
 
+import vueWorker from '../vue/worker.mjs'
+
+for (const [name, handler] of [['vue', vueWorker], ['react', worker]]) {
+  test(name + ' serves robots.txt before SPA fallback so crawlers can read noindex', async () => {
+    const config = JSON.parse(readFileSync(new URL('../' + name + '/wrangler.jsonc', import.meta.url), 'utf8'))
+    assert.ok(config.assets.run_worker_first.includes('/robots.txt'))
+    for (const method of ['GET', 'HEAD']) {
+      const response = await handler.fetch(new Request('https://example.com/robots.txt', { method }), {})
+      assert.equal(response.status, 200)
+      assert.match(response.headers.get('content-type'), /^text\/plain/)
+      assert.equal(await response.text(), method === 'GET' ? 'User-agent: *\nAllow: /\n' : '')
+    }
+  })
+}
+
 const site = 'https://react.example.com'
 const config = JSON.parse(readFileSync(new URL('./wrangler.jsonc', import.meta.url), 'utf8'))
 

@@ -82,3 +82,18 @@ test("preserves API query, method, request body, response status, headers, and s
   assert.strictEqual(response.body, responseStream);
   assert.equal(await response.text(), "data: one\n\ndata: two\n\n");
 });
+
+test("only canonical directory redirects become permanent and keep the query", async () => {
+  const url = "https://www.npora.live/components?ref=docs";
+  const run = (location, method = "GET") => worker.fetch(new Request(url, { method }), {
+    ASSETS: { fetch: () => new Response(null, { status: 307, headers: { location } }) },
+  });
+  for (const method of ["GET", "HEAD"]) {
+    const result = await run("/components/", method);
+    assert.equal(result.status, 308);
+    assert.equal(result.headers.get("location"), "https://www.npora.live/components/?ref=docs");
+  }
+  assert.equal((await run("/components/", "POST")).status, 307);
+  assert.equal((await run("/other/")).status, 307);
+  assert.equal((await run("https://example.org/components/")).status, 307);
+});

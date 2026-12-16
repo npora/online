@@ -41,13 +41,13 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: npora/admin-template
-          ref: v1.2.0
+          ref: v1.2.1
           path: templates/vue
           persist-credentials: false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: npora/admin-template-react
-          ref: v1.2.0
+          ref: v1.2.1
           path: templates/react
           persist-credentials: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -56,8 +56,8 @@ jobs:
           package-manager-cache: false
       - name: Verify release pins and SQL parity
         run: |
-          test "$(git -C templates/vue rev-parse HEAD)" = 55ea7c96ce4944a1ae9a553c3b5d9aff93f20c3f
-          test "$(git -C templates/react rev-parse HEAD)" = 92b699e4713850a34c1a10eaed49e52870f989ca
+          test "$(git -C templates/vue rev-parse HEAD)" = 46ba2ff4c8ee7ff8d160039d489d98e41fec43c8
+          test "$(git -C templates/react rev-parse HEAD)" = 8532cd48b362f957040c8a9d1e44a9787a6b93fd
           for file in "$TEMPLATE_SQL"/[0-9]*.sql; do
             cmp "$file" "templates/react/database/mysql/$(basename "$file")"
           done

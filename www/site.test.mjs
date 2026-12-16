@@ -11,6 +11,7 @@ const documents = readdirSync(root, { recursive: true }).filter(name => name.end
 
 test('sitemap covers every public page once with a unique title and canonical URL', () => {
   const titles = new Set()
+  const descriptions = new Set()
   assert.deepEqual([...urls].sort(), documents.map(name => origin + '/' + name.slice(0, -10)).sort())
   for (const name of documents) {
     const html = read(name)
@@ -19,7 +20,11 @@ test('sitemap covers every public page once with a unique title and canonical UR
     titles.add(title)
     assert.equal(html.match(/<h1[ >]/g)?.length, 1, name)
     assert.deepEqual([...html.matchAll(/rel="canonical" href="([^"]+)"/g)].map(m => m[1]), [origin + '/' + name.slice(0, -10)])
-    assert.match(html, /name="description" content="[^"]+"/)
+    const description = html.match(/name="description" content="([^"]+)"/)?.[1]
+    assert(description && !descriptions.has(description), name)
+    descriptions.add(description)
+    const canonical = origin + '/' + name.slice(0, -10)
+    assert.equal(html.match(/property="og:url" content="([^"]+)"/)?.[1], canonical, name)
     assert(!html.includes('noindex'), name)
     const image = html.match(/property="og:image" content="([^"]+)"/)?.[1]
     assert(image && existsSync(root + new URL(image).pathname), name)

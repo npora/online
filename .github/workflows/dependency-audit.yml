@@ -1,0 +1,47 @@
+name: Dependency audit
+
+'on':
+  push:
+    branches: [main]
+    paths:
+      - package.json
+      - package-lock.json
+      - api-examples/node/package.json
+      - api-examples/node/package-lock.json
+      - .github/workflows/dependency-audit.yml
+  pull_request:
+    paths:
+      - package.json
+      - package-lock.json
+      - api-examples/node/package.json
+      - api-examples/node/package-lock.json
+      - .github/workflows/dependency-audit.yml
+  schedule:
+    - cron: '34 3 * * 2'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Audit root
+        run: npm audit --audit-level high --ignore-scripts
+      - name: Audit api-examples/node
+        working-directory: api-examples/node
+        run: npm audit --audit-level high --ignore-scripts
+      # Existing CI audits these lockfiles on pushes and pull requests.
+      - name: Audit request/website
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        working-directory: request/website
+        run: npm audit --audit-level high --ignore-scripts

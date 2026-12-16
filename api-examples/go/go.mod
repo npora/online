@@ -3,7 +3,7 @@ module github.com/npora/online/api-examples/go
 go 1.26.0
 
 require (
-	github.com/go-sql-driver/mysql v1.10.2
+	github.com/go-sql-driver/mysql v1.11.0
 	golang.org/x/crypto v0.59.0
 )
 

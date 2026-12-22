@@ -18,6 +18,7 @@ for site in vue react request; do
     echo "${site^^}_DIST=$candidate/dist" >> "$GITHUB_ENV"
   fi
 done
+npm audit --prefix "$REQUEST_SITE_DIR" --audit-level high
 npm --prefix "$REQUEST_SITE_DIR" test
 "$REQUEST_SITE_DIR/node_modules/.bin/playwright" install --with-deps chromium firefox webkit
 npm --prefix "$REQUEST_SITE_DIR" run test:browser

@@ -17,6 +17,7 @@
 需要 Node.js 22.13 或更高版本（Node 24 LTS 推荐）。在此目录执行：
 
 ```sh
+npm install
 npm test
 npm run build
 ```
@@ -25,7 +26,7 @@ npm run build
 
 同一工作区有已安装依赖的 `admin-template/` 时，可在当前目录运行 `node --test integration/*.test.mjs`。这组测试使用 Vue 模板的真实客户端、内存路由和本地 SQLite，涵盖会话恢复、授权、历史菜单及字典升级。没有可用演示组件的历史记录仍保留在 D1，动态路由、菜单管理和授权选择仅展示客户端支持的页面。新增页面时须同步两个模板和 `src/config/pages.mjs`。
 
-## 后台 1.1.0 联调
+## Vue 与 React 1.3.0 联调
 
 两个演示站的浏览器都请求同源 `/api/auth/login` 和 `/api/auth/session`。前端 Worker 去掉 `/api` 后，分别交给共享 API 的 `POST /auth/login` 和 `GET /auth/session`。检查登录时同时核对会话、菜单和最终页面跳转。PWA 只负责前端更新提示，不缓存登录响应。页面缓存数量和版本检查开关不需要修改 D1。
 

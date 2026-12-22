@@ -74,7 +74,7 @@ bash vue/deploy.sh "<Candidate checkout>" --deploy
 
 部署目标为前端 Worker `admin-demo` 和自定义域 `vue.npora.live`。React 前端也绑定这里部署的同一 API Worker 和 D1；只有 Vue API Worker 持有演示数据库及清理 Cron。Cloudflare Dashboard 的 Git 集成若仍直接构建 `npora/admin-template`，应将构建来源切换到 `npora/online` 的 Vue 部署流程，或停用旧集成；模板仓库不再包含 `build:cloudflare`。不要让旧 Git 集成和本部署脚本同时发布同一 Worker。
 
-### 1.1.0 页面缓存与更新验收
+### 页面缓存与更新验收
 
 - 保持 `VITE_PWA_ENABLED=true`。用两个浏览器标签页打开旧版，一个确认刷新，另一个应保留输入并独立提示。切换路由时不应预下载全部业务页面。
 - `VITE_PAGE_CACHE_LIMIT=10` 默认保留最近使用的十个非活动页面实例，只有启用 `keepAlive` 的页面参与。可用独立测试构建把上限设为 `1`，依次打开三个可缓存页面，确认第一个标签仍可见，重新访问时组件已重建。
@@ -89,6 +89,8 @@ bash vue/deploy.sh "<Candidate checkout>" --deploy
 换机器或使用临时 CI 时，先从可信构建环境恢复上述快照或原始候选。缺少匹配构建时，dry-run 会警告，实际发布会停止。仅在首次上线或确定需要立即下架旧资源时，可显式设置 `NPORA_SKIP_PREVIOUS_ASSETS=1` 跳过本次保留。不要并行发布同一站点。运行 `node --test scripts/prepare-admin-assets.test.mjs` 可在临时目录验证跨版保留和冲突保护。
 
 ## 验收与回滚
+
+模板提交由 `source.env` 固定，依赖版本以候选检出的 `package-lock.json` 为准。线上自动发布由[四站发布流程](../scripts/deploy-sites.md)管理。Vue 1.3.0 起默认生成适用的 `.gz` 副本。上传保留原文件，旧版只补带哈希的 JS 和 CSS。预压缩文件存在不代表边缘已使用它，检查线上入口脚本响应的 `Content-Encoding` 确认传输压缩生效。
 
 - 用同一视口检查登录、权限、SPA 深链接及刷新、静态资源、PWA 更新和 `/api/health`。
 - 核对前端 Worker 的 API 服务绑定、`vue.npora.live` 自定义域，以及 API Worker 的 `npora-online-vue-data` D1 绑定。

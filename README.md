@@ -15,13 +15,13 @@
 
 Go 和 Node 示例正在开发与契约核对中；在各自 README 列出的接口覆盖和本地运行步骤验收完成前，不把它们宣传为完整可用的后台 API。
 
-## Request 2.1.1
+## Request 2.1.2
 
-[请求库接入示例](https://www.npora.live/request/)使用 `@npora/request` 2.1.1。这个文档补丁明确了 2.x 的维护状态、[从 1.x 升级的步骤](https://request.npora.live/zh-cn/migration/v2/)和 OpenTelemetry 的默认指标约定。Vue 与 React 模板 1.2.2 的锁文件仍使用 2.1.0。
+[请求库接入示例](https://www.npora.live/request/)使用 `@npora/request` 2.1.2。本次补丁更新 Workers 托管说明和 OpenTelemetry 集成测试。接入前请确认 2.x 的维护状态、[从 1.x 升级的步骤](https://request.npora.live/zh-cn/migration/v2/)和 OpenTelemetry 的默认指标约定。Vue 与 React 模板 1.3.0 的锁文件也使用 2.1.2。
 
-## 后台 1.2.2 升级检查
+## 后台 1.3.0 升级检查
 
-1. 对照 Vue 与 React 的 `v1.2.2` 标签，分别核对两个 `source.env` 的完整提交号。生成器和模板发版不会自动替换已部署的页面。
+1. 对照 Vue 与 React 的 `v1.3.0` 标签，分别核对两个 `source.env` 的完整提交号。生成器和模板发版不会自动替换已部署的页面。
 2. 构建两套演示，验证缓存淘汰、未保存编辑提示、断网恢复及多标签更新。此轮前端升级不需要重新初始化共享数据库。
 3. 发布前保留与线上 `sw.js` 匹配的原始候选或资源快照。临时构建环境也需要恢复该快照。具体步骤见 [Vue 部署](vue/README.md#跨版本懒加载)和 [React 部署](react/README.md#跨版本懒加载)。
 
@@ -37,20 +37,13 @@ bash scripts/build-site.sh request
 
 [API 指南](https://www.npora.live/api-guide/)与[数据库指南](https://www.npora.live/database/)由官网发布。旧 admin、Vue、React 指南入口永久跳转到官网对应页面，旧 admin 的其他页面跳转到 Vue。两个演示站由本仓库的固定版本候选构建并部署，共用 `npora-online-vue-api` 与 `npora-online-vue-data`。后续发布先验证候选产物和回滚版本，再部署到对应域名。
 
-## Vue Worker 的 Cloudflare Builds 配置
+## 生产发布与回滚
 
-`admin-demo` 应从本仓库部署，不再直接连接 `npora/admin-template`。在 Cloudflare 的 Worker Settings → Builds 中配置：
+四个站点由 [GitHub Actions](.github/workflows/deploy.yml) 统一发布。先验证隔离构建和浏览器测试，再上传 Worker 版本。请勿同时开启 Cloudflare Builds 或直接从模板仓库发布。触发范围、凭据、旧资源保留及恢复步骤见[四站发布指南](scripts/deploy-sites.md)。
 
-| 字段 | 值 |
-| --- | --- |
-| Git repository | `npora/online` |
-| Production branch | `main` |
-| Root directory | `/` |
-| Build command | `npm run build:vue` |
-| Deploy command | `npm run deploy:vue` |
-| Preview command | `npm run preview:vue -- "<候选源码目录>"` 或 `npm run preview:react -- "<候选源码目录>"`，使用隔离测试数据 |
-
-根目录的构建命令记录 Vue 候选路径，部署命令读取这份记录。首次切换构建来源时，先停用重复发布任务。在共享 API Worker 上只保留一处演示清理 Cron。
+- 官网通过 `npora-www` 的域名路由提供服务。Request 由 `npora-online-request` 直接提供静态资源和演示 API，旧 Pages 项目已退役。
+- 两个后台通过服务绑定访问同一个 API 和 D1。演示数据清理只在共享 API 上运行。Request 使用独立的状态服务。
+- 演示站预览使用 `npm run preview:vue -- "<候选源码目录>"` 或 `npm run preview:react -- "<候选源码目录>"`。生产运行情况可通过[公开巡检](scripts/health-monitor.md)和[只读分析](scripts/monitor-cloudflare.md)分别核对。
 
 ## 双端验收
 
@@ -60,4 +53,4 @@ bash scripts/build-site.sh request
 
 - [两套后端本地联调](api-examples/README.md)和 [OpenAPI 3.1](api-examples/openapi.json)。仅在一次性空库对本机服务执行写入测试。
 - [容量和长时间运行](scripts/stress-admin.md)与[只读监测](scripts/monitor-cloudflare.md)。
-- `node scripts/check-release.mjs` 对比公开发布、站点构建和源版本固定值，不发起部署。
+- 把 `VUE_DIST` 和 `REACT_DIST` 设为两个固定候选的 `dist` 绝对路径。运行 `node scripts/check-release.mjs` 对比公开发布、站点构建和源版本固定值，不发起部署。

@@ -56,11 +56,24 @@
 <div class="intro"><div class="wrap"><div class="crumb"><a href="/">Npora</a> / 组件展示</div>
     <h1>同一操作，两套组件库</h1><p>对照 Element Plus 和 Ant Design 的实现。以下链接会进入公开演示，两站共享数据，请勿填写真实信息。</p></div></div>
 <div class="wrap guide"><aside class="toc"><strong>本页目录</strong><a href="#catalog">交互组件目录</a>
+<a href="#dictionary">用字典显示业务状态</a>
 <a href="#mapping">动态菜单如何定位组件</a></aside><article>
 <!-- content -->
 <h2 id="catalog">交互组件目录</h2>
 <p>登录后可直接进入对应页面。打开菜单搜索，用方向键选择、回车打开、Esc 关闭。试用编辑弹窗时可点取消退出。</p>
 <div class="table"><table class="catalog" aria-labelledby="catalog"><thead><tr><th scope="col">交互</th><th scope="col">Vue</th><th scope="col">React</th></tr></thead><tbody><tr><th scope="row">菜单搜索</th><td><a href="https://vue.npora.live/dashboard">Dialog</a></td><td><a href="https://react.npora.live/dashboard">Modal</a></td></tr><tr><th scope="row">用户列表</th><td><a href="https://vue.npora.live/system/user">ElTable</a></td><td><a href="https://react.npora.live/system/user">Table</a></td></tr><tr><th scope="row">部门树</th><td><a href="https://vue.npora.live/system/department">部门层级</a></td><td><a href="https://react.npora.live/system/department">部门层级</a></td></tr><tr><th scope="row">角色授权</th><td><a href="https://vue.npora.live/system/role">权限树</a></td><td><a href="https://react.npora.live/system/role">权限树</a></td></tr><tr><th scope="row">审计筛选</th><td><a href="https://vue.npora.live/system/audit-log">日期范围</a></td><td><a href="https://react.npora.live/system/audit-log">日期范围</a></td></tr></tbody></table></div>
+<h2 id="dictionary">用字典显示业务状态</h2>
+<p>假设后端用 <code>order_status</code> 字典定义订单状态。筛选器可用 <code>useDict</code> 读取选项，表格用 <code>DictTag</code> 把同一个状态值显示为带颜色的标签。请将示例中的字典编码替换为项目实际配置。</p>
+<h3>Vue · Element Plus</h3>
+<pre><code>import { useDict } from '@/composables/useDict'
+import DictTag from '@/components/DictTag/index.vue'
+
+const { options } = useDict('order_status')</code></pre>
+<pre><code>&lt;DictTag dict-type="order_status" :value="row.status" /&gt;</code></pre>
+<h3>React · Ant Design</h3>
+<p>在 <code>DictProvider</code> 内的函数组件中调用 Hook。组件按项目目录引入 <code>src/hooks/useDict.ts</code> 与 <code>src/components/DictTag</code>。</p>
+<pre><code>const { options } = useDict('order_status')</code></pre>
+<pre><code>&lt;DictTag dictType="order_status" value={row.status} /&gt;</code></pre>
 <h2 id="mapping">动态菜单如何定位组件</h2>
 <p>后端返回 <code>system/user/index</code> 这样的组件标识。两端分别按白名单找到实际页面。新增页面时，请同时添加组件映射、访问路径和权限校验。</p><p><a href="/compare/">比较模板</a></p>
 <!-- /content -->

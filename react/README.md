@@ -5,6 +5,17 @@ React 后台在线演示入口为 [react.npora.live](https://react.npora.live/)�
 
 构建脚本仅在演示候选的 HTML 中加入 `noindex`，登录页及后台深链接均使用该入口。Worker 将原 `/database/` 和 `/api-guide/` 页面及无尾斜杠、`.html`、`/index.html` 入口以 301 直接跳转至官网的[数据库指南](https://www.npora.live/database/)和 [API 指南](https://www.npora.live/api-guide/)，保留查询参数。本地隔离预览会拦截外部跳转并返回 404。
 
+## 固定版本与演示配置
+
+[源码固定文件](source.env)记录完整模板提交。构建脚本检出后验证提交，再通过 `npm ci` 按候选的 `package-lock.json` 安装请求库和其他依赖。核对线上版本时以候选提交和发布记录为准。模板版本和请求库版本可以在候选源码目录运行以下命令查看。
+
+```sh
+node -p 'require("./package.json").version'
+node -p 'require("./package-lock.json").packages["node_modules/@npora/request"].version'
+```
+
+[构建脚本](../scripts/build-site.sh) 对 React 与 Vue 均启用 `VITE_DEMO_ENABLED=true`，指定 `VITE_API_PREFIX=/api` 和 `VITE_AUTHENTICATOR_ENABLED=false`。公开演示凭据和验证器入口的显示由前端控制，实际登录、会话和权限由共享 API 校验。模板默认隐藏演示提示。
+
 ## 构建和预览
 
 从线上站点仓库根目录运行：
@@ -19,6 +30,8 @@ node --test react/worker.test.mjs
 在此仓库根目录使用 Node.js 24 运行 `npm run preview:react -- "<候选源码目录>"`。省略目录时从 `.build/react.*` 选择最近生成入口的候选。访问 `http://127.0.0.1:4174`，使用页面上的公开演示账号。预览通过本地前端 Worker 调用实际 API 处理器，使用独立内存 SQLite，重启即清空，两站预览互不影响，不绑定生产 D1。使用 `node --test scripts/preview-admin.test.mjs` 验证登录及会话隔离。生产站仍共用 API 和 D1。
 
 ## Cloudflare 接入
+
+生产环境使用[四站发布流程](../scripts/deploy-sites.md)。单独发布 React 时，先确认自动发布没有运行，并保留上一个已验证的 Worker 版本。
 
 `wrangler.jsonc` 声明 Worker、`react.npora.live` 自定义域名、`ASSETS` 静态绑定和 SPA 回退。
 在仓库根目录把构建脚本报告的候选目录传给部署脚本：
@@ -38,11 +51,15 @@ Worker 去掉同源请求的 `/api` 前缀，保留请求方法、查询和请�
 配置已启用 Workers 日志和跟踪。上线前验证登录、下发菜单、权限拒绝、刷新深层路由、
 共享演示数据和 PWA 更新提示。记录验收通过的提交和部署版本，回滚时按该记录恢复。
 
-### 1.1.0 页面缓存与更新验收
+### 页面缓存与更新验收
 
 - 保持 `VITE_PWA_ENABLED=true`。用两个浏览器标签页打开旧版，一个确认刷新，另一个应保留输入并独立提示。切换路由时不应预下载全部业务页面。
 - `VITE_PAGE_CACHE_LIMIT=10` 默认保留最近使用的十个非活动页面实例，只有启用 `keepAlive` 的页面参与。可用独立测试构建把上限设为 `1`，依次打开三个可缓存页面，确认第一个标签仍可见，重新访问时组件已重建。
 - 在个人中心修改昵称，尝试刷新权限并取消，检查输入仍在且没有发出会话刷新请求。测试使用隔离数据，详见[双端验收清单](../admin-parity.md)。
+
+### 字典与会话
+
+React 1.3.0 开始提供 `useDict` 和 Ant Design `DictTag`。在隔离预览中，使用业务选项接口 `GET /api/system/dictionaries/sys_notice_type` 核对启用项。修改字典条目后检查已挂载的字典组件是否获取新标签，退出后确认旧会话数据不再展示。类型和条目维护需要对应的管理权限。
 
 ### 跨版本懒加载
 
@@ -59,8 +76,6 @@ Vue 与 React 前端都通过 Cloudflare service binding 调用 `npora-online-vu
 共用 `npora-online-vue-data` 中的 `admin` 超级管理员账号、会话与演示数据。
 只需部署 React 前端 Worker 时，不要创建或迁移第二套 API/D1。
 
-两个站的登录入口都显示公开演示凭据。所有访客使用相同管理员权限；新增、编辑或删除
-操作会反映到另一个站的演示数据中。Vue API 的每日清理任务也会作用于共享数据。请勿在
-演示实例保存真实业务或个人数据。
+两个站的登录入口都显示公开演示凭据。任一站成功提交的数据改动会影响另一站。每日重置由共享 API 统一执行，React 前端无需另设清理任务。测试写入、撤销会话和权限变更时请使用本地隔离预览。
 
 [Cloudflare D1 迁移](https://developers.cloudflare.com/d1/reference/migrations/)

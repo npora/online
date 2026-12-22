@@ -10,25 +10,30 @@
 
 ## 版本与基准
 
-最新的 2.x 版本接收安全修复。1.x 已停止维护，请参考[迁移指南](https://request.npora.live/zh-cn/migration/v2/)。2.1.1 补丁更新版本支持说明，并说明 OpenTelemetry 指标插件的默认值。首页和调试台显示固定源码的版本。对比表和下载文件保留 2.1.0 的历史实测数据，升级时请勿改写测量版本。
+最新的 2.x 版本接收安全修复。1.x 已停止维护，请参考[迁移指南](https://request.npora.live/zh-cn/migration/v2/)。2.1.1 补丁更新版本支持说明，并说明 OpenTelemetry 指标插件的默认值。2.1.2 补充 Workers 托管说明，更新 OpenTelemetry 测试依赖，运行时接口不变。首页和调试台显示固定源码的版本。对比表和下载文件保留 2.1.0 的历史实测数据，升级时请勿改写测量版本。
 
 ## 构建与预览
 
-在仓库根目录构建。将示例路径换成脚本输出的候选目录。脚本核对固定提交，在候选目录构建静态资源并对站点和状态 Worker 执行 dry-run。
+用 Node.js 24 在仓库根目录构建。将示例路径换成脚本输出的候选目录。脚本核对固定提交，在候选目录构建静态资源并对站点和状态 Worker 执行 dry-run。
 
 ```sh
 bash scripts/build-site.sh request
 export REQUEST_SOURCE_DIR="$PWD/.build/request.EXAMPLE"
 SITE="$REQUEST_SOURCE_DIR/.online/request/website"
+npm audit --prefix "$SITE" --audit-level high
 npm --prefix "$SITE" test
+# 首次运行或升级 Playwright 后安装浏览器
+"$SITE/node_modules/.bin/playwright" install chromium firefox webkit
 npm --prefix "$SITE" run test:browser
 npm --prefix "$SITE" run dev
 ```
 
-本地预览同时启动站点和独立状态服务。在另一终端使用候选目录的 `website/dist/build.json` 中的版本号运行兼容检查。
+本地预览同时启动站点和独立状态服务。在另一终端从仓库根目录读取同一候选版本并运行兼容检查。以下生产验收命令也沿用该终端中的版本号。
 
 ```sh
-node request/check-compat.mjs 2.1.1 http://127.0.0.1:8787
+SITE="$PWD/.build/request.EXAMPLE/.online/request/website"
+VERSION=$(node -p 'require(process.argv[1]).version' "$SITE/dist/build.json")
+node request/check-compat.mjs "$VERSION" http://127.0.0.1:8787
 ```
 
 ## 部署与旧入口兼容
@@ -36,13 +41,13 @@ node request/check-compat.mjs 2.1.1 http://127.0.0.1:8787
 由 [线上仓库发布流程](../scripts/deploy-sites.md) 上传候选目录中的 `npora-online-request` Worker 和静态资源。域名为 `request.npora.live`，由 `ASSETS` 提供页面，同源 API 通过 `DEMO_STATE` 使用原有 `npora-request-demo-state`。发布 npm 包不会触发网站部署。
 
 ```sh
-node request/check-compat.mjs 2.1.1 https://request.npora.live https://www.npora.live
+node request/check-compat.mjs "$VERSION" https://request.npora.live https://www.npora.live
 ```
 
 旧 `www.npora.live/#playground` 由官网页面读取浏览器片段，跳到独立调试台。请求库旧 `/#playground` 和 `/zh-cn/#playground` 也分别跳至对应语言的调试台。旧 `www.npora.live/api` 与 `/api/*` 由官网 Worker 转发到固定的请求库域名，保留 HTTP 方法、请求体、状态、响应头和响应流。兼容脚本在主站验证页面版本与锚点，在每个给定域名验证状态绑定、非 GET 请求体和 SSE。
 
-## 迁移验收
+## 发布验收与回滚
 
 - 将 `REQUEST_SOURCE_DIR` 设为候选检出的绝对路径，在其 `.online/request/website/` 中依次运行 `npm test` 和 `npm run test:browser`。这两个命令都会重新构建同一目录的 `dist`。预览核对页面版本、双语、404 和十个控制台场景，包括状态相关的重试、刷新和限流，以及 SSE、NDJSON、上传和下载。
 - 保留 `www.npora.live/#playground` 及旧 `/api` 示例的访问。切换前验证旧入口可达和控制台导航，逐一核对旧 API 路径的方法、请求体、响应状态、响应头和流式数据。兼容方案需覆盖非 GET 请求，页面跳转和 API 行为分别验证。
-- 切换前记录当前 Worker 版本并验证候选。首次切换验收前保留旧源站。旧源站退出后，只能回滚到带静态资源和状态绑定的独立 Worker 版本。回滚后重新验证构建版本、页面和接口。
+- 切换前记录当前 Worker 版本并验证候选。旧 Pages 项目已移除。仅回滚到同时带有 `ASSETS` 和 `DEMO_STATE` 的独立版本，避免恢复旧的源站代理。回滚后重新验证构建版本、页面和接口。

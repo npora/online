@@ -1,5 +1,7 @@
 # 本地 MySQL 联调
 
+Vue 和 React 1.3.0 共用一套 [接口定义](openapi.json)。[Node.js](node/README.md) 和 [Go](go/README.md) 示例各自使用独立的 MySQL 卷。仓库的 [MySQL 集成工作流](../.github/workflows/mysql.yml) 在 MySQL 8.4 上分别运行两套前端和一次性写入测试。线上演示使用独立的 [D1 实现](../api/cloudflare/README.md)。
+
 安装 Docker Compose v2 和 OpenSSL，在本目录运行 `sh local.sh node` 或 `sh local.sh go`。默认读取同级工作区的 Vue 模板 SQL，独立克隆时请把 TEMPLATE_SQL 设为已检查的模板 database/mysql 绝对路径。仅限开发机。服务绑定 127.0.0.1:8080，数据库不发布端口。两端分别使用独立卷和随机生成的本地密钥，请保留 .local-*.env，不要分享或提交。
 
 ```sh

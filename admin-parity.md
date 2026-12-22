@@ -2,6 +2,12 @@
 
 Vue 使用 Element Plus，React 使用 Ant Design。两站独立保存浏览器偏好和会话凭据，使用相同的 API Worker 和 D1。页面以路由和权限匹配，组件以操作结果对照。
 
+## 版本和组件范围
+
+模板与生成器的发布基线为 1.3.0。两套模板锁定 Request 2.1.2，Request 独立展示站使用 2.1.2。核对演示站时以各自的 `source.env` 为准。
+
+两端都提供字典管理页面。业务页面使用各自框架的 `useDict` 和 `DictTag`。验收时检查同一字典的并发加载、编辑后的刷新、未知值回退和切换账号后的缓存隔离。
+
 ## 可重跑的检查
 
 在相邻的两个模板仓库分别构建前端，使用同源 /api，关闭演示环境的动态码选项。线上仓库使用 Node 24 和 request/website 锁定的 Playwright 依赖，机器需安装 Chrome。
@@ -10,8 +16,8 @@ Vue 使用 Element Plus，React 使用 Ant Design。两站独立保存浏览器�
 node scripts/check-admin.mjs
 # 本机构建启用 PWA 后，验证资源缺失、断网和双标签更新
 node scripts/check-admin-update.mjs
-node scripts/check-admin.mjs --live
-node scripts/check-admin.mjs --live --site react
+node scripts/check-admin.mjs --live --demo
+node scripts/check-admin.mjs --live --demo --site react
 ```
 
 在两个模板目录分别运行 `VITE_DEMO_ENABLED=false npm run build` 和 `VITE_DEMO_ENABLED=true npx vite build --outDir dist-demo`，再从本仓库运行 `node scripts/check-admin.mjs --clean` 和 `node scripts/check-admin.mjs --demo`。前者确认纯净版隐藏演示账号与提示，后者核对登录页中英文提示和后台共享数据说明。两种模式都检查移动端侧栏的 Esc 关闭。可用 `VUE_DIST`、`REACT_DIST` 指定其他构建目录。
@@ -34,7 +40,7 @@ node scripts/check-admin.mjs --live --site react
 | 部门 | DepartmentFormDialog | ManagementPage、TreeSelect | 上级部门、添加下级、禁用和删除约束 |
 | 角色 | RoleFormDialog、RoleGrantDialog | ManagementPage、RoleGrant | 表单、父子授权、禁用项和受保护角色 |
 | 菜单 | MenuFormDialog、MenuIconPicker | ManagementPage、Select、TreeSelect | 类型联动、父级、组件白名单、查询参数、图标和路由开关 |
-| 字典 | DictionaryForm、DictionaryItems、DictTag | ManagementPage、DictionaryItems、Tag | 编码只读、字典项、样式预览和排序 |
+| 字典 | DictionaryForm、DictionaryItems、DictTag | ManagementPage、DictionaryItems、DictTag | 编码只读、字典项、样式预览和排序 |
 | 审计 | DateRangePicker、AuditLogDetailsDialog | DatePicker.RangePicker、Descriptions | 时区、时间边界、查询刷新、详情与状态码 |
 | 错误状态 | FallbackPage、ErrorResult、403、404 | RouteError、Result | 区分无权限和不存在，返回工作台 |
 

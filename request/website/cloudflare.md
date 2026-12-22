@@ -45,7 +45,8 @@ website/
 | 429 故障探针 | `GET /api/traffic-probe` | 单独按 session 隔离，首次故意返回 429，五秒后成功；明确标注为恢复演示 |
 | 部署探针 | `GET /api/health` | 验证站点 Worker 能实际调用状态 Worker，连接成功时返回 `ready: true` |
 
-状态接口要求 `x-demo-session` 为 1–64 个字母、数字或连字符。
+`/api/health` 无需会话标识。若缺少 `DEMO_STATE`，它返回 HTTP 503 和 `DEMO_SETUP_REQUIRED`。检查 [Worker 配置](../wrangler.jsonc) 中的外部服务名和类名是否与[状态服务](state/wrangler.jsonc)一致。
+`retry`、`auth`、`refresh`、`traffic` 和 `traffic-probe` 要求 `x-demo-session` 为 1–64 个英文字母、数字或连字符，缺少或格式错误时返回 HTTP 400。
 控制台每次运行创建随机 session；Retry 同时使用独立 run ID。
 Retry 与 Auth 隔离各次演示。每个 session 只保留最近 run 的重试计数；
 切换 run 会重置该计数，避免建立不断增长的 run Map。

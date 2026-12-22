@@ -4,6 +4,7 @@
   "compatibility_date": "2026-10-30",
   "workers_dev": false,
   "routes": [
+    { "pattern": "www.npora.live", "custom_domain": true },
     { "pattern": "www.npora.live/*", "zone_name": "npora.live" },
     { "pattern": "npora.live/*", "zone_name": "npora.live" },
     { "pattern": "admin.npora.live/*", "zone_name": "npora.live" }

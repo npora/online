@@ -2,6 +2,8 @@
 
 独立工作流 [Optional Cloudflare analytics](../.github/workflows/monitor-cloudflare.yml) 按需启用，不参与构建、部署、回滚或数据库迁移。脚本只向 Cloudflare GraphQL Analytics 发送查询，不调用业务接口。它不读取 Wrangler 登录信息。
 
+分析任务统计 Worker 调用。需要确认浏览器入口或 API 是否正常时，同时查看[七个公开端点的巡检](health-monitor.md)。
+
 ## 配置
 
 1. 为目标账户创建只含 Account Analytics Read 权限的令牌，权限范围限定在该账户。把令牌和账户 ID 分别写入 GitHub Actions 仓库 Secrets 的 `CF_ANALYTICS_TOKEN` 和 `CF_ACCOUNT_ID`。不要提交凭据或在日志中打印。

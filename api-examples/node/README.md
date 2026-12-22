@@ -2,6 +2,8 @@
 
 This standalone backend is an in-progress Node.js + MySQL example for the Vue and React admin templates. It does not use Cloudflare Workers or D1. It is not yet a complete replacement backend.
 
+For the reproducible Vue and React 1.3.0 setup, follow the [local MySQL guide](../README.md). The [OpenAPI file](../openapi.json) documents the shared contract. Run write checks only against a disposable local database.
+
 ## Requirements
 
 - Node.js 24.11 or newer
@@ -37,7 +39,7 @@ Put the same database password in `DB_PASSWORD`. For a remote MySQL host, restri
 Create an empty database first. Get the schema files from the Vue template repository (the SQL is intentionally not duplicated in this API example):
 
 ```sh
-git clone --depth 1 --branch v1.2.2 https://github.com/npora/admin-template.git
+git clone --depth 1 --branch v1.3.0 https://github.com/npora/admin-template.git
 ```
 
 Create the empty MySQL database (the client will prompt for the password):

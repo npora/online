@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Npora Admin 共享接口",
-    "version": "1.2.2",
+    "version": "1.3.0",
     "description": "Vue 与 React 的前端请求契约。示例后端实现进度分别见 Node 和 Go README。只有 HTTP 成功且业务 code 为数字 0 才算成功。绝对时间为 Unix 毫秒。"
   },
   "servers": [

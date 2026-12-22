@@ -28,6 +28,6 @@
 
 唯一约束包含软删除行，删除账号不会释放用户名。前端 DTO 使用驼峰命名，由服务端映射，不直接输出数据库行。
 
-后台 1.1.0 的缓存、表单保护和更新提示没有新增 D1 迁移。已应用至 0014 的数据库无需重跑建表、种子或 bootstrap。业务规则与接口见[字典管理](https://github.com/npora/admin-template/blob/main/docs/dictionaries.md)。
+后台 1.1.0 引入的页面缓存、表单保护和更新提示，以及后续至 1.3.0 的前端更新均不要求额外的 D1 迁移。已应用至 0014 的数据库无需重跑建表、种子或 bootstrap。业务规则与接口见[字典管理](https://github.com/npora/admin-template/blob/main/docs/dictionaries.md)。
 
 0005 的字典菜单和按钮由数据库分配 ID，通过 `SystemDict` 路由名称建立父子关系和管理员授权，兼容已有自定义菜单及软删除记录。已成功应用旧版 0005 的库无需重跑或调整既有 ID。

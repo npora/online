@@ -29,13 +29,13 @@ npm --prefix "$REQUEST_SOURCE_DIR/.online/request/website" run dev
 
 ## Languages
 
-The English homepage and guides use /, /docs/, /api/, /features/, /migration/axios/ and /streaming/. The standalone console uses /playground/.
+The English routes are `/`, `/docs/`, `/api/`, `/features/`, `/migration/axios/`, `/migration/v2/`, `/streaming/`, `/tools/` and `/playground/`.
 Their Simplified Chinese counterparts use the same paths under /zh-cn/.
 The build generates static HTML, canonical links, language alternatives
 and sitemap.xml from the same routes. The URL determines the language.
 Both the homepage and console selectors update the current URL in place. Old `/#playground` and `/zh-cn/#playground` links open the corresponding console, preserving the query. Use `/playground/?scenario=retry` to preselect a scenario without running it.
 Docs switch between static pages and preserve the current section. Each guide supports local keyword filtering and code copying.
-Edit docs-zh.js for guide translations.
+Update guide translations in `docs-zh.js` and the inline `data-zh` attributes in guide HTML. Keep both locales in sync with [the route tests](test/guides.test.mjs).
 
 `translations.js` contains the English and Chinese copy; `i18n.js` applies it to
 the page, accessibility labels, title, description, scenario descriptions and
@@ -57,7 +57,7 @@ It uses the public demo API; browser integration notes explain the same-origin
 or CORS requirement. Keep this example aligned with the README quick start.
 
 The homepage uses a responsive light layout, a dark code console and a shared
-cobalt accent. The build injects a shared header and footer from `render-pages.mjs` for all ten localized routes. The ten scenarios run on the dedicated playground page. The recording
+cobalt accent. The build injects a shared header and footer from `render-pages.mjs` for all eighteen localized pages. The ten scenarios run on the dedicated playground page. The recording
 section runs one real `/api/user` request through the current source version of
 `MockAdapter` and displays `exportMocks()` output for copying. It does not evaluate
 the generated script, persist files, or load third-party resources. Its controller

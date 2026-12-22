@@ -85,8 +85,6 @@ export async function handleApi(request, env) {
   }
 }
 
-export const onRequest = ({ request, env }) => handleApi(request, env)
-
 async function readBody(request) {
   if (Number(request.headers.get('content-length')) > limit) throw new Error('Body too large')
   if (!request.body) return new Uint8Array()

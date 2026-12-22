@@ -34,6 +34,11 @@ test('combines counters per worker and flags exact limits', async () => {
   assert.match(result.lines.join(' '), /1\.00%/)
   assert.deepEqual((await monitor({...env, WORKER_ERROR_PERCENT:'2', D1_ROWS_READ_ALERT:'5000000', D1_ROWS_WRITTEN_ALERT:'99000'}, mock, now)).alerts, [])
 })
+test('Request Worker errors are monitored separately from demo state', async () => {
+  const result = await monitor(env, fixture([worker(1,1,'npora-online-request'), worker(1000,0,'npora-request-demo-state')], []), now)
+  assert.equal(result.alerts.length, 1)
+  assert.match(result.alerts[0], /npora-online-request/)
+})
 test('no data is not a successful zero error measurement', async () => {
   const result = await monitor(env, fixture([], []), now)
   assert.match(result.lines.join(' '), /no invocation data/)

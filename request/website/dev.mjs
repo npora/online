@@ -1,4 +1,4 @@
-// Starts the external DO Worker before Pages so Wrangler can discover the binding.
+// Starts the external DO Worker before the site Worker so Wrangler can discover the binding.
 import { spawn } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 
@@ -29,7 +29,7 @@ state.stdout.on('data', data => {
   process.stdout.write(data)
   if (!started && data.toString().includes('Ready on')) {
     started = true
-    const pages = start(['pages', 'dev', '--ip', '127.0.0.1', '--port', '8787', '--persist-to', fileURLToPath(new URL('./.artifacts/pages-state', import.meta.url))])
-    pages.stdout.on('data', chunk => process.stdout.write(chunk))
+    const site = start(['dev', '--config', '../wrangler.jsonc', '--ip', '127.0.0.1', '--port', '8787', '--persist-to', fileURLToPath(new URL('./.artifacts/site-state', import.meta.url))])
+    site.stdout.on('data', chunk => process.stdout.write(chunk))
   }
 })

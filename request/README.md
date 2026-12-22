@@ -1,6 +1,6 @@
 # 请求库展示站
 
-本站介绍 [`@npora/request`](https://github.com/npora/request) 并提供可运行的请求控制台，线上入口为 [request.npora.live](https://request.npora.live/)，也可从[官网演示导航](https://www.npora.live/)进入。构建使用 [source.env](source.env) 中指定的请求库提交。请求库源码、API 契约和 npm 发布归 [npora/request](https://github.com/npora/request) 管理；本目录负责请求库在线展示源码、锁文件、Functions、状态 Worker、站点验收和 Cloudflare 部署。
+本站介绍 [`@npora/request`](https://github.com/npora/request) 并提供可运行的请求控制台，线上入口为 [request.npora.live](https://request.npora.live/)，也可从[官网演示导航](https://www.npora.live/)进入。构建使用 [source.env](source.env) 中指定的请求库提交。请求库源码、API 契约和 npm 发布归 [npora/request](https://github.com/npora/request) 管理；本目录负责请求库在线展示源码、锁文件、同源 API、状态 Worker、站点验收和 Cloudflare 部署。
 
 ## 多语言和搜索入口
 
@@ -14,32 +14,35 @@
 
 ## 构建与预览
 
-在 `online-npora` 根目录运行以下命令。第二步使用构建脚本输出的候选检出路径。构建与部署仍使用 `request/pages.sh` 入口，站点通过 `REQUEST_SOURCE_DIR` 打包该检出的库源码。
+在仓库根目录构建。将示例路径换成脚本输出的候选目录。脚本核对固定提交，在候选目录构建静态资源并对站点和状态 Worker 执行 dry-run。
 
 ```sh
 bash scripts/build-site.sh request
-bash request/pages.sh check .build/request.EXAMPLE
-bash request/pages.sh preview .build/request.EXAMPLE
-VERSION=$(node -p "require('./.build/request.EXAMPLE/.online/request/website/dist/build.json').version")
-node request/check-compat.mjs "$VERSION" http://127.0.0.1:8787
+export REQUEST_SOURCE_DIR="$PWD/.build/request.EXAMPLE"
+SITE="$REQUEST_SOURCE_DIR/.online/request/website"
+npm --prefix "$SITE" test
+npm --prefix "$SITE" run test:browser
+npm --prefix "$SITE" run dev
 ```
 
-本地预览启动 Pages Functions 和本地状态 Worker。版本参数取候选检出的 `.online/request/website/dist/build.json`。预检包含 Functions 构建及状态 Worker dry-run。静态产物保留 `_headers`、`_routes.json`、`404.html` 和 `build.json`，Pages 从候选检出的 `.online/request/website/` 读取 `functions/` 和 `wrangler.jsonc`。
+本地预览同时启动站点和独立状态服务。在另一终端使用候选目录的 `website/dist/build.json` 中的版本号运行兼容检查。
+
+```sh
+node request/check-compat.mjs 2.1.1 http://127.0.0.1:8787
+```
 
 ## 部署与旧入口兼容
 
-获准部署后，使用已核对的 Pages 项目和分支，先发预览分支，再按授权发布生产分支。Pages 项目保留 Git 关联，已关闭源仓库生产与预览分支的自动部署，清空旧的构建命令与根目录。站点由本仓库的 `request/pages.sh` 使用固定提交构建并上传。发布 npm 包不会更新站点。生产继续核对 `DEMO_STATE` 连接 `npora-request-demo-state` Worker 的 `DemoState` 类及现有 SQLite 类迁移状态，预览使用独立状态。 [Cloudflare Git 集成说明](https://developers.cloudflare.com/pages/configuration/git-integration/#disable-automatic-deployments) · [本地接口说明](website/cloudflare.md)
+由 [线上仓库发布流程](../scripts/deploy-sites.md) 上传候选目录中的 `npora-online-request` Worker 和静态资源。域名为 `request.npora.live`，由 `ASSETS` 提供页面，同源 API 通过 `DEMO_STATE` 使用原有 `npora-request-demo-state`。发布 npm 包不会触发网站部署。
 
 ```sh
-bash request/pages.sh deploy .build/request.EXAMPLE npora request-migration
-VERSION=$(node -p "require('./.build/request.EXAMPLE/.online/request/website/dist/build.json').version")
-node request/check-compat.mjs "$VERSION" https://request.npora.live https://www.npora.live
+node request/check-compat.mjs 2.1.1 https://request.npora.live https://www.npora.live
 ```
 
-`request.npora.live` 使用本目录的 Worker，自定义域名转发到固定的 Pages 源站 `npora.pages.dev`，保留 Functions 和状态绑定，`www.npora.live` 由总官网接管。旧 `www.npora.live/#playground` 由官网页面读取浏览器片段，跳到独立调试台。请求库旧 `/#playground` 和 `/zh-cn/#playground` 也分别跳至对应语言的调试台。旧 `www.npora.live/api` 与 `/api/*` 由官网 Worker 转发到固定的请求库域名，保留 HTTP 方法、请求体、状态、响应头和响应流。兼容脚本在主站验证页面版本与锚点，在每个给定域名验证状态绑定、非 GET 请求体和 SSE。
+旧 `www.npora.live/#playground` 由官网页面读取浏览器片段，跳到独立调试台。请求库旧 `/#playground` 和 `/zh-cn/#playground` 也分别跳至对应语言的调试台。旧 `www.npora.live/api` 与 `/api/*` 由官网 Worker 转发到固定的请求库域名，保留 HTTP 方法、请求体、状态、响应头和响应流。兼容脚本在主站验证页面版本与锚点，在每个给定域名验证状态绑定、非 GET 请求体和 SSE。
 
 ## 迁移验收
 
 - 将 `REQUEST_SOURCE_DIR` 设为候选检出的绝对路径，在其 `.online/request/website/` 中依次运行 `npm test` 和 `npm run test:browser`。这两个命令都会重新构建同一目录的 `dist`。预览核对页面版本、双语、404 和十个控制台场景，包括状态相关的重试、刷新和限流，以及 SSE、NDJSON、上传和下载。
 - 保留 `www.npora.live/#playground` 及旧 `/api` 示例的访问。切换前验证旧入口可达和控制台导航，逐一核对旧 API 路径的方法、请求体、响应状态、响应头和流式数据。兼容方案需覆盖非 GET 请求，页面跳转和 API 行为分别验证。
-- 切换前记录 Pages 与状态 Worker 的可回滚版本。预览通过后才切换域名和发布入口，最终核对实际域名、`build.json` 版本和 API 行为，再更新官网及请求库文档。
+- 切换前记录当前 Worker 版本并验证候选。首次切换验收前保留旧源站。旧源站退出后，只能回滚到带静态资源和状态绑定的独立 Worker 版本。回滚后重新验证构建版本、页面和接口。

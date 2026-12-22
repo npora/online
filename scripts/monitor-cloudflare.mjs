@@ -2,7 +2,7 @@
 import { pathToFileURL } from 'node:url'
 
 const endpoint = 'https://api.cloudflare.com/client/v4/graphql'
-const workers = ['npora-www', 'admin-demo', 'npora-online-react', 'npora-online-vue-api', 'npora-request-demo-state']
+const workers = ['npora-www', 'admin-demo', 'npora-online-react', 'npora-online-vue-api', 'npora-online-request', 'npora-request-demo-state']
 const query = `query Monitor($account: string!, $start: string!, $end: string!, $day: Date!) {
   viewer {
     accounts(filter: {accountTag: $account}) {

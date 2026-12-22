@@ -10,7 +10,7 @@ import { join } from 'node:path'
 const old = { id: 'old', version: 'old' }
 const next = { id: 'new', version: 'new' }
 const external = { id: 'someone-else', version: 'new' }
-const sites = ['pages', 'request', 'vue', 'react', 'www']
+const sites = ['request', 'vue', 'react', 'www']
 function mock() {
   const states = Object.fromEntries(sites.map(site => [site, old]))
   const recovered = []
@@ -20,7 +20,7 @@ function mock() {
   }
 }
 
-test('all five targets verified', async () => {
+test('all four Worker targets verified', async () => {
   const m = mock()
   await rollout(sites, m)
   assert.deepEqual(Object.values(m.states), sites.map(() => next))
@@ -34,39 +34,39 @@ test('failed staging leaves production untouched', async () => {
 test('partial publication failure reverts confirmed changes only in reverse', async () => {
   const m = mock()
   m.publish = site => {
-    if (site === 'vue') throw Error('upload failed')
+    if (site === 'react') throw Error('upload failed')
     return m.states[site] = next
   }
   await assert.rejects(rollout(sites, m), AggregateError)
-  assert.deepEqual(m.recovered, ['request', 'pages'])
+  assert.deepEqual(m.recovered, ['vue', 'request'])
 })
 test('lost response reconciles the current run', async () => {
   const m = mock()
   m.publish = site => { m.states[site] = next; throw Error('timeout') }
   m.reconcile = site => m.states[site]
   await assert.rejects(rollout(sites, m), AggregateError)
-  assert.deepEqual(m.recovered, ['pages'])
+  assert.deepEqual(m.recovered, ['request'])
 })
 test('external release before activation blocks overwrite', async () => {
   const m = mock()
-  m.stage = () => { m.states.request = external }
+  m.stage = () => { m.states.vue = external }
   await assert.rejects(rollout(sites, m), AggregateError)
-  assert.equal(m.states.request, external)
-  assert.deepEqual(m.recovered, ['pages'])
+  assert.equal(m.states.vue, external)
+  assert.deepEqual(m.recovered, ['request'])
 })
 test('external redeploy of same version is never rolled back', async () => {
   const m = mock()
   m.verify = () => { m.states.react = external; throw Error('health failed') }
   await assert.rejects(rollout(sites, m), AggregateError)
   assert.equal(m.states.react, external)
-  assert.deepEqual(m.recovered, ['www', 'vue', 'request', 'pages'])
+  assert.deepEqual(m.recovered, ['www', 'vue', 'request'])
 })
 test('rollback mismatch surfaces and remaining recovery continues', async () => {
   const m = mock()
   m.verify = () => { throw Error('health failed') }
   m.rollback = site => { if (site !== 'vue') m.states[site] = old }
   await assert.rejects(rollout(sites, m), error => error.errors[1].message.includes('vue rollback mismatch'))
-  assert.equal(m.states.pages, old)
+  assert.equal(m.states.request, old)
 })
 test('cold cache requires entry, bytes and stable sw', async t => {
   const dist = mkdtempSync(join(tmpdir(), 'deploy-test-'))

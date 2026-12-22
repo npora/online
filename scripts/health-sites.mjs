@@ -4,6 +4,7 @@ const login = /<script[^>]+src="\/assets\/[^"]+\.js"/i
 const targets = [
   ['www.npora.live/', /<title>[^<]*Npora/i],
   ['request.npora.live/', /id="playground"/i],
+  ['request.npora.live/api/health'],
   ['vue.npora.live/login', login],
   ['react.npora.live/login', login],
   ['vue.npora.live/api/health'],
@@ -21,6 +22,9 @@ async function probe(path, marker, request) {
     return /^text\/html\b/i.test(type) && marker.test(await response.text()) ? null : '页面内容异常'
   }
   if (!/^application\/json\b/i.test(type)) return 'API 响应格式异常'
+  if (path === 'request.npora.live/api/health') {
+    return (await response.json()).ready === true ? null : 'Request 状态服务未就绪'
+  }
   return (await response.json()).data?.database === 'connected' ? null : 'D1 未就绪'
 }
 

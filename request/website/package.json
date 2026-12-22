@@ -7,8 +7,8 @@
     "dev": "node dev.mjs",
     "dev:state": "wrangler dev --config state/wrangler.jsonc --ip 127.0.0.1 --port 8788 --persist-to .artifacts/do-state",
     "deploy:state": "wrangler deploy --config state/wrangler.jsonc",
-    "check": "wrangler pages functions build --outdir .artifacts/functions && wrangler deploy --config state/wrangler.jsonc --dry-run --outdir .artifacts/worker",
-    "test": "npm run build && wrangler pages functions build --outdir .artifacts/functions && node --test test/*.test.mjs",
+    "check": "wrangler deploy --config ../wrangler.jsonc --dry-run --outdir .artifacts/site && wrangler deploy --config state/wrangler.jsonc --dry-run --outdir .artifacts/worker",
+    "test": "npm run build && node --test test/*.test.mjs",
     "test:browser": "npm run build && playwright test"
   },
   "devDependencies": {

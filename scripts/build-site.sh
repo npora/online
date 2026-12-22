@@ -53,7 +53,7 @@ case "$site" in
   request)
     site="$checkout/.online/request"
     mkdir -p "$site/website"
-    cp "$pin" "$site/source.env"
+    cp "$pin" "$root/request/"{wrangler.jsonc,domain-worker.mjs,check-compat.mjs} "$site/"
     tar -C "$root/request/website" --exclude=node_modules --exclude=dist --exclude=.artifacts --exclude=.wrangler -cf - . |
       tar -C "$site/website" -xf -
     export REQUEST_SOURCE_DIR="$checkout"

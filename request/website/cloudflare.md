@@ -5,21 +5,18 @@
 ## 目录与同源路由
 
 ```text
+domain-worker.mjs            站点入口与 API 分发
+wrangler.jsonc               静态资源和外部 Durable Object 绑定
 website/
   index.html                 官网与控制台结构
   style.css                  桌面和手机布局
   app.js                     场景切换、运行、取消、日志与进度
   scenarios.js               使用真实请求库的 10 个场景
   build.mjs                  静态文件白名单与浏览器打包
-  functions/
-    api.js                   /api 的 JSON 404
-    api/user.js              API 实现与状态类
-    api/[[path]].js           /api/* 统一路由
+  demo-api.js                演示接口和状态类
   state/
     worker.mjs               导出状态类
     wrangler.jsonc           状态 Worker 与 SQLite 类迁移
-  wrangler.jsonc             Pages 输出目录与外部 DO 绑定
-  _routes.json               只让 /api 和 /api/* 进入 Functions
   _headers                   静态资源 CSP 与缓存策略
   test/                      workerd 接口契约与浏览器回归
 ```
@@ -28,9 +25,7 @@ website/
 同源演示不开放任意跨域调用。未知 API 返回 JSON 404，错误方法返回 405 和 `Allow`。
 静态 404 不回退到主页。后端路径、Wrangler 配置和依赖目录不属于发布资产。
 
-这使用 [Pages Functions 文件路由](https://developers.cloudflare.com/pages/functions/routing/)，
-不是 Workers 对 `functions/` 的自动扫描。以后若迁移至 Workers Static Assets，需要显式 Worker 入口，
-参见 [Worker script 路由](https://developers.cloudflare.com/workers/static-assets/routing/worker-script/)。
+[Worker 路由](https://developers.cloudflare.com/workers/static-assets/routing/worker-script/) 让 `/api` 和 `/api/*` 先经过站点入口。`/api/` 和 `/api/index.html` 交给静态资源绑定，保留文档入口。裸路径 `/api` 继续返回 JSON 404。
 
 ## 接口与演示行为
 
@@ -48,7 +43,7 @@ website/
 | Auth | `GET /api/auth`、`POST /api/refresh` | 过期凭证 401；刷新后重放，两个并发请求共享一次刷新 |
 | Traffic | `GET /api/traffic` | 每 IP 滚动一秒最多五次，超限返回 429，冷却五秒并携带 `Retry-After: 5` |
 | 429 故障探针 | `GET /api/traffic-probe` | 单独按 session 隔离，首次故意返回 429，五秒后成功；明确标注为恢复演示 |
-| 部署探针 | `GET /api/health` | 验证 Pages 能实际调用状态 Worker，连接成功时返回 `ready: true` |
+| 部署探针 | `GET /api/health` | 验证站点 Worker 能实际调用状态 Worker，连接成功时返回 `ready: true` |
 
 状态接口要求 `x-demo-session` 为 1–64 个字母、数字或连字符。
 控制台每次运行创建随机 session；Retry 同时使用独立 run ID。

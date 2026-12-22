@@ -5,16 +5,17 @@
 旧 `www.npora.live/#playground` 和 `www.npora.live/api` 由 Npora 总官网提供兼容入口。
 
 主页由 `index.html` 和 `home.js` 提供。独立调试台使用 `playground/index.html`、`scenarios.js` 和 `app.js`，
-Mock API 在 `functions/api/user.js`。这是 **Cloudflare Pages + Functions** 项目。
+演示 API 在 `demo-api.js`，由 [Worker 入口](../domain-worker.mjs) 分发。
 
 从 `online-npora` 根目录执行：
 
 ```sh
 bash scripts/build-site.sh request
-bash request/pages.sh preview .build/request.EXAMPLE
+export REQUEST_SOURCE_DIR="$PWD/.build/request.EXAMPLE"
+npm --prefix "$REQUEST_SOURCE_DIR/.online/request/website" run dev
 ```
 
-打开 `http://127.0.0.1:8787`。开发脚本同时启动 Pages 与状态 Worker，
+打开 `http://127.0.0.1:8787`。开发脚本同时启动站点 Worker 与状态 Worker，
 无需 Cloudflare 登录。本地状态保存在候选检出的 `.online/request/website/.artifacts/`。
 
 部署与验收见[展示站说明](../README.md)，接口和绑定见[实现说明](cloudflare.md)。

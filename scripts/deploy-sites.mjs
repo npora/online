@@ -6,8 +6,7 @@ import { resolve } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
 import { checkSites } from './health-sites.mjs'
 
-const sites = ['pages', 'request', 'vue', 'react', 'www']
-const pages = '/pages/projects/npora'
+const sites = ['request', 'vue', 'react', 'www']
 const config = site => JSON.parse(readFileSync(site + '/wrangler.jsonc'))
 const path = site => '/workers/scripts/' + config(site).name + '/deployments'
 const digest = bytes => createHash('sha256').update(bytes).digest('hex')
@@ -67,13 +66,6 @@ async function api(resource, body) {
 }
 
 async function read(site) {
-  if (site === 'pages') {
-    const p = await api(pages)
-    assert.equal(p.production_branch, 'main')
-    const d = p.canonical_deployment
-    assert.ok(d.id && d.environment === 'production' && d.latest_stage.status === 'success')
-    return { id: d.id, version: d.id, message: d.deployment_trigger.metadata.commit_message }
-  }
   const d = (await api(path(site))).deployments[0]
   assert.ok(d.id && d.versions.length === 1 && d.versions[0].percentage === 100 && d.versions[0].version_id)
   return { id: d.id, version: d.versions[0].version_id, message: d.annotations?.['workers/message'] }
@@ -114,26 +106,16 @@ async function main() {
   const dir = process.env.REQUEST_SITE_DIR
   const build = readFileSync(dir + '/dist/build.json')
   const versions = {}
-  function deployPages(branch) {
-    const d = wrangler(branch, dir, ['pages', 'deploy', 'dist', '--project-name', 'npora',
-      '--branch', branch, '--commit-hash', JSON.parse(build).sourceRevision,
-      '--commit-message', mark, '--commit-dirty=true'], 'pages-deploy-detailed')
-    assert.ok(d.deployment_id && d.pages_project === 'npora')
-    assert.equal(d.environment, branch === 'main' ? 'production' : 'preview')
-    return d
-  }
   async function stage() {
     for (const site of ['vue', 'react']) {
       const cache = JSON.parse(readFileSync('.build/' + site + '-published-assets.json'))
       assert.equal(digest(await get('https://' + site + '.npora.live/sw.js')), cache.build, site + ' stale PWA cache')
     }
-    const preview = deployPages(mark)
-    assert.match(preview.url, /^https:\/\/[a-z0-9-]+\.npora\.pages\.dev$/)
-    await retry(async () => assert.ok((await get(preview.url + '/build.json')).equals(build)))
-    for (const site of sites.slice(1)) {
+    for (const site of sites) {
       const args = ['versions', 'upload', '--config', 'wrangler.jsonc', '--message', mark]
       if (site === 'vue' || site === 'react') args.push('--assets', resolve('.build/stage-' + site + '/upload'))
-      const result = wrangler(site, site, args, 'version-upload')
+      const cwd = site === 'request' ? resolve(dir, '..') : site
+      const result = wrangler(site, cwd, args, 'version-upload')
       assert.ok(result.version_id && result.worker_name === config(site).name)
       versions[site] = result.version_id
     }
@@ -151,6 +133,10 @@ async function main() {
         const sw = await get('https://' + site + '.npora.live/sw.js')
         assert.ok(sw.equals(readFileSync('.build/stage-' + site + '/upload/sw.js')), site + ' service worker mismatch')
       }
+      execFileSync(process.execPath, ['request/check-compat.mjs', JSON.parse(build).version,
+        'https://request.npora.live', 'https://www.npora.live'], {
+        stdio: 'inherit', timeout: 120000, env: { NODE_ENV: 'production' }
+      })
       for (const item of await checkSites()) assert.ok(!item.error, item.path + ' ' + item.error)
     })
     for (const site of ['vue', 'react']) {
@@ -159,16 +145,13 @@ async function main() {
   }
   await rollout(sites, { stage, read, verify,
     async publish(site) {
-      if (site !== 'pages') return activate(site, versions[site], mark)
-      const id = deployPages('main').deployment_id
-      return { id, version: id }
+      return activate(site, versions[site], mark)
     },
     async reconcile(site) {
       const actual = await read(site)
-      if (actual.message === mark && (site === 'pages' || actual.version === versions[site])) return actual
+      if (actual.message === mark && actual.version === versions[site]) return actual
     },
     rollback(site, before) {
-      if (site === 'pages') return api(pages + '/deployments/' + encodeURIComponent(before.id) + '/rollback', {})
       return activate(site, before.version, 'recover-' + mark)
     }
   })

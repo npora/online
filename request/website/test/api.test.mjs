@@ -16,9 +16,12 @@ const request = (path, options = {}) => runtime.dispatchFetch(`https://demo.test
   ...options, headers: { 'x-demo-session': 'api-contract', ...options.headers }
 })
 
-test('Pages serves the public site; unknown APIs and source paths never return the home page', async () => {
+test('Worker serves the public site; unknown APIs and source paths never return the home page', async () => {
   const health = await runtime.dispatchFetch('https://demo.test/api/health')
   assert.equal(health.status, 200); assert.equal((await health.json()).ready, true)
+  const docs = await request('/api/')
+  assert.equal(docs.status, 200)
+  assert.match(await docs.text(), /rel="canonical" href="https:\/\/request.npora.live\/api\/"/)
   const page = await request('/')
   assert.equal(page.status, 200); assert.match(await page.text(), /id="quickstart"/)
   for (const path of ['/playground/', '/zh-cn/playground/']) {
@@ -29,7 +32,7 @@ test('Pages serves the public site; unknown APIs and source paths never return t
     assert.ok(html.includes('rel="canonical" href="https://request.npora.live' + path + '"'))
     assert.doesNotMatch(html, /id="quickstart"/)
   }
-  for (const path of ['/api', '/api/missing', '/functions/api/user.js', '/wrangler.jsonc', '/state/worker.mjs']) {
+  for (const path of ['/api', '/api/missing', '/functions/api/user.js', '/demo-api.js', '/_routes.json', '/wrangler.jsonc', '/state/worker.mjs']) {
     const response = await request(path)
     assert.equal(response.status, 404, path)
     assert.doesNotMatch(await response.text(), /id="quickstart"/)
